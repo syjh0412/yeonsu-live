@@ -6,8 +6,8 @@
 <title>웹앱 갤러리 연수</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1206l">
-<link rel="stylesheet" href="live.css?v=1206l">
+<link rel="stylesheet" href="deck.css?v=1206m">
+<link rel="stylesheet" href="live.css?v=1206m">
 </head>
 <body>
 <!--
@@ -37,7 +37,8 @@
       <div class="road">
         <div class="f"><div class="frame">📝</div>주문하기<small>프롬프트</small></div><div class="arrow">→</div>
         <div class="f"><div class="frame">🖌️</div>덧칠하기<small>말로 고치기</small></div><div class="arrow">→</div>
-        <div class="f"><div class="frame">🖼️</div>전시하기<small>GitHub Pages</small></div>
+        <div class="f"><div class="frame">🖼️</div>전시하기<small>GitHub Pages</small></div><div class="arrow">→</div>
+        <div class="f"><div class="frame">📮</div>답 모으기<small>구글 시트</small></div>
       </div>
     </div>
   </section>
@@ -338,10 +339,11 @@
     <div class="cards5" id="showCards"></div>
   </section>
 
-  <section class="slide" data-ch="6" data-live="13" data-meta="<b>비유</b> 그림에 우체통을 달면, 학생 답(편지)이 내 시트 서랍에 한 줄씩 모여요">
+  <!-- ===================== 07 답 우체통 ===================== -->
+  <section class="slide" data-ch="7" data-live="13" data-meta="<b>비유</b> 그림에 우체통을 달면, 학생 답(편지)이 내 시트 서랍에 한 줄씩 모여요">
     <div class="look2">
       <div>
-        <div class="kick">06 라이브 슬라이드 · 학생 입장 · 답 우체통</div>
+        <div class="kick">07 답 우체통 · 학생 입장과 답 내기</div>
         <h2>학생이 들어와<br>답을 내게 해요</h2>
         <ol class="ex3"><li class="on"><b>① 학생 되어 보기</b> 오른쪽 슬라이드에 입장해 퀴즈 풀고 내기</li><li><b>② 내 슬라이드에 달기</b> 한 줄 주문 + 내 시트 우체통</li><li><b>③ 서로 풀기</b> 옆 선생님 슬라이드 퀴즈 풀기</li></ol>
         <div class="order"><span class="tag">② 같은 대화에 이어서</span><button class="copy" data-copy="exit">복사</button><p id="exitTxt" style="font-size:27px"></p></div>
@@ -357,8 +359,8 @@
     </div>
   </section>
 
-  <section class="slide" data-ch="6" data-live="13" data-meta="<b>비유</b> 시트 = 서랍, Apps Script = 우체부, 웹 앱 주소 = 우체통 번호">
-    <div class="kick">06 라이브 슬라이드 · 답 우체통 다는 4단계</div>
+  <section class="slide" data-ch="7" data-live="13" data-meta="<b>비유</b> 시트 = 서랍, Apps Script = 우체부, 웹 앱 주소 = 우체통 번호">
+    <div class="kick">07 답 우체통 · 다는 4단계</div>
     <h2>시트 서랍 ← 우체부 ← 우체통</h2>
     <div class="hang">
       <div class="card"><div class="n">1</div><div class="where">서랍 만들기</div><div class="btnlike sm">sheets.new</div><div class="small">새 구글 시트 · 이름 짓기</div></div>
@@ -370,10 +372,10 @@
   </section>
 
 
-  <section class="slide" data-ch="6" data-meta="<b>비유</b> 우체통 번호(주소)는 한 번 정하면 그대로 두기">
+  <section class="slide" data-ch="7" data-meta="<b>비유</b> 우체통 번호(주소)는 한 번 정하면 그대로 두기">
     <div class="order-slide">
       <div>
-        <div class="kick">06 라이브 슬라이드 · 우체통이 막히면</div>
+        <div class="kick">07 답 우체통 · 막히면</div>
         <h2>이럴 땐 이렇게</h2>
         <ul class="fixlist">
           <li><b>시트에 안 쌓여요</b><span>배포 관리 → 액세스 권한이 <b>모든 사용자</b>인지 (가장 흔해요) · 주소 끝이 <b>/exec</b>인지</span></li>
@@ -393,8 +395,9 @@
   </section>
 
 
-  <section class="slide" data-ch="6" data-live="14" data-meta="<b>비유</b> 두 번째 그림은 새 칸(저장소)에 걸어요">
-    <div class="kick">06 라이브 슬라이드 · 걸고 서로 풀기</div>
+  <!-- ===================== 08 서로 풀기 ===================== -->
+  <section class="slide" data-ch="8" data-live="14" data-meta="<b>비유</b> 두 번째 그림은 새 칸(저장소)에 걸어요">
+    <div class="kick">08 서로 풀기 · 걸고 서로의 퀴즈 풀기</div>
     <h2>이번엔 혼자서 벽에 걸어요</h2>
     <div class="hang">
       <div class="card"><div class="n">1</div><div class="where">액자에 넣기</div><div class="btnlike">index.html</div><div class="small">새 폴더에 저장</div></div>
@@ -406,10 +409,10 @@
       <button class="pill w" data-file="apps/claude-science.html" data-fmode="copy">코드 복사</button><button class="pill w" data-file="apps/claude-science.html">index.html 받기</button></div>
   </section>
 
-  <section class="slide" data-ch="6" data-live="15" data-meta="<b>비유</b> 각자 건 그림을 한 벽에 모아 여는 우리 학교 전시회">
+  <section class="slide" data-ch="8" data-live="15" data-meta="<b>비유</b> 각자 건 그림을 한 벽에 모아 여는 우리 학교 전시회">
     <div class="gal">
       <div class="gform">
-        <div class="kick">06 라이브 슬라이드 · 우리 전시회</div>
+        <div class="kick">08 서로 풀기 · 우리 전시회</div>
         <h2>우리 전시회에<br>걸어요</h2>
         <div id="galForm">
           <label>작품 이름<input id="galTitle" maxlength="24" placeholder="예: 중1 과학 기체 슬라이드"></label>
@@ -423,11 +426,11 @@
     </div>
   </section>
 
-  <!-- ===================== 07 나만의 전시관 ===================== -->
-  <section class="slide" data-ch="7" data-live="16" data-meta="<b>비유</b> 전시실 하나에 그림 여러 점, 입구에 작품 안내도(index.html)">
+  <!-- (08 서로 풀기 · 선택) 나만의 전시관 -->
+  <section class="slide" data-ch="8" data-live="16" data-meta="<b>비유</b> 전시실 하나에 그림 여러 점, 입구에 작품 안내도(index.html)">
     <div class="order-slide">
       <div>
-        <div class="kick">07 나만의 전시관 (선택)</div>
+        <div class="kick">08 서로 풀기 · 나만의 전시관 (선택)</div>
         <h2>여러 앱을<br>한 전시실에</h2>
         <div class="tree">
           <div class="r">📁 <b>class-tools</b> <span>내 저장소</span></div>
@@ -442,17 +445,17 @@
     </div>
   </section>
 
-  <section class="slide" data-ch="7" data-meta="<b>더 많은 주문서</b> 오른쪽 위 📚 자료실에 있어요">
-    <div class="kick">07 나만의 교과 웹앱 (선택)</div>
+  <section class="slide" data-ch="8" data-meta="<b>더 많은 주문서</b> 오른쪽 위 📚 자료실에 있어요">
+    <div class="kick">08 서로 풀기 · 교과 웹앱 하나 더 (선택)</div>
     <h2>내 교과로 하나 더 주문해 볼까요?</h2>
     <div class="cards6" id="subjCards"></div>
   </section>
 
   <!-- 08 오늘 연수 만족도 (출구 카드 우체통) -->
-  <section class="slide" data-ch="8" data-live="17" data-meta="<b>비유</b> 오늘 전시회 방명록: 우체통에 한 줄 남기고 가요">
+  <section class="slide" data-ch="9" data-live="17" data-meta="<b>비유</b> 오늘 전시회 방명록: 우체통에 한 줄 남기고 가요">
     <div class="look2">
       <div>
-        <div class="kick">08 마무리 · 출구 카드 우체통</div>
+        <div class="kick">09 마무리 · 출구 카드 우체통</div>
         <h2>오늘 연수,<br>어떠셨나요?</h2>
         <p class="lead soft" style="margin-top:18px">오른쪽 카드에 <b>만족도</b>와 <b>가장 좋았던 것 한 줄</b>을 남겨 주세요. 강사 시트로 바로 가요.</p>
         <p class="lead soft" style="margin-top:14px">이것도 오늘 만든 <b>답 우체통</b>과 같은 원리예요. 📮</p>
@@ -466,9 +469,9 @@
     </div>
   </section>
 
-  <!-- ===================== 08 마무리 ===================== -->
-  <section class="slide" data-ch="8" data-meta="<b>오늘의 전시회</b> 주문 → 덧칠 → 액자 → 보관 → 벽에 걸기 → 위치 알리기">
-    <div class="kick">08 마무리</div>
+  <!-- ===================== 09 마무리 ===================== -->
+  <section class="slide" data-ch="9" data-meta="<b>오늘의 전시회</b> 주문 → 덧칠 → 액자 → 보관 → 벽에 걸기 → 위치 알리기">
+    <div class="kick">09 마무리</div>
     <h2>오늘 선생님은 전시회를 열었어요 🎉</h2>
     <div class="recap">
       <div class="frame"><b>🖼️ 내 웹앱 주소</b><p>같은 주소에 그림만 바꿔 걸면 학기 내내 계속 써요.</p></div>
@@ -494,11 +497,11 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1206l"></script>
-<script src="deck.js?v=1206l"></script>
+<script src="config.js?v=1206m"></script>
+<script src="deck.js?v=1206m"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1206l"></script>
+<script src="live.js?v=1206m"></script>
 </body>
 </html>
