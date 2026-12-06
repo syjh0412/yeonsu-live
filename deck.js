@@ -48,10 +48,14 @@ const MAP = [
   ['📝','주문하기','프롬프트 보내기'],['🖌️','덧칠하기','말로 고치기'],['🖼️','액자에 넣기','index.html로 저장'],
   ['🗄️','보관함에 맡기기','GitHub에 올리기'],['🧱','벽에 걸기','Pages 켜기 = 배포'],['🗺️','위치 알리기','주소·QR 나누기'],['🔄','바꿔 걸기','고쳐서 다시 올리기']
 ];
-const AIS = {
-  Claude: ['claude.ai에서 새 채팅','첫 주문 한 줄 보내기','오른쪽 아티팩트 창에서 바로 실행','오른쪽 위 <b>내보내기</b> → HTML 파일 저장 → 이름을 <b>index.html</b>로','무료 계정은 공개 링크가 안 생겨요 → GitHub에 걸어요'],
-  Gemini: ['gemini.google.com에서 새 채팅','입력창 + (또는 도구)에서 <b>캔버스 켜기</b>','첫 주문 보내면 오른쪽에 앱 실행','캔버스 오른쪽 위 <b>코드</b> → Ctrl+A → Ctrl+C','무료로도 <b>공유 링크</b>가 생겨요(작업실 링크)'],
-  ChatGPT: ['chatgpt.com에서 새 채팅','첫 주문 한 줄 보내기','캔버스로 열리면 미리 보기로 실행','코드 블록 오른쪽 위 복사','공개 웹 링크(Sites)는 유료 → GitHub에 걸어요']
+const CMP = { // 2026-12 기준, 무료 계정. 바뀔 수 있어요.
+  head: ['', 'Claude', 'Gemini', 'ChatGPT'],
+  rows: [
+    ['🖼️ 앱 바로 보기', '✅ 오른쪽 아티팩트 창', '✅ <b>캔버스</b> 켜고 주문', '△ 코드 블록의 미리 보기'],
+    ['📋 코드 가져가기', '오른쪽 위 <b>내보내기</b> → 파일 저장', "캔버스 오른쪽 위 <b>코드</b> → 전체 복사", '코드 블록 <b>복사</b> 버튼'],
+    ['🔗 무료 공유 링크', '❌ 링크 공유는 유료부터', '✅ 생겨요 (위아래 Gemini 간판)', '△ 읽기 전용 정도'],
+    ['👍 이럴 때', '디자인·완성도 · 강사 시연', '학교 구글 계정 · 바로 링크', '평소 쓰던 AI · 설명 듣기']
+  ]
 };
 const CLASS = [
   ['우리 반 제목','제목을 "3학년 2반 발표자 뽑기"로 바꿔 줘.'],
@@ -133,7 +137,7 @@ $('homeTxt').textContent = HOME;
 $('qshowTxt').textContent = QSHOW;
 $('qfillTxt').textContent = QFILL;
 $('showCards').innerHTML = SHOW.map((d, i) => card('q' + i, d[0], d[1])).join('');
-$('aiCols').innerHTML = Object.entries(AIS).map(([k, v], i) => `<div class="col${i === 0 ? ' me' : ''}"><h3>${k}</h3><div class="who">${i === 0 ? '강사 시연' : '선생님 실습'}</div><ol>${v.map(s => `<li>${s}</li>`).join('')}</ol></div>`).join('');
+$('aiCmp').innerHTML = `<tr>${CMP.head.map((h, i) => `<th class="${i === 1 ? 'me' : ''}">${h}${i === 1 ? '<small>강사 시연</small>' : ''}</th>`).join('')}</tr>` + CMP.rows.map(r => `<tr>${r.map((c, i) => i ? `<td class="${i === 1 ? 'me' : ''}">${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
 $('classCards').innerHTML = CLASS.map((d, i) => card('c' + i, d[0], d[1])).join('');
 $('designCards').innerHTML = DESIGN.map((d, i) => card('d' + i, d[0], d[1])).join('');
 $('featCards').innerHTML = FEAT.map((d, i) => card('f' + i, d[0], d[1])).join('');

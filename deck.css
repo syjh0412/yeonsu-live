@@ -299,3 +299,13 @@ a.pill{text-decoration:none}
 .wall button q.say + b{margin-top:8px}
 .shot.live{height:550px;overflow:hidden;background:#fff}
 .shot.live iframe{width:156.25%;height:860px;border:0;transform:scale(.64);transform-origin:0 0}
+/* 세 화가 비교표 */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;background:#fff;border:3px solid var(--ink);border-radius:24px;overflow:hidden;box-shadow:0 7px 0 var(--ink)}
+.cmp th,.cmp td{padding:20px 24px;font-size:30px;line-height:1.35;text-align:left;border-bottom:2px solid #ece4d3;vertical-align:middle}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+.cmp tr:first-child th{font:400 40px Jua;background:var(--ink);color:#fff;text-align:center}
+.cmp tr:first-child th small{display:block;font:700 18px "Noto Sans KR";color:var(--light)}
+.cmp tr th:first-child{width:300px;font-size:28px;color:var(--soft);background:#faf5ea}
+.cmp tr:first-child th:first-child{background:var(--ink)}
+.cmp td.me{background:#fff8dc}
+.cmp tr:first-child th.me{background:var(--tomato)}
