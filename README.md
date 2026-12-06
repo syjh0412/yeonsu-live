@@ -12,7 +12,7 @@ TV·전자칠판에 띄우는 **한 장씩 넘기는 연수 화면**(00 입장 ~
 |---|---|
 | `index.html` | 슬라이드 한 장씩 (`<section class="slide">`) |
 | `deck.js`, `deck.css` | 슬라이드 내용 데이터(주문서·자료실·막혔어요)와 넘기기, 모양 |
-| `steps/`, `examples/` | 발표자 뽑기 단계별 완성본, 체험용 예시 앱 |
+| `steps/`, `examples/` | 번호 뽑기 비상 액자(완성본, 03 구경 장은 step5 사용), 체험용 예시 앱 |
 | `config.js` | **설정은 여기 한 곳** (학교 이름, 회차, Firebase) |
 | `live.js`, `live.css` | 실시간 연동(아래 띠, 창, 현황판) |
 | `vendor/firebase/` | Firebase 프로그램 파일(13.4.0) |
