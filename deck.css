@@ -238,3 +238,27 @@ em{font-style:normal;color:var(--tomato);font-weight:900}
 .checks{list-style:none;padding:0;margin:40px 0 0;display:flex;flex-direction:column;gap:22px}
 .checks li{font-size:36px;background:#fff;border-radius:18px;padding:20px 28px 20px 84px;position:relative;line-height:1.35}
 .checks li::before{content:"✔";position:absolute;left:26px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:var(--light);display:grid;place-items:center;font-size:26px}
+/* AI 공유 링크 vs GitHub: 실제 화면 비교 */
+.vs2{display:grid;grid-template-columns:1fr 90px 1fr;gap:16px;align-items:start;margin-top:22px}
+.vs2 .vsx{align-self:center}
+.vcol{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:16px 28px 18px}
+.vcol.b{border-color:var(--wood);box-shadow:0 8px 0 var(--wood2)}
+.vhd{display:flex;align-items:baseline;gap:14px;margin-bottom:10px}
+.vhd .e{font-size:44px}
+.vhd b{font:400 40px Jua}
+.vhd small{font-size:24px;color:var(--soft)}
+.bwin{border:2px solid #cfd3e0;border-radius:14px;overflow:hidden;background:#eef0f5}
+.burl{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#e3e6ee}
+.burl i{width:12px;height:12px;border-radius:50%;background:#c3c8d6}
+.burl span{margin-left:8px;flex:1;background:#fff;border-radius:99px;padding:3px 16px;font-size:19px;color:var(--soft)}
+.shot{position:relative;line-height:0}
+.shot img{width:100%;display:block}
+.mk{position:absolute;left:0;right:0;line-height:1.2;border:4px solid var(--tomato);border-radius:6px;font-size:20px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center}
+.mk.top{top:0;height:6.2%}
+.mk.bot{bottom:0;height:6.2%}
+.mk{background:rgba(255,107,74,.15)}
+.mk::before{content:attr(data-l);position:absolute;right:10px;background:var(--tomato);color:#fff;border-radius:99px;padding:5px 14px;font-size:20px;white-space:nowrap}
+.mk.top::before{top:calc(100% + 6px)}
+.mk.bot::before{bottom:calc(100% + 6px)}
+.vcol ul{font-size:26px;line-height:1.45;color:var(--soft);padding-left:28px;margin:12px 0 0}
+.vcol ul b{color:var(--ink)}
