@@ -383,3 +383,12 @@ a.pill{text-decoration:none}
 .fixlist li{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 22px;font-size:27px;box-shadow:0 5px 0 var(--ink)}
 .fixlist li span{display:block;font-size:21px;color:var(--soft);margin-top:4px;line-height:1.45}
 .fixlist li span b{color:var(--ink)}
+
+.ex3{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.ex3 li{font-size:24px;color:var(--soft);background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 16px}
+.ex3 li b{color:var(--ink);margin-right:8px}
+.ex3 li.on{border:3px solid var(--tomato);background:#fff3ef}
+.sheetmini.livebox b .cnt{font:400 34px Jua;color:var(--tomato)}
+.sheetmini small{color:var(--soft);font-size:16px;margin-left:8px}
+.sheetmini .wait{margin:10px 0 4px;font-size:20px;color:var(--soft)}
+.sheetmini.livebox td:nth-child(2){width:65%}

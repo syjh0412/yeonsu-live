@@ -6,8 +6,8 @@
 <title>웹앱 갤러리 연수</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1206e">
-<link rel="stylesheet" href="live.css?v=1206e">
+<link rel="stylesheet" href="deck.css?v=1206f">
+<link rel="stylesheet" href="live.css?v=1206f">
 </head>
 <body>
 <!--
@@ -387,8 +387,8 @@
       <div>
         <div class="kick">07 심화 (선택) · 출구 카드 우체통</div>
         <h2>그림에<br>우체통을 달아요</h2>
-        <p class="lead soft" style="margin-top:16px">학생이 낸 <b>출구 카드</b>가 내 <b>구글 시트</b>에 한 줄씩 쌓여요. 오늘 배운 걸로 만들어 봐요.</p>
-        <div class="order"><span class="tag">한 줄 주문</span><button class="copy" data-copy="exit">복사</button><p id="exitTxt" style="font-size:27px"></p></div>
+        <ol class="ex3"><li class="on"><b>① 학생 되어 보기</b> 오른쪽 카드에 오늘 소감 내기</li><li><b>② 내 우체통 만들기</b> 한 줄 주문 → 내 시트</li><li><b>③ 서로 내 주기</b> 옆 선생님 QR로 한 줄씩</li></ol>
+        <div class="order"><span class="tag">② 내 우체통 한 줄 주문</span><button class="copy" data-copy="exit">복사</button><p id="exitTxt" style="font-size:27px"></p></div>
         <div class="row2"><button class="pill w" data-file="examples/exit-card.html">완성 예시 index.html</button><button class="pill w" data-file="examples/exit-card.gs" data-fmode="copy">Code.gs 복사</button></div>
         <p class="tip">💡 <b>개인 구글 계정</b>을 권해요. 학교 계정은 관리자가 막아 두었을 수 있어요.</p>
       </div>
@@ -396,13 +396,13 @@
         <div class="exmode demo" id="exitMode">🧪 체험 모드 · 눌러 봐도 시트로 가지 않아요</div>
         <div class="bwin"><div class="burl"><i></i><i></i><i></i><span>예시 · 오늘의 출구 카드 (눌러 보세요)</span></div>
           <div class="shot live" style="height:480px"><iframe src="examples/exit-card.html" title="출구 카드 예시" loading="lazy"></iframe></div></div>
-        <div class="sheetmini"><b>📊 내 구글 시트</b><table><tr><th>제출 시각</th><th>번호</th><th>이름</th><th>오늘 배운 것</th><th>이해도</th></tr><tr><td>12/8 14:50</td><td>3</td><td>김○○</td><td>온도가 높으면 부피가 커진다</td><td>😀</td></tr><tr><td>12/8 14:51</td><td>17</td><td>이○○</td><td>압력이 2배면 부피는 1/2</td><td>🙂</td></tr></table></div>
+        <div class="sheetmini" id="exitSheet"><b>📊 내 구글 시트</b><table><tr><th>제출 시각</th><th>번호</th><th>이름</th><th>오늘 배운 것</th><th>이해도</th></tr><tr><td>12/8 14:50</td><td>3</td><td>김○○</td><td>온도가 높으면 부피가 커진다</td><td>😀</td></tr><tr><td>12/8 14:51</td><td>17</td><td>이○○</td><td>압력이 2배면 부피는 1/2</td><td>🙂</td></tr></table></div>
       </div>
     </div>
   </section>
 
   <section class="slide" data-ch="7" data-live="16" data-meta="<b>비유</b> 시트 = 서랍, Apps Script = 우체부, 웹 앱 주소 = 우체통 번호">
-    <div class="kick">07 심화 · 우체통 다는 4단계</div>
+    <div class="kick">07 심화 · ② 내 우체통 만들기 (4단계)</div>
     <h2>시트 서랍 ← 우체부 ← 우체통</h2>
     <div class="hang">
       <div class="card"><div class="n">1</div><div class="where">서랍 만들기</div><div class="btnlike sm">sheets.new</div><div class="small">새 구글 시트 · 이름 짓기</div></div>
@@ -427,9 +427,9 @@
         </ul>
       </div>
       <div class="frame" style="padding:40px;margin-top:90px">
-        <div class="kick">마무리 활동</div>
-        <h3 style="font:400 46px Jua;margin:6px 0 16px">오늘 소감을<br>서로의 출구 카드로 💌</h3>
-        <p class="lead soft">내 출구 카드를 걸고 우리 전시회에 올려요. 옆 선생님 QR을 찍어 <b>오늘 배운 것 한 줄</b>을 보내 주세요.</p>
+        <div class="kick">③ 서로 내 주기</div>
+        <h3 style="font:400 46px Jua;margin:6px 0 16px">옆 선생님 우체통에<br>한 줄씩 💌</h3>
+        <p class="lead soft">내 출구 카드를 벽에 걸고 <b>우리 전시회</b>에 올려요. 옆 선생님 QR을 찍어 <b>오늘 배운 것 한 줄</b>을 보내 주세요.</p>
         <p class="tip">내 시트에 편지가 도착하면 성공!</p>
       </div>
     </div>
@@ -463,11 +463,11 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1206e"></script>
-<script src="deck.js?v=1206e"></script>
+<script src="config.js?v=1206f"></script>
+<script src="deck.js?v=1206f"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1206e"></script>
+<script src="live.js?v=1206f"></script>
 </body>
 </html>

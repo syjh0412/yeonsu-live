@@ -308,7 +308,20 @@ function participant(){
     try { localStorage.setItem(SAVE, JSON.stringify({n: pick})); } catch(e){}
     enter(pick);
   };
-  function enter(n){ myNum = n; sheetLog('입장', {num: n, name: (seats[n] && seats[n].name) || $('lvName').value.trim()}); store.presence('seats/' + n); $('lvJoin').classList.add('lv-hidden'); renderBar(); renderOverlays(); }
+  function exitSrc(){
+    if (!C.SHEET_URL) return;
+    const s = myNum != null ? seats[myNum] : null;
+    const q = 'sheet=' + encodeURIComponent(C.SHEET_URL) + (myNum != null ? '&num=' + myNum + '&name=' + encodeURIComponent((s && s.name) || '') : '');
+    document.querySelectorAll('iframe[src^="examples/exit-card.html"]').forEach(f => { const u = 'examples/exit-card.html?' + q; if (f.getAttribute('src') !== u) f.src = u; });
+    const m = $('exitMode'); if (m){ m.className = 'exmode real'; m.textContent = '📮 강사 출구 카드에 내요 · 오늘 소감 한 줄!'; }
+  }
+  exitSrc();
+  addEventListener('message', e => {
+    const d = e.data; if (e.origin !== location.origin || !d || d.type !== 'exit-card' || myNum == null || !seats[myNum]) return;
+    store.update('seats/' + myNum, {exit: {learned: String(d.learned || '').slice(0, 100), mood: String(d.mood || '').slice(0, 20), at: now()}});
+    stampOnly('출구 카드를 냈어요 💌');
+  });
+  function enter(n){ myNum = n; setTimeout(exitSrc, 0); sheetLog('입장', {num: n, name: (seats[n] && seats[n].name) || $('lvName').value.trim()}); store.presence('seats/' + n); $('lvJoin').classList.add('lv-hidden'); renderBar(); renderOverlays(); }
 
   const openSteps = () => { renderSteps(); $('lvSteps').classList.remove('lv-hidden'); };
   $('lvWhoBox').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
@@ -522,6 +535,7 @@ function hostStart(){
   if (C.SHEET_URL){
     document.querySelectorAll('iframe[src="examples/exit-card.html"]').forEach(f => f.src = 'examples/exit-card.html?sheet=' + encodeURIComponent(C.SHEET_URL));
     const m = $('exitMode'); if (m){ m.className = 'exmode real'; m.textContent = "📮 진짜 강사 시트로 가요 · '출구 카드' 탭에 쌓여요"; }
+    const sh = $('exitSheet'); if (sh) sh.classList.add('livebox');
   }
 }
 
@@ -555,6 +569,7 @@ function renderHost(){
   const max = Math.max(1, ...cnt);
   $('lvDist').innerHTML = [['시작 전', cnt[0], -1], ...STEPS.map((s, i) => [s.t, cnt[i + 1], i])].map(([nm, v, i]) =>
     `<div class="r${control.stage === i ? ' cur' : ''}"><span>${esc(nm)}</span><i style="width:${v / max * 100}%;${v ? '' : 'background:transparent'}"></i><b>${v || ''}</b></div>`).join('');
+  renderExits(list);
   const g = $('lvGrid'); g.innerHTML = '';
   for (let n = 1; n <= SEATS; n++){
     const s = seats[n], d = document.createElement('div');
@@ -566,6 +581,14 @@ function renderHost(){
     d.onclick = e => seatMenu(e, n, s);
     g.appendChild(d);
   }
+}
+
+/* 강사 TV: 들어온 출구 카드 수와 최근 소감 (참가자 자리 기록의 exit) */
+function renderExits(list){
+  const sh = $('exitSheet'); if (!sh || !C.SHEET_URL) return;
+  const ex = list.filter(([, s]) => s.exit && s.exit.learned).sort((a, b) => b[1].exit.at - a[1].exit.at);
+  sh.innerHTML = `<b>📮 들어온 출구 카드 <span class="cnt">${ex.length}</span>장</b> <small>전체는 강사 시트 '출구 카드' 탭</small>` +
+    (ex.length ? `<table>${ex.slice(0, 3).map(([n, s]) => `<tr><td>${esc(n)}번 ${esc(s.name || '')}</td><td>${esc(s.exit.learned)}</td><td>${esc((s.exit.mood || '').split(' ')[0])}</td></tr>`).join('')}</table>` : '<p class="wait">아직 없어요. 참가자 화면에서 내면 여기에 떠요.</p>');
 }
 
 function seatMenu(e, n, s){

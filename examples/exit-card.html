@@ -63,8 +63,10 @@ input,select{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:3px
 <script>
 const $ = id => document.getElementById(id);
 $('title').textContent = TITLE; document.title = TITLE;
+const Q = new URLSearchParams(location.search);
 for (let i = 1; i <= 30; i++) $('num').insertAdjacentHTML('beforeend', `<option>${i}</option>`);
-$('num').insertAdjacentHTML('afterbegin', '<option value="">번호를 골라요</option>'); $('num').value = '';
+$('num').insertAdjacentHTML('afterbegin', '<option value="">번호를 골라요</option>'); $('num').value = Q.get('num') || '';
+if (Q.get('name')) $('name').value = Q.get('name').slice(0, 10);
 if (!SEND_TO) $('demo').textContent = '체험 모드예요. SHEET_URL에 Apps Script 주소를 넣으면 구글 시트로 가요.';
 let mood = '';
 $('moods').onclick = e => { const b = e.target.closest('button'); if (!b) return; mood = b.dataset.m; [...$('moods').children].forEach(x => x.classList.toggle('on', x === b)); };
@@ -79,6 +81,7 @@ $('send').onclick = async () => {
   try {
     if (SEND_TO) await fetch(SEND_TO, {method: 'POST', mode: 'no-cors', body: JSON.stringify(d)});
     else { const k = 'exit-card-demo', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push({...d, at: new Date().toLocaleString()}); localStorage.setItem(k, JSON.stringify(a)); }
+    if (Q.has('sheet') && parent !== window) try { parent.postMessage({type: 'exit-card', ...d}, location.origin); } catch(e){} // 연수 웹앱에 '냈어요' 알리기
     $('form').style.display = 'none'; $('sent').style.display = 'block';
     $('sentTx').textContent = `${d.num}번 ${d.name} · ${d.mood}`;
     try { const ac = new AudioContext(); [523, 659, 784].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.15, ac.currentTime + i * .1); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + i * .1 + .3); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * .1); o.stop(ac.currentTime + i * .1 + .3); }); } catch(e){}
