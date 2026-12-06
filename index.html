@@ -16,8 +16,17 @@ window.LIVE_CONFIG = {
   ROOM: 'deokjang-2026',            // 연수 회차 이름. 다음 연수 때 바꾸면 새 방이 됩니다.
   SEATS: 30,                         // 참가자 번호 1번 ~ 30번
   SITE_URL: 'https://claude.ai/artifact/VtkqDVgna2ubJWfvDMDYdZ', // 연수 홈페이지 주소
-  TEACHER_EMAIL: 'teacher@example.com', // 강사 화면에 들어갈 구글 이메일
-  FIREBASE: null                     // Firebase 설정값 { apiKey: ..., databaseURL: ... } 을 넣으면 실제 연결
+  // 강사 계정은 Firebase 규칙(콘솔의 Realtime Database → 규칙)에 적은 이메일로 정해집니다.
+  // Firebase 설정값. null 로 바꾸면 체험 모드가 됩니다.
+  FIREBASE: {
+    apiKey: "AIzaSyBUrU4kyzrZkwLGYzBC38qgFE5RUypBy5Y",
+    authDomain: "yeonsu-live.firebaseapp.com",
+    databaseURL: "https://yeonsu-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "yeonsu-live",
+    storageBucket: "yeonsu-live.firebasestorage.app",
+    messagingSenderId: "56797456961",
+    appId: "1:56797456961:web:1b1ce32f8af5f70be6f4c0"
+  }
 };
 </script>
 <style>
@@ -344,21 +353,25 @@ function makeFirebaseStore(){
       ref(seatPath).update({online:true, at: firebase.database.ServerValue.TIMESTAMP});
     });
   };
-  st.hostLogin = async () => {
-    const u = auth.currentUser;
-    if (u && !u.isAnonymous && u.email === C.TEACHER_EMAIL) return true;
-    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    return auth.currentUser && auth.currentUser.email === C.TEACHER_EMAIL;
+  // 강사인지 확인: 방 전체를 읽어 보고, 규칙이 허락하면 강사입니다.
+  st.isTeacher = async () => {
+    const u = auth.currentUser; if (!u || u.isAnonymous) return false;
+    try { await db.ref(base.slice(0, -1)).once('value'); return true; } catch(e){ return false; }
   };
-  st.isTeacher = () => { const u = auth.currentUser; return !!(u && !u.isAnonymous && u.email === C.TEACHER_EMAIL); };
+  st.hostLogin = async () => {
+    if (await st.isTeacher()) return true;
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    return st.isTeacher();
+  };
+  st.email = () => auth.currentUser && auth.currentUser.email;
   return st;
 }
 
 function loadFirebase(){
-  const v = '13.4.0', parts = ['app','auth','database'];
+  const parts = ['app','auth','database']; // vendor/firebase 안의 13.4.0 파일
   return parts.reduce((p, name) => p.then(() => new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `https://www.gstatic.com/firebasejs/${v}/firebase-${name}-compat.js`;
+    s.src = `vendor/firebase/firebase-${name}-compat.js`;
     s.onload = ok; s.onerror = () => bad(new Error('Firebase를 불러오지 못했어요'));
     document.head.appendChild(s);
   })), Promise.resolve());
@@ -638,12 +651,12 @@ async function startHost(){
   $('hostRoom').textContent = '· ' + FULL_TITLE;
   badge($('modeBadge3'));
   if (store.mode === 'demo'){ startHostMain(); return; }
-  if (store.isTeacher()){ startHostMain(); return; }
+  if (await store.isTeacher()){ startHostMain(); return; }
   $('hostLogin').classList.remove('hidden');
   $('googleBtn').onclick = async () => {
     try {
       if (await store.hostLogin()) startHostMain();
-      else $('loginMsg').textContent = '설정에 적힌 강사 이메일과 다른 계정이에요.';
+      else $('loginMsg').textContent = (store.email() || '이 계정') + '은(는) 강사 계정이 아니에요. Firebase 규칙에 적은 이메일로 로그인해 주세요.';
     } catch(e){ $('loginMsg').textContent = '로그인하지 못했어요: ' + e.message; }
   };
 }
