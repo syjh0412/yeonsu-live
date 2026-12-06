@@ -395,3 +395,8 @@ a.pill{text-decoration:none}
 .repo3 .frame p{font-size:27px}
 .recap.repo3{margin-top:80px;gap:40px}.repo3 .frame{min-height:250px;padding:26px 30px}.repo3 b{font-size:38px}
 .repo3 p b{display:inline;font:inherit;font-weight:900;color:var(--ink)}.recap.repo3 .frame{min-height:0}.recap.repo3{margin-top:70px}
+/* 만족도 장: 카드 크게 */
+.look2.svy{grid-template-columns:.7fr 1.3fr;gap:44px}
+.look2.svy .sheetmini{margin-top:26px}
+.look2.svy .shot.live{height:660px}
+.look2.svy .shot.live iframe{width:120.5%;height:796px;transform:scale(.83)}
