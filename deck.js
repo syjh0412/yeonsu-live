@@ -22,6 +22,68 @@ const QFILL = `문제를 아래 내용으로 바꿔 줘. 모르는 건 지어내
 3. 우리 학교 교목(나무)은? 정답: ○○
 4. 급식실은 몇 층? 정답: ○층
 5. (내가 내고 싶은 문제) 정답: ○○`;
+const KITORDER = '이 자료로 TV에 띄울 라이브 슬라이드 웹앱을 HTML 파일 하나로 만들어 줘. 한 화면에 한 장씩, 마지막에 퀴즈와 정답 공개 버튼을 넣어 줘.';
+const KIT = [ // [과목, 제목, 자료] 한 차시용 짧은 자료. 복사하면 주문(KITORDER)이 함께 붙어요.
+  ['국어','헷갈리는 맞춤법 3총사',`• '돼'는 '되어'의 준말. '되어'로 바꿔 말이 되면 '돼' (예: 그러면 안 돼 = 안 되어)
+• '안'은 '아니'의 준말로 동사 앞에(안 먹다), '않'은 '아니하'의 준말로 '-지 않다'에 써요
+• '로서'는 자격(학생으로서), '로써'는 수단·도구(대화로써 해결)
+퀴즈 거리: "내일 (봬요/뵈요)" → 봬요 (뵈어요의 준말)`],
+  ['영어','콩글리시 탐정단',`• 핸드폰 → cell phone / mobile phone
+• 노트북 → laptop
+• 셀카 → selfie
+• 아이쇼핑 → window shopping
+• 파이팅! → You can do it! / Go for it!
+퀴즈 거리: 우리말로 쓰는 영어 표현을 보고 원어민이 쓰는 말 맞히기`],
+  ['수학','소수(prime) 사냥',`• 소수: 1보다 크고, 1과 자기 자신만으로 나누어떨어지는 수
+• 1은 소수가 아니에요
+• 2는 짝수 중 유일한 소수
+• 에라토스테네스의 체: 2, 3, 5, 7의 배수를 지우면 100까지의 소수가 남아요 (모두 25개)
+퀴즈 거리: 91은 소수일까? → 아니요, 7 × 13`],
+  ['과학','기체의 압력·온도와 부피',`• 보일 법칙: 온도가 일정할 때 압력이 2배가 되면 부피는 1/2 (반비례)
+• 샤를 법칙: 압력이 일정할 때 온도가 높아지면 부피가 커져요
+• 생활 예: 높은 산에서 과자 봉지가 부풀어요 / 찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요
+퀴즈 거리: 물속 공기 방울은 올라갈수록 커질까 작아질까? → 커져요`],
+  ['사회','지구 한 바퀴 시차 계산',`• 지구는 하루(24시간)에 360° 돌아요 → 경도 15°마다 1시간 차이
+• 우리나라 표준시는 동경 135° 기준 (런던보다 9시간 빠름)
+• 동쪽으로 갈수록 시각이 빨라요
+퀴즈 거리: 서울이 오후 3시면 런던(경도 0°)은? → 오전 6시 (서머타임 기간이 아닐 때)`],
+  ['역사','훈민정음 탄생 비밀',`• 세종이 1443년에 만들고 1446년에 반포했어요
+• 처음엔 28자, 지금은 24자를 써요
+• 자음 기본자 ㄱ·ㄴ·ㅁ·ㅅ·ㅇ은 소리 내는 기관의 모양을 본떴어요
+• 모음은 하늘(·), 땅(ㅡ), 사람(ㅣ)을 본떴어요
+퀴즈 거리: 한글날(10월 9일)은 창제일일까 반포일일까? → 반포일 기준`],
+  ['도덕','마음을 전하는 나-전달법',`• 너-전달법: "너 왜 맨날 늦어?" → 상대를 탓해 갈등이 커져요
+• 나-전달법: 상황 + 내 감정 + 내 바람
+• 예: "약속 시간에 늦으면(상황) 걱정돼(감정). 늦을 땐 미리 연락해 줄래?(바람)"
+퀴즈 거리: 문장을 보고 너-전달법인지 나-전달법인지 맞히기`],
+  ['음악','빠르기말 달리기',`• Largo(라르고): 아주 느리게
+• Andante(안단테): 느리게, 걷는 빠르기로
+• Moderato(모데라토): 보통 빠르게
+• Allegro(알레그로): 빠르게
+• Presto(프레스토): 매우 빠르게
+퀴즈 거리: 느린 것부터 순서대로 놓기`],
+  ['미술','색의 3속성',`• 색상: 빨강, 노랑, 파랑처럼 색을 구별하는 이름
+• 명도: 밝고 어두운 정도
+• 채도: 맑고 탁한 정도
+• 무채색(흰색·회색·검정)은 명도만 있어요
+• 보색: 색상환에서 마주 보는 색 (예: 빨강 ↔ 청록)
+퀴즈 거리: 회색에도 채도가 있을까? → 없어요`],
+  ['체육','생명을 구하는 심폐소생술',`• 반응 확인 → 119 신고 + 자동심장충격기(AED) 요청
+• 가슴 압박: 가슴 중앙을 분당 100~120회, 약 5cm 깊이(성인)
+• 압박 후 가슴이 완전히 올라오게
+• AED가 오면 음성 안내를 따라요
+퀴즈 거리: 1분에 몇 번 눌러야 할까? → 100~120회`],
+  ['기술가정','식품 표시 읽기',`• 2023년부터 '유통기한' 대신 '소비기한'을 표시해요 (보관 방법을 지키면 먹어도 되는 기한)
+• 영양성분표의 %는 1일 영양성분 기준치에 대한 비율
+• 보관 방법(냉장·냉동)을 지켜야 소비기한이 의미가 있어요
+퀴즈 거리: 우유 팩에서 소비기한과 보관 방법 찾기`],
+  ['정보','손가락으로 이진수',`• 컴퓨터는 0과 1 두 가지로 모든 것을 나타내요
+• 이진수 자리값: 오른쪽부터 1, 2, 4, 8, 16
+• 5 = 4 + 1 → 101
+• 비트 8개 = 1바이트
+• 한 손 손가락 5개로 0부터 31까지 셀 수 있어요
+퀴즈 거리: 이진수 1010은 십진수로? → 10`]
+];
 const SHOW = [
   ['두구두구','정답 공개 전에 북소리가 점점 빨라지게 해 줘.'],
   ['10초 타이머','문제마다 10초 타이머를 크게 보여 줘.'],
@@ -115,6 +177,7 @@ const ERR = [
 
 /* ---------------- 복사·알림 ---------------- */
 const TEXTS = {first: FIRST, home: HOME, fix: FIX, qshow: QSHOW, qfill: QFILL};
+KIT.forEach((k, i) => TEXTS['k' + i] = `[${k[0]}] ${k[1]}\n${k[2]}\n\n${KITORDER}`);
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
 async function copyText(text){
@@ -135,6 +198,8 @@ $('metaMap').innerHTML = MAP.map(m => `<div class="m"><div class="frame">${m[0]}
 $('fixTxt').textContent = FIX;
 $('homeTxt').textContent = HOME;
 $('qshowTxt').textContent = QSHOW;
+$('kitOrder').textContent = KITORDER;
+$('kitCards').innerHTML = KIT.map((k, i) => `<button class="kc" data-copy="k${i}"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span class="cp">자료+주문 복사</span></button>`).join('');
 $('qfillTxt').textContent = QFILL;
 $('showCards').innerHTML = SHOW.map((d, i) => card('q' + i, d[0], d[1])).join('');
 $('aiCmp').innerHTML = `<tr>${CMP.head.map((h, i) => `<th class="${i === 1 ? 'me' : ''}">${h}${i === 1 ? '<small>강사 시연</small>' : ''}</th>`).join('')}</tr>` + CMP.rows.map(r => `<tr>${r.map((c, i) => i ? `<td class="${i === 1 ? 'me' : ''}">${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
@@ -150,8 +215,9 @@ function openDrawer(kind){
   document.querySelectorAll('[data-drawer]').forEach(b => b.classList.toggle('on', b.dataset.drawer === kind));
   if (kind === 'lib'){
     $('dTitle').textContent = '📚 주문서 자료실 · 복사하면 주문서엔 "HTML 파일 하나로"가 들어 있어요';
-    const cats = ['전체', ...new Set(LIB.map(x => x[0]))];
+    const cats = ['전체', ...new Set(LIB.map(x => x[0])), '교과 자료'];
     $('dChips').innerHTML = cats.map(c => `<button data-cat="${esc(c)}" class="${c === libCat ? 'on' : ''}">${esc(c)}</button>`).join('');
+    if (libCat === '교과 자료'){ $('dBody').innerHTML = KIT.map((k, i) => `<button class="pc" data-copy="k${i}"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><p>${esc(k[2])}</p><span class="cp">자료+주문 복사</span></button>`).join(''); return; }
     $('dBody').innerHTML = LIB.map((x, i) => [x, i]).filter(([x]) => libCat === '전체' || x[0] === libCat).map(([x, i]) => card('L' + i, x[1], (x[0] === '기능' || x[0] === '심화' ? x[2] : magic(x[2])), x[0])).join('');
   } else {
     $('dTitle').textContent = '🛟 막혔을 때 · 코드를 고치지 말고 그대로 말하세요';
@@ -178,6 +244,7 @@ async function stepCode(i){ const r = await fetch('steps/step' + (i + 1) + '.htm
 document.addEventListener('click', async e => {
   const t = e.target;
   const cp = t.closest('[data-copy]'); if (cp){ copyText(TEXTS[cp.dataset.copy] || ''); return; }
+  const df = t.closest('[data-demo-file]'); if (df){ $('vTitle').textContent = '완성 예시 · 과학 라이브 슬라이드'; $('vFrame').src = df.dataset.demoFile; $('viewer').classList.remove('hidden'); return; }
   const dm = t.closest('[data-demo]'); if (dm){ const d = DEMOS[+dm.dataset.demo]; $('vTitle').textContent = d[1] + ' · "' + d[2] + '"'; $('vFrame').src = d[3]; $('viewer').classList.remove('hidden'); return; }
   const dr = t.closest('[data-drawer]'); if (dr){ drawer === dr.dataset.drawer ? closeDrawer() : openDrawer(dr.dataset.drawer); return; }
   const ct = t.closest('[data-cat]'); if (ct){ libCat = ct.dataset.cat; openDrawer('lib'); return; }

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기체의 압력·온도와 부피 · 라이브 슬라이드</title>
+<style>
+  :root{--bg:#0f2a44;--card:#fff;--ink:#14243a;--accent:#ffd84d;--hot:#ff6b4a;--cool:#3aa0ff;--ok:#1f9d55}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);overflow:hidden}
+  .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:2vh 3vw;color:#fff;font-weight:900;font-size:2.8vh}
+  .top b{color:var(--accent)}
+  .stage{height:100%;display:flex;align-items:center;justify-content:center;padding:9vh 5vw 13vh}
+  .card{width:100%;max-width:1500px;min-height:60vh;background:var(--card);border-radius:4vh;padding:5vh 5vw;box-shadow:0 2vh 0 #0005;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .tag{align-self:center;background:var(--cool);color:#fff;font-weight:900;font-size:2.8vh;padding:.7vh 2.2vh;border-radius:99px}
+  .tag.quiz{background:var(--hot)}
+  h1{font-size:8vh;margin:3vh 0 1vh;line-height:1.2;word-break:keep-all}
+  h2{font-size:6vh;margin:3vh 0 2vh;line-height:1.25;word-break:keep-all}
+  p{font-size:3.6vh;line-height:1.6;margin:1vh 0;color:#3b4a60;word-break:keep-all}
+  .big{font-size:5vh;font-weight:900;color:var(--ink)}
+  .eq{font-size:6vh;font-weight:900;margin:2vh 0}
+  .eq .up{color:var(--hot)} .eq .down{color:var(--cool)}
+  .emoji{font-size:12vh;line-height:1}
+  .ans{margin-top:3vh;font-size:6vh;font-weight:900;color:var(--ok);opacity:0;transform:scale(.6);transition:.4s cubic-bezier(.2,1.6,.4,1)}
+  .ans.show{opacity:1;transform:scale(1)}
+  .ans small{display:block;font-size:3vh;color:#3b4a60;font-weight:500;margin-top:1vh}
+  .bar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:2vw;padding:3vh}
+  button{font:inherit;font-size:3.2vh;font-weight:900;border:.5vh solid var(--ink);border-radius:2vh;padding:1.5vh 3.2vh;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 .8vh 0 #0007}
+  button.main{background:var(--accent)}
+  button:disabled{opacity:.35}
+  .prog{position:fixed;left:0;bottom:0;height:.8vh;background:var(--accent);transition:width .3s}
+</style>
+</head>
+<body>
+<div class="top"><span><b>과학</b> · 기체의 압력·온도와 부피</span><span id="pg"></span></div>
+<div class="stage"><div class="card" id="card"></div></div>
+<div class="bar">
+  <button id="prev">←</button>
+  <button id="reveal" class="main">정답 공개 (Space)</button>
+  <button id="next">→</button>
+</div>
+<div class="prog" id="prog"></div>
+<script>
+const SLIDES = [
+  {html:`<div class="emoji">🎈</div><h1>풍선은 왜<br>커졌다 작아졌다 할까?</h1><p>오늘은 기체의 <b>압력</b>, <b>온도</b>, <b>부피</b> 사이의 약속을 알아봐요.</p>`},
+  {html:`<div class="tag">개념 1 · 보일 법칙</div><h2>꾹 누르면 부피가 줄어요</h2><div class="eq">압력 <span class="up">2배 ↑</span> → 부피 <span class="down">½ ↓</span></div><p>온도가 일정할 때, 기체의 압력과 부피는 <b>반비례</b>해요.</p>`},
+  {html:`<div class="tag">생활 속 보일 법칙</div><div class="emoji">⛰️🥔</div><h2>산 위에서 과자 봉지가 빵빵!</h2><p>높이 올라갈수록 바깥 공기의 압력이 낮아져요.<br>그래서 봉지 속 기체의 부피가 커져요.</p>`},
+  {html:`<div class="tag">개념 2 · 샤를 법칙</div><h2>데우면 부피가 커져요</h2><div class="eq">온도 <span class="up">↑</span> → 부피 <span class="up">↑</span></div><p>압력이 일정할 때, 온도가 높아지면 기체 입자가 더 활발히 움직여 부피가 커져요.</p>`},
+  {html:`<div class="tag">생활 속 샤를 법칙</div><div class="emoji">🏓♨️</div><h2>찌그러진 탁구공을<br>뜨거운 물에 넣으면?</h2><p>공 속 기체의 온도가 올라가 부피가 커지면서 펴져요.<br>(금이 간 공은 펴지지 않아요)</p>`},
+  {quiz:true, q:'잠수부가 내뿜은 공기 방울은 물 위로 올라갈수록 어떻게 될까요?', a:'점점 커져요', why:'위로 갈수록 물의 압력이 낮아져서 부피가 커져요 (보일 법칙)'},
+  {quiz:true, q:'추운 겨울 아침, 자동차 타이어 공기압 경고등이 켜지는 이유는?', a:'공기의 압력이 낮아져서', why:'온도가 낮아지면 기체 입자의 움직임이 둔해져 타이어 안쪽을 미는 힘(압력)이 약해져요'},
+  {quiz:true, q:'주사기 입구를 막고 피스톤을 누르면 안쪽 기체의 압력은?', a:'커져요', why:'부피가 줄면 입자가 벽에 더 자주 부딪혀 압력이 커져요'},
+  {html:`<div class="emoji">🎉</div><h1>오늘의 한 줄</h1><p class="big">누르면 작아지고(보일), 데우면 커진다(샤를)!</p>`}
+];
+let i = 0, shown = false;
+const $ = id => document.getElementById(id);
+let ac=null; function beep(f,d,v=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function render(){
+  shown = false; const S = SLIDES[i];
+  const qn = SLIDES.slice(0, i + 1).filter(s => s.quiz).length;
+  $('card').innerHTML = S.quiz
+    ? `<div class="tag quiz">퀴즈 ${qn}</div><h2>${S.q}</h2><div class="ans" id="a">${S.a}<small>${S.why}</small></div>`
+    : S.html;
+  $('reveal').disabled = !S.quiz;
+  $('pg').textContent = (i + 1) + ' / ' + SLIDES.length;
+  $('prog').style.width = ((i + 1) / SLIDES.length * 100) + '%';
+}
+function reveal(){ if (!SLIDES[i].quiz || shown) return; shown = true; $('a').classList.add('show'); beep(1046,.3); setTimeout(()=>beep(1318,.5),90); }
+function go(d){ i = Math.max(0, Math.min(SLIDES.length - 1, i + d)); render(); }
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('reveal').onclick = reveal;
+addEventListener('keydown', e => { if (e.code === 'Space'){ e.preventDefault(); reveal(); } if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1); });
+render();
+</script>
+</body>
+</html>
