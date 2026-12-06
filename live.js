@@ -27,17 +27,18 @@ const STEPS = [
   {g:'05 전시', t:'② 보관함에 맡기기', d:'GitHub에 올리고 Commit'},
   {g:'05 전시', t:'③ 벽에 걸기', d:'Pages 켜기'},
   {g:'05 전시', t:'④ 내 주소 열기', d:'아이디.github.io/저장소/'},
+  {g:'05 전시', t:'첫 전시회에 걸기', d:'발표자 뽑기를 우리 전시회 벽에'},
   {g:'06 라이브 슬라이드', t:'라이브 슬라이드 주문하기', d:'과목·단원 한 줄 주문'},
   {g:'06 라이브 슬라이드', t:'내 수업 내용 넣기', d:'교과서·학습지 내용으로'},
   {g:'06 라이브 슬라이드', t:'수업답게 덧칠', d:'정답 공개·타이머·그림'},
   {g:'07 답 우체통', t:'학생 입장 · 답 우체통', d:'답이 내 시트에 쌓이게'},
   {g:'08 서로 풀기', t:'걸고 서로 퀴즈 풀기', d:'새 저장소 · 서로의 시트에 답'},
-  {g:'08 서로 풀기', t:'전시회에 걸기', d:'내 주소를 우리 전시회 벽에'},
+  {g:'08 서로 풀기', t:'슬라이드 전시회에 걸기', d:'내 슬라이드 주소를 전시회 벽에'},
   {g:'08 서로 풀기', t:'나만의 전시관 (선택)', d:'여러 앱을 메뉴판으로'},
   {g:'09 마무리', t:'연수 만족도 남기기', d:'출구 카드 우체통'}
 ];
 /* 도장 수(= 마친 단계 수)에 따른 등급: 갤러리 비유 */
-const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[17,'👑','갤러리 관장']];
+const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[18,'👑','갤러리 관장']];
 const rankOf = stamps => RANKS.filter(r => stamps >= r[0]).pop();
 const stampsOf = s => s ? (s.step ?? -1) + 1 : 0;
 const ANS = {done:'다 만들었어요', doing:'하는 중이에요', lost:'모르겠어요'};
@@ -145,7 +146,8 @@ function celebrate(i){
 /* ================= 우리 전시회 (모두의 앱 주소 벽) =================
    training/{ROOM}/gallery/{번호}/a0~a4 = {title, url, name, at}
    참가자: 내 번호 칸에만 걸기·떼기 / 강사: 모두 떼기 가능, 누르면 큰 QR */
-const GAL_STEP = STEPS.findIndex(x => x.t === '전시회에 걸기');
+const GAL_STEP = {pick: STEPS.findIndex(x => x.t === '첫 전시회에 걸기'), slide: STEPS.findIndex(x => x.t === '슬라이드 전시회에 걸기')};
+const hallOf = a => a && a.hall === 'pick' ? 'pick' : 'slide';
 const GAL_MAX = 5;
 function normUrl(u){
   u = String(u || '').trim().replace(/\s+/g, '');
@@ -158,35 +160,40 @@ const safeUrl = u => /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : '';
 function qrInto(el, text, size){ el.innerHTML = ''; try { if (window.QRCode) new QRCode(el, {text, width:size, height:size, correctLevel: QRCode.CorrectLevel.M}); } catch(e){} }
 const seenGal = new Set(); let galFirst = true;
 function galleryInit(){
-  if (!$('galWall')) return;
-  if (isHost){ $('galForm').classList.add('hidden'); $('galHost').classList.remove('hidden'); }
-  const msg = (t, c) => { $('galMsg').textContent = t; $('galMsg').className = 'gmsg' + (c ? ' ' + c : ''); };
-  if (!isHost) $('galSend').onclick = async () => {
-    const s = myNum != null ? seats[myNum] : null;
-    if (!s){ msg('먼저 아래 띠의 "번호로 입장"을 눌러 주세요.', 'bad'); return; }
-    const title = $('galTitle').value.trim(), url = normUrl($('galUrl').value);
-    if (!title){ msg('작품 이름을 적어 주세요.', 'bad'); return; }
-    if (!url){ msg('주소를 확인해 주세요. 예: 아이디.github.io/live-slide/', 'bad'); return; }
-    const mine = gallery[myNum] || {};
-    if (Object.values(mine).some(g => g && g.url === url)){ msg('이미 걸린 주소예요.', 'bad'); return; }
-    let k = -1; for (let i = 0; i < GAL_MAX; i++) if (!mine['a' + i]){ k = i; break; }
-    if (k < 0){ msg(`한 사람은 ${GAL_MAX}점까지 걸 수 있어요. 내 작품의 ✕로 하나를 떼어 주세요.`, 'bad'); return; }
-    try { await store.set(`gallery/${myNum}/a${k}`, {title, url, name: s.name || '', at: now()}); }
-    catch(e){ msg('걸지 못했어요. 새로 고침 뒤 다시 해 주세요.', 'bad'); return; }
-    sheetLog('전시회', {num: myNum, name: s.name || '', title, url});
-    $('galTitle').value = ''; $('galUrl').value = '';
-    msg('전시회에 걸렸어요! 🎉', 'ok');
-    const cur = s.step ?? -1;
-    if (cur + 1 === GAL_STEP){ store.update('seats/' + myNum, {step: GAL_STEP, help:false, at: now()}); celebrate(GAL_STEP); }
-    else stampOnly('전시회에 걸었어요');
-  };
+  const halls = [...document.querySelectorAll('.gal[data-hall]')];
+  if (!halls.length) return;
+  halls.forEach(el => {
+    const hall = el.dataset.hall, q = c => el.querySelector(c);
+    if (isHost){ q('.gfm').classList.add('hidden'); q('.ghost').classList.remove('hidden'); }
+    const msg = (t, c) => { q('.gMsg').textContent = t; q('.gMsg').className = 'gmsg gMsg' + (c ? ' ' + c : ''); };
+    if (!isHost) q('.gSend').onclick = async () => {
+      const s = myNum != null ? seats[myNum] : null;
+      if (!s){ msg('먼저 아래 띠의 "번호로 입장"을 눌러 주세요.', 'bad'); return; }
+      const title = q('.gTitle').value.trim(), url = normUrl(q('.gUrl').value);
+      if (!title){ msg('작품 이름을 적어 주세요.', 'bad'); return; }
+      if (!url){ msg('주소를 확인해 주세요. 예: ' + q('.gUrl').placeholder, 'bad'); return; }
+      const mine = gallery[myNum] || {};
+      if (Object.values(mine).some(g => g && g.url === url && hallOf(g) === hall)){ msg('이미 걸린 주소예요.', 'bad'); return; }
+      let k = -1; for (let i = 0; i < GAL_MAX; i++) if (!mine['a' + i]){ k = i; break; }
+      if (k < 0){ msg(`한 사람은 두 전시회 합쳐 ${GAL_MAX}점까지 걸 수 있어요. 내 작품의 ✕로 하나를 떼어 주세요.`, 'bad'); return; }
+      const rec = {title, url, name: s.name || '', at: now()}; if (hall === 'pick') rec.hall = 'pick';
+      try { await store.set(`gallery/${myNum}/a${k}`, rec); }
+      catch(e){ msg('걸지 못했어요. 새로 고침 뒤 다시 해 주세요.', 'bad'); return; }
+      sheetLog(hall === 'pick' ? '첫 전시회' : '전시회', {num: myNum, name: s.name || '', title, url});
+      q('.gTitle').value = ''; q('.gUrl').value = '';
+      msg('전시회에 걸렸어요! 🎉 옆 선생님 작품도 눌러 보세요.', 'ok');
+      const cur = s.step ?? -1, gs = GAL_STEP[hall];
+      if (cur + 1 === gs){ store.update('seats/' + myNum, {step: gs, help:false, at: now()}); celebrate(gs); }
+      else stampOnly('전시회에 걸었어요');
+    };
+    q('.gTour').onclick = () => { galItems = hallItems(hall); openBig(0); galTour(true); };
+  });
   const closeBig = () => { galTour(false); $('galBig').classList.add('hidden'); };
   $('galBigX').onclick = closeBig;
   $('galBig').onclick = e => { if (e.target === $('galBig')) closeBig(); };
   $('galBigPrev').onclick = () => openBig(galIdx - 1);
   $('galBigNext').onclick = () => openBig(galIdx + 1);
   $('galBigPlay').onclick = () => galTour(!galTimer);
-  if ($('galTour')) $('galTour').onclick = () => { openBig(0); galTour(true); };
   if (!isHost) ['galBigPrev','galBigNext','galBigPlay'].forEach(k => $(k).classList.add('hidden'));
   store.on('gallery', v => { gallery = v || {}; renderGallery(); });
 }
@@ -198,21 +205,26 @@ function stampOnly(text){
   tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); confetti();
   clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), 1900);
 }
-function renderGallery(){
-  const wall = $('galWall'); if (!wall) return;
+function hallItems(hall){
   const items = [];
-  Object.entries(gallery).forEach(([n, g]) => Object.entries(g || {}).forEach(([k, a]) => { if (a && safeUrl(a.url)) items.push({n, k, ...a}); }));
-  items.sort((a, b) => (a.at || 0) - (b.at || 0));
-  if ($('galCount')) $('galCount').textContent = `지금까지 ${items.length}점 · ${new Set(items.map(i => i.n)).size}명`;
-  galItems = items;
-  if ($('galTour')) $('galTour').disabled = !items.length;
+  Object.entries(gallery).forEach(([n, g]) => Object.entries(g || {}).forEach(([k, a]) => { if (a && safeUrl(a.url) && hallOf(a) === hall) items.push({n, k, ...a}); }));
+  return items.sort((a, b) => (a.at || 0) - (b.at || 0));
+}
+function renderGallery(){
+  document.querySelectorAll('.gal[data-hall]').forEach(el => renderHall(el, el.dataset.hall));
+  galFirst = false;
+}
+function renderHall(el, hall){
+  const wall = el.querySelector('.gwall'), items = hallItems(hall), cnt = el.querySelector('.gCount'), tour = el.querySelector('.gTour');
+  if (cnt) cnt.textContent = `지금까지 ${items.length}점 · ${new Set(items.map(i => i.n)).size}명`;
+  if (tour) tour.disabled = !items.length;
   wall.classList.toggle('dense', items.length > 9 && items.length <= 16);
   wall.classList.toggle('tiny', items.length > 16);
   if (!items.length){ wall.innerHTML = '<p class="gempty">아직 걸린 그림이 없어요.<br>첫 작품을 걸어 주세요!</p>'; return; }
   wall.innerHTML = '';
   const qs = items.length > 16 ? 0 : items.length > 9 ? 84 : 104;
   items.forEach(a => {
-    const id = a.n + '/' + a.k, mine = !isHost && myNum != null && String(myNum) === a.n;
+    const id = a.n + '/' + a.k + '/' + a.at, mine = !isHost && myNum != null && String(myNum) === a.n;
     const d = document.createElement('div');
     d.className = 'frame gcard' + (!galFirst && !seenGal.has(id) ? ' new' : '');
     seenGal.add(id);
@@ -220,7 +232,7 @@ function renderGallery(){
     if (qs) qrInto(d.querySelector('.q'), a.url, qs);
     d.onclick = e => {
       if (e.target.closest('.x')) return;
-      if (isHost) openBig(items.indexOf(a)); else window.open(a.url, '_blank', 'noopener');
+      if (isHost){ galItems = items; openBig(items.indexOf(a)); } else window.open(a.url, '_blank', 'noopener');
     };
     if (isHost || mine){
       const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = '떼기 (두 번 누르기)';
@@ -232,7 +244,6 @@ function renderGallery(){
     }
     wall.appendChild(d);
   });
-  galFirst = false;
 }
 let galItems = [], galIdx = 0, galTimer = null;
 function openBig(i){
