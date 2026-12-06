@@ -343,7 +343,7 @@ function participant(){
   $('lvWhoBox').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
   $('lvStepsX').onclick = () => $('lvSteps').classList.add('lv-hidden');
   $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); sheetLog('진행', {num: myNum, name: s.name || '', step: STEPS[i].t}); } };
-  $('lvHelp').onclick = () => { const s = seats[myNum]; if (s) store.update('seats/' + myNum, {help: !s.help, at: now()}); };
+  $('lvHelp').onclick = () => { const s = seats[myNum]; if (s) store.update('seats/' + myNum, s.help ? {help:false} : {help:true, helpAt: now()}); };
   const setFollow = on => {
     follow = on; tgl($('lvFollow'), on, '강사 따라가는 중', '누르면 혼자 보기', '🔗 강사 따라가기');
     if (on && control.slide != null) D.go(control.slide, true);
@@ -382,6 +382,7 @@ function participant(){
     const s = seats[myNum], cur = s ? (s.step ?? -1) : -1, ul = $('lvStepList'); ul.innerHTML = '';
     const rk = rankOf(cur + 1), nx = RANKS.find(r => r[0] > cur + 1);
     $('lvBoard').innerHTML = `<div class="rk">${rk[1]} <b>${esc(rk[2])}</b>${nx ? `<span>도장 ${nx[0] - cur - 1}개 더 모으면 ${nx[1]} ${esc(nx[2])}</span>` : '<span>최고 등급이에요!</span>'}</div>
+      <div class="pg"><b>${cur + 1}/${STEPS.length} 완료</b><div class="pb"><i style="width:${pct(s || {})}%"></i></div><b>${pct(s || {})}%</b></div>
       <div class="st">${STEPS.map((x, i) => `<i class="${i <= cur ? 'on' : ''}" title="${esc(x.t)}">${i <= cur ? '참' : i + 1}</i>`).join('')}</div>`;
     let last = null;
     STEPS.forEach((st, i) => {
@@ -472,6 +473,7 @@ function hostUI(){
     <div class="lv-dgrid">
       <div class="lv-panel"><h3>자리 <span class="lv-note" style="font-size:19px">카드를 누르면 도움 해결·자리 비우기</span></h3><div class="lv-grid" id="lvGrid"></div></div>
       <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="lv-panel"><h3>누가 어디서 막혔나</h3><div class="lv-stuck" id="lvStuck"></div></div>
         <div class="lv-panel"><h3>입장 주소</h3><div class="lv-qr"><div id="lvQr"></div><div class="u" id="lvUrl"></div></div></div>
         <div class="lv-panel"><h3>단계별 인원</h3><div class="lv-dist" id="lvDist"></div></div>
       </div>
@@ -535,7 +537,7 @@ function hostStart(){
     $('lvFake').onclick = () => {
       const nm = ['김','이','박','최','정','강','조','윤','장','임'];
       for (let n = 1; n <= 24; n++){ if (seats[n]) continue;
-        store.set('seats/' + n, {uid:'fake' + n, name: nm[n % 10] + '선생', step: Math.floor(Math.random() * 8) - 1, help: Math.random() < .12, online:true, at: now()}); }
+        store.set('seats/' + n, {uid:'fake' + n, name: nm[n % 10] + '선생', step: Math.floor(Math.random() * 8) - 1, help: Math.random() < .12, helpAt: now() - Math.floor(Math.random() * 6e5), online:true, at: now() - Math.floor(Math.random() * 9e5)}); }
     };
   } else $('lvFake').classList.add('lv-hidden');
 
@@ -589,6 +591,7 @@ function renderHost(){
   $('lvDist').innerHTML = [['시작 전', cnt[0], -1], ...STEPS.map((s, i) => [s.t, cnt[i + 1], i])].map(([nm, v, i]) =>
     `<div class="r${control.stage === i ? ' cur' : ''}"><span>${esc(nm)}</span><i style="width:${v / max * 100}%;${v ? '' : 'background:transparent'}"></i><b>${v || ''}</b></div>`).join('');
   renderExits(list);
+  renderStuck(list);
   const g = $('lvGrid'); g.innerHTML = '';
   for (let n = 1; n <= SEATS; n++){
     const s = seats[n], d = document.createElement('div');
@@ -601,6 +604,25 @@ function renderHost(){
     g.appendChild(d);
   }
 }
+
+/* 강사 현황판: 도움 요청(무슨 단계에서, 몇 분째)과 지금 단계보다 뒤처진 선생님 */
+function renderStuck(list){
+  const el = $('lvStuck'); if (!el) return;
+  const mins = t => t ? Math.max(0, Math.floor((now() - t) / 60000)) : null;
+  const who = (n, s) => `<b>${esc(n)}번</b> ${esc(s.name || '')}`;
+  const nextOf = s => STEPS[(s.step ?? -1) + 1] ? STEPS[(s.step ?? -1) + 1].t : '모두 완료';
+  const helps = list.filter(([, s]) => s.help).sort((a, b) => (a[1].helpAt || 0) - (b[1].helpAt || 0));
+  const st = control.stage;
+  const behind = st != null ? list.filter(([, s]) => !s.help && s.online !== false && (s.step ?? -1) + 1 < st).sort((a, b) => (a[1].step ?? -1) - (b[1].step ?? -1)) : [];
+  const rows = [
+    ...helps.map(([n, s]) => { const m = mins(s.helpAt); return `<div class="h" data-n="${esc(n)}">🙋 ${who(n, s)} · '${esc(nextOf(s))}' 하는 중${m != null ? ` · <em>${m}분째</em>` : ''}</div>`; }),
+    ...behind.slice(0, 6).map(([n, s]) => { const m = mins(s.at); return `<div class="b" data-n="${esc(n)}">⏳ ${who(n, s)} · '${esc(nextOf(s))}' 단계${m != null ? ` · 마지막 도장 ${m}분 전` : ''}</div>`; })
+  ];
+  if (behind.length > 6) rows.push(`<div class="more">뒤처진 선생님 ${behind.length - 6}명 더</div>`);
+  el.innerHTML = rows.length ? rows.join('') : '<p class="ok">✅ 도움 요청도, 뒤처진 선생님도 없어요.</p>';
+  el.querySelectorAll('[data-n]').forEach(d => d.onclick = e => { const n = d.dataset.n; if (seats[n]) seatMenu(e, n, seats[n]); });
+}
+setInterval(() => { if (isHost && !$('lvDash')?.classList.contains('lv-hidden')) renderHost(); }, 30000);
 
 /* 강사 TV: 들어온 답·만족도 수와 최근 것 (참가자 자리 기록의 quiz · survey) */
 function renderExits(list){

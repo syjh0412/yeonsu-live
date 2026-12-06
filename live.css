@@ -125,3 +125,15 @@
 .lv-tg:not(.on):not(.warn) small{display:none}
 @keyframes lvblink{50%{opacity:.35}}
 @media (prefers-reduced-motion: reduce){.lv-tg i{animation:none}}
+
+/* 내 진행 %와 강사 '누가 어디서 막혔나' */
+.lv-board .pg{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:20px}
+.lv-board .pg .pb{flex:1;height:14px;border-radius:9px;background:#e9e2d3;overflow:hidden}
+.lv-board .pg .pb i{display:block;height:100%;background:#2bb673;border-radius:9px}
+.lv-stuck{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto;font-size:19px}
+.lv-stuck>div{padding:7px 12px;border-radius:12px;cursor:pointer;line-height:1.35}
+.lv-stuck .h{background:#ffe3dc;border:2px solid #ff6b4a}
+.lv-stuck .b{background:#fff4cc}
+.lv-stuck em{font-style:normal;font-weight:800;color:#d9452b}
+.lv-stuck .more,.lv-stuck .ok{color:#6b6f8e;cursor:default;margin:0}
+.lv-stuck em{white-space:nowrap}
