@@ -27,7 +27,7 @@ const PLAN = [
   ['115–120', '내 주소 나누기', '07 마무리']
 ];
 const DEMOS = [ // 강사가 무료 Gemini에 한 줄만 보내 만든 앱 (공유 링크)
-  ['https://share.gemini.google/1jJpVMHXQ3vX','수업 타이머','수업 타이머 웹앱 만들어줘'],
+  ['https://share.gemini.google/1jJpVMHXQ3vX','수업 타이머','수업 타이머 웹앱 만들어줘','apps/gemini-timer.html'],
   ['https://share.gemini.google/8eYopWKCz1qj','발표자 뽑기','발표자 뽑기 웹앱 만들어줘'],
   ['https://share.gemini.google/r6JYGUKwVJ1n','모둠 편성기','모둠 편성기 웹앱 만들어줘'],
   ['https://share.gemini.google/t4CB9WqmyIfv','우리 반 퀴즈','우리반 퀴즈 앱 만들어줘']
@@ -111,7 +111,9 @@ $('brand').textContent = (C.SCHOOL ? C.SCHOOL.replace(/학교$/, '') + ' ' : '')
 $('coverKick').textContent = (C.SCHOOL ? C.SCHOOL + ' ' : '') + '선생님들을 위한 120분';
 document.title = (C.SCHOOL ? C.SCHOOL + ' ' : '') + (C.TITLE || '웹앱 만들기 연수');
 $('plan').innerHTML = PLAN.map(p => `<div class="${p[3] || ''}"><span class="t">${p[0]}</span><span class="w">${esc(p[1])}<small>${esc(p[2])}</small></span></div>`).join('');
-$('demoWall').innerHTML = DEMOS.map(d => `<a href="${d[0]}" target="_blank" rel="noopener"><div class="frame gq"><small>🗣️ 내가 한 말</small><q>${esc(d[2])}</q><em>무료 Gemini · 한 줄</em><span class="go">▶ 눌러 보기</span></div><b>${esc(d[1])}</b></a>`).join('');
+$('demoWall').innerHTML = DEMOS.map((d, i) => d[3]
+  ? `<button data-demo="${i}"><div class="frame live"><iframe src="${d[3]}" tabindex="-1" loading="lazy" title="${esc(d[1])}"></iframe><span class="go">▶ 크게 열기</span></div><q class="say">🗣️ ${esc(d[2])}</q><b>${esc(d[1])}</b></button>`
+  : `<a href="${d[0]}" target="_blank" rel="noopener"><div class="frame gq"><small>🗣️ 내가 한 말</small><q>${esc(d[2])}</q><em>무료 Gemini · 한 줄</em><span class="go">▶ 눌러 보기</span></div><b>${esc(d[1])}</b></a>`).join('');
 $('metaMap').innerHTML = MAP.map(m => `<div class="m"><div class="frame">${m[0]}</div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('');
 $('fixTxt').textContent = FIX;
 $('homeTxt').textContent = HOME;
@@ -156,7 +158,7 @@ async function stepCode(i){ const r = await fetch('steps/step' + (i + 1) + '.htm
 document.addEventListener('click', async e => {
   const t = e.target;
   const cp = t.closest('[data-copy]'); if (cp){ copyText(TEXTS[cp.dataset.copy] || ''); return; }
-  const dm = t.closest('[data-demo]'); if (dm){ const d = DEMOS[+dm.dataset.demo]; $('vTitle').textContent = d[1]; $('vFrame').src = d[0]; $('viewer').classList.remove('hidden'); return; }
+  const dm = t.closest('[data-demo]'); if (dm){ const d = DEMOS[+dm.dataset.demo]; $('vTitle').textContent = d[1] + ' · "' + d[2] + '"'; $('vFrame').src = d[3]; $('viewer').classList.remove('hidden'); return; }
   const dr = t.closest('[data-drawer]'); if (dr){ drawer === dr.dataset.drawer ? closeDrawer() : openDrawer(dr.dataset.drawer); return; }
   const ct = t.closest('[data-cat]'); if (ct){ libCat = ct.dataset.cat; openDrawer('lib'); return; }
   const co = t.closest('[data-code]'); if (co){ try { copyText(await stepCode(+co.dataset.code)); } catch(_){ toast('코드를 불러오지 못했어요'); } return; }
