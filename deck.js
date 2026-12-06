@@ -151,6 +151,7 @@ const LIB = [
   ['예체능','메트로놈과 박자 연습','BPM을 고르면 박자에 맞춰 소리와 불빛이 깜빡이는 메트로놈 웹앱을 만들어 줘. 2/4, 3/4, 4/4 박자를 고를 수 있게.'],
   ['담임','자리 배치표','학생 번호를 넣고 줄 수와 칸 수를 고르면 자리를 무작위로 배치해 교탁 기준 그림으로 보여 주는 웹앱을 만들어 줘. 인쇄 버튼도 넣어 줘.'],
   ['담임','모둠 편성기','학생 수와 모둠 수를 입력하면 번호를 무작위로 모둠에 나눠 색깔 카드로 보여 주는 웹앱을 만들어 줘. 모둠 사이 인원 차이는 1명 이하로.'],
+  ['기능','도장판과 등급',"과제를 하나 끝낼 때마다 '참 잘했어요' 도장이 찍히고 폭죽과 소리가 나게 해 줘. 도장 개수에 따라 등급(견습 → 화가 → 작가)이 올라가게 하고, 창을 닫아도 기억하게 해 줘."],
   ['기능','저장 기능 더하기','지금 웹앱에 입력한 내용이 브라우저(localStorage)에 저장되어 창을 닫았다 열어도 남게 해 줘.'],
   ['기능','타이머 더하기','지금 웹앱 위쪽에 1분, 3분, 5분 타이머를 작게 넣어 줘. 끝나면 소리가 나게.'],
   ['기능','인쇄 모드',"'인쇄' 버튼을 넣고, 인쇄할 때는 버튼과 입력 칸은 빼고 결과만 나오게 해 줘."],
@@ -176,7 +177,8 @@ const ERR = [
 ];
 
 /* ---------------- 복사·알림 ---------------- */
-const TEXTS = {first: FIRST, home: HOME, fix: FIX, qshow: QSHOW, qfill: QFILL};
+const STAMP = "과제를 하나 끝낼 때마다 '참 잘했어요' 도장이 찍히고 폭죽과 소리가 나게 해 줘. 도장 개수에 따라 등급(견습 → 화가 → 작가)이 올라가게 하고, 창을 닫아도 기억하게 해 줘.";
+const TEXTS = {first: FIRST, home: HOME, fix: FIX, qshow: QSHOW, qfill: QFILL, stamp: STAMP};
 KIT.forEach((k, i) => TEXTS['k' + i] = `[${k[0]}] ${k[1]}\n${k[2]}\n\n${KITORDER}`);
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
@@ -198,6 +200,7 @@ $('metaMap').innerHTML = MAP.map(m => `<div class="m"><div class="frame">${m[0]}
 $('fixTxt').textContent = FIX;
 $('homeTxt').textContent = HOME;
 $('qshowTxt').textContent = QSHOW;
+$('stampTxt').textContent = STAMP;
 $('kitOrder').textContent = KITORDER;
 $('kitCards').innerHTML = KIT.map((k, i) => `<button class="kc" data-copy="k${i}"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span class="cp">자료+주문 복사</span></button>`).join('');
 $('qfillTxt').textContent = QFILL;

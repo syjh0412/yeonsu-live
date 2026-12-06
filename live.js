@@ -31,6 +31,10 @@ const STEPS = [
   {g:'06 퀴즈 쇼', t:'걸고 서로 풀기', d:'새 저장소 · QR'},
   {g:'07 전시관', t:'나만의 전시관 (선택)', d:'여러 앱을 메뉴판으로'}
 ];
+/* 도장 수(= 마친 단계 수)에 따른 등급: 갤러리 비유 */
+const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[15,'👑','갤러리 관장']];
+const rankOf = stamps => RANKS.filter(r => stamps >= r[0]).pop();
+const stampsOf = s => s ? (s.step ?? -1) + 1 : 0;
 const ANS = {done:'다 만들었어요', doing:'하는 중이에요', lost:'모르겠어요'};
 const LOOK_PRESETS = ['앞을 봐 주세요', '잠깐 손 떼고 화면 봐 주세요', '쉬는 시간이에요 ☕ 5분 뒤에 만나요'];
 const stepName = i => i < 0 ? '시작 전' : STEPS[i] ? STEPS[i].t : '';
@@ -106,6 +110,26 @@ const badge = () => { const b = document.createElement('span'); b.className = 'l
   D.topr.appendChild(a); };
 const lookLayer = () => mount(`<div class="lv-look lv-hidden" id="lvLook"><div class="e">👀</div><h2 id="lvLookMsg">앞을 봐 주세요</h2><p>강사 선생님이 화면을 열어 주면 다시 이어서 할 수 있어요.</p></div>`);
 
+/* ================= 도장·축하 ================= */
+let ac = null;
+function tone(f, d, v = .18, type = 'triangle', at = 0){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch(e){} }
+function confetti(){
+  const c = document.createElement('canvas'); c.className = 'lv-fx'; document.body.appendChild(c);
+  const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const P = Array.from({length:150}, () => ({x: innerWidth / 2, y: innerHeight * .5, vx: (Math.random() - .5) * 22, vy: -Math.random() * 20 - 6, s: Math.random() * 10 + 6, c: ['#ffd84d','#ff6b4a','#4fc3f7','#1f9d55','#b8773b'][Math.floor(Math.random() * 5)]}));
+  let f = 0; (function draw(){ x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .6; x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s * .6); }); if (++f < 100) requestAnimationFrame(draw); else c.remove(); })();
+}
+function celebrate(i){
+  const before = rankOf(i), after = rankOf(i + 1), up = after[0] !== before[0];
+  const el = $('lvStamp'); if (!el) return;
+  $('lvStampStep').textContent = STEPS[i].t + ' 완료';
+  $('lvStampRank').innerHTML = up ? `등급 UP! ${after[1]} <b>${esc(after[2])}</b>` : `${after[1]} ${esc(after[2])} · 도장 ${i + 1}개`;
+  el.classList.remove('lv-hidden', 'go'); void el.offsetWidth; el.classList.add('go');
+  tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); if (up) tone(1046, .5, .2, 'triangle', .35);
+  confetti();
+  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), up ? 2600 : 1900);
+}
+
 /* ================= 참가자 ================= */
 let myNum = null, follow = true;
 const SAVE = 'live-me-' + C.ROOM;
@@ -130,6 +154,7 @@ function participant(){
   mount(`<div class="lv-modal lv-hidden" id="lvSteps"><div class="lv-card">
     <div class="lv-row" style="justify-content:space-between"><h2 style="margin:0">내 진행</h2><button class="lv-b" id="lvStepsX">닫기</button></div>
     <p class="lv-note">한 단계를 마치면 <b>다 했어요</b>. 강사 화면에 바로 보여요. 단계 이름을 누르면 그 장으로 가요.</p>
+    <div class="lv-board" id="lvBoard"></div>
     <ul class="lv-steps" id="lvStepList"></ul>
   </div></div>`);
   mount(`<div class="lv-modal lv-hidden" id="lvCheck"><div class="lv-card" style="text-align:center;width:820px">
@@ -137,6 +162,7 @@ function participant(){
     <div class="lv-ans"><button class="a-done" data-a="done">✅ 다 만들었어요</button><button class="a-doing" data-a="doing">⏳ 하는 중이에요</button><button class="a-lost" data-a="lost">❓ 모르겠어요</button></div>
     <p class="lv-note" style="margin-top:14px">답을 바꾸고 싶으면 다른 버튼을 누르면 돼요.</p>
   </div></div>`);
+  mount(`<div class="lv-stamp lv-hidden" id="lvStamp"><div class="ink">참 잘했어요</div><p id="lvStampStep"></p><p class="rk" id="lvStampRank"></p></div>`);
   mount(`<div class="lv-follow lv-hidden" id="lvPill"><span id="lvPillTx"></span><button id="lvPillGo">따라가기</button></div>`);
 
   let pick = null;
@@ -170,7 +196,7 @@ function participant(){
   const openSteps = () => { renderSteps(); $('lvSteps').classList.remove('lv-hidden'); };
   $('lvWhoBox').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
   $('lvStepsX').onclick = () => $('lvSteps').classList.add('lv-hidden');
-  $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); D.toast('잘하셨어요! ' + STEPS[i].t + ' 완료 🎉'); } };
+  $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); } };
   $('lvHelp').onclick = () => { const s = seats[myNum]; if (s) store.update('seats/' + myNum, {help: !s.help, at: now()}); };
   const setFollow = on => {
     follow = on; $('lvFollow').textContent = on ? '🔗 따라가기 켬' : '🔓 따라가기 끔';
@@ -199,7 +225,8 @@ function participant(){
     $('lvHelp').classList.toggle('lv-hidden', !joined);
     if (!joined){ $('lvWho').textContent = '번호를 골라 입장해 주세요'; $('lvNext').textContent = '번호로 입장 →'; return; }
     const cur = s.step ?? -1, next = cur + 1;
-    $('lvWho').textContent = `${myNum}번 ${s.name || ''} 선생님 · ${cur + 1}/${STEPS.length} 완료`;
+    const rk = rankOf(cur + 1);
+    $('lvWho').textContent = `${myNum}번 ${s.name || ''} 선생님 · ${rk[1]} ${rk[2]} · 도장 ${cur + 1}/${STEPS.length}`;
     $('lvNext').textContent = next < STEPS.length ? '다음: ' + STEPS[next].t : '모두 완료! 🎉';
     $('lvDone').disabled = next >= STEPS.length;
     $('lvHelp').textContent = s.help ? '🙋 요청 중 (취소)' : '🙋 도와주세요';
@@ -207,6 +234,9 @@ function participant(){
   }
   function renderSteps(){
     const s = seats[myNum], cur = s ? (s.step ?? -1) : -1, ul = $('lvStepList'); ul.innerHTML = '';
+    const rk = rankOf(cur + 1), nx = RANKS.find(r => r[0] > cur + 1);
+    $('lvBoard').innerHTML = `<div class="rk">${rk[1]} <b>${esc(rk[2])}</b>${nx ? `<span>도장 ${nx[0] - cur - 1}개 더 모으면 ${nx[1]} ${esc(nx[2])}</span>` : '<span>최고 등급이에요!</span>'}</div>
+      <div class="st">${STEPS.map((x, i) => `<i class="${i <= cur ? 'on' : ''}" title="${esc(x.t)}">${i <= cur ? '참' : i + 1}</i>`).join('')}</div>`;
     let last = null;
     STEPS.forEach((st, i) => {
       if (st.g !== last){ last = st.g; ul.insertAdjacentHTML('beforeend', `<li class="g">${esc(st.g)}</li>`); }
@@ -214,7 +244,7 @@ function participant(){
       li.className = (i <= cur ? 'done' : '') + (i === cur + 1 ? ' cur' : '');
       li.innerHTML = `<div class="ck">${i <= cur ? '✓' : ''}</div><div class="tx">${esc(st.t)}<span>${esc(st.d)}</span></div>`;
       li.querySelector('.tx').onclick = () => { $('lvSteps').classList.add('lv-hidden'); const k = D.slideOfLive(i); if (k >= 0) D.go(k); };
-      if (s && i === cur + 1){ const b = document.createElement('button'); b.className = 'lv-b y'; b.textContent = '다 했어요'; b.onclick = () => store.update('seats/' + myNum, {step:i, help:false, at: now()}); li.appendChild(b); }
+      if (s && i === cur + 1){ const b = document.createElement('button'); b.className = 'lv-b y'; b.textContent = '다 했어요'; b.onclick = () => { store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); }; li.appendChild(b); }
       else if (s && i === cur){ const b = document.createElement('button'); b.className = 'lv-b'; b.textContent = '되돌리기'; b.onclick = () => store.update('seats/' + myNum, {step:i - 1, at: now()}); li.appendChild(b); }
       ul.appendChild(li);
     });
@@ -403,7 +433,7 @@ function renderHost(){
     if (!s){ d.className = 'lv-sc empty'; d.innerHTML = `<div class="n">${n}</div><div class="st">빈 자리</div>`; g.appendChild(d); continue; }
     const a = open ? t.a[n] : null;
     d.className = 'lv-sc' + (a ? ' ' + a : '') + (s.help ? ' help' : '') + (s.online === false ? ' off' : '');
-    d.innerHTML = `${s.help ? '<div class="lv-hand">🙋</div>' : ''}<div><span class="n">${n}</span><span class="nm">${esc(s.name || '')}</span></div>
+    d.innerHTML = `${s.help ? '<div class="lv-hand">🙋</div>' : ''}<div><span class="n">${n}</span><span class="nm">${esc(s.name || '')}</span><span class="rk" title="${esc(rankOf(stampsOf(s))[2])}">${rankOf(stampsOf(s))[1]}</span></div>
       <div class="st">${esc(stepName(s.step ?? -1))}${a ? ' · ' + ANS[a] : ''}${s.online === false ? ' · 나감' : ''}</div><div class="pb"><i style="width:${pct(s)}%"></i></div>`;
     d.onclick = e => seatMenu(e, n, s);
     g.appendChild(d);
