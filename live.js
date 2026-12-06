@@ -95,7 +95,11 @@ function fbStore(){
 
 let store, seats = {}, control = {}, answers = {};
 const mount = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); const el = d.firstChild; D.stage.appendChild(el); return el; };
-const badge = () => { const b = document.createElement('span'); b.className = 'lv-badge' + (store.mode === 'live' ? ' live' : ''); b.textContent = store.mode === 'live' ? '● 실시간' : '체험 모드'; D.topr.appendChild(b); };
+const badge = () => { const b = document.createElement('span'); b.className = 'lv-badge' + (store.mode === 'live' ? ' live' : ''); b.textContent = store.mode === 'live' ? '● 실시간' : '체험 모드'; D.topr.appendChild(b);
+  const a = document.createElement('a'); a.className = 'lv-switch' + (isHost ? ' host' : '');
+  a.href = location.pathname + (isHost ? '' : '?host');
+  a.textContent = isHost ? '👥 참가자 화면' : '🔑'; a.title = isHost ? '참가자 화면으로 돌아가기' : '강사 화면으로 (강사 구글 로그인 필요)';
+  D.topr.appendChild(a); };
 const lookLayer = () => mount(`<div class="lv-look lv-hidden" id="lvLook"><div class="e">👀</div><h2 id="lvLookMsg">앞을 봐 주세요</h2><p>강사 선생님이 화면을 열어 주면 다시 이어서 할 수 있어요.</p></div>`);
 
 /* ================= 참가자 ================= */

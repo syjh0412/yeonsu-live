@@ -96,3 +96,6 @@
 .lv-menu button{font:700 22px "Noto Sans KR";background:none;border:0;color:var(--ink);text-align:left;padding:12px 16px;border-radius:10px;cursor:pointer}
 .lv-menu button:hover{background:#f3efe6}
 .lv-err{position:fixed;left:0;right:0;top:0;z-index:99;background:#d64545;color:#fff;padding:10px 16px;font:700 16px "Noto Sans KR";text-align:center;cursor:pointer}
+.lv-switch{align-self:center;font-size:16px;padding:6px 10px;border-radius:99px;color:#cfd6ea;text-decoration:none;opacity:.45}
+.lv-switch:hover{opacity:1;background:#2b3360}
+.lv-switch.host{opacity:1;background:#2b3360;font-weight:700;padding:6px 14px}
