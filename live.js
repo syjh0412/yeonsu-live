@@ -30,13 +30,14 @@ const STEPS = [
   {g:'06 라이브 슬라이드', t:'라이브 슬라이드 주문하기', d:'과목·단원 한 줄 주문'},
   {g:'06 라이브 슬라이드', t:'내 수업 내용 넣기', d:'교과서·학습지 내용으로'},
   {g:'06 라이브 슬라이드', t:'수업답게 덧칠', d:'정답 공개·타이머·그림'},
-  {g:'06 라이브 슬라이드', t:'걸고 서로 구경', d:'새 저장소 · QR'},
+  {g:'06 라이브 슬라이드', t:'학생 입장 · 답 우체통', d:'답이 내 시트에 쌓이게'},
+  {g:'06 라이브 슬라이드', t:'걸고 서로 퀴즈 풀기', d:'새 저장소 · 서로의 시트에 답'},
   {g:'06 라이브 슬라이드', t:'전시회에 걸기', d:'내 주소를 우리 전시회 벽에'},
   {g:'07 전시관', t:'나만의 전시관 (선택)', d:'여러 앱을 메뉴판으로'},
-  {g:'07 심화', t:'출구 카드 우체통 (선택)', d:'구글 시트에 한 줄씩 쌓이게'}
+  {g:'08 마무리', t:'연수 만족도 남기기', d:'출구 카드 우체통'}
 ];
 /* 도장 수(= 마친 단계 수)에 따른 등급: 갤러리 비유 */
-const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[16,'👑','갤러리 관장']];
+const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[17,'👑','갤러리 관장']];
 const rankOf = stamps => RANKS.filter(r => stamps >= r[0]).pop();
 const stampsOf = s => s ? (s.step ?? -1) + 1 : 0;
 const ANS = {done:'다 만들었어요', doing:'하는 중이에요', lost:'모르겠어요'};
@@ -308,18 +309,22 @@ function participant(){
     try { localStorage.setItem(SAVE, JSON.stringify({n: pick})); } catch(e){}
     enter(pick);
   };
+  /* 실제 강사 시트로 보내는 예시 둘: 답 우체통 예시(퀴즈 답 탭), 만족도(만족도 탭). 번호·이름은 미리 채움 */
+  const EXS = [['examples/live-slide-quiz.html', 'exitMode', '📮 강사 시트로 가요 · 학생이 되어 입장하고 풀어 보세요'], ['examples/survey.html', 'surveyMode', '📮 강사 시트로 가요 · 오늘 소감 남기기']];
   function exitSrc(){
     if (!C.SHEET_URL) return;
     const s = myNum != null ? seats[myNum] : null;
     const q = 'sheet=' + encodeURIComponent(C.SHEET_URL) + (myNum != null ? '&num=' + myNum + '&name=' + encodeURIComponent((s && s.name) || '') : '');
-    document.querySelectorAll('iframe[src^="examples/exit-card.html"]').forEach(f => { const u = 'examples/exit-card.html?' + q; if (f.getAttribute('src') !== u) f.src = u; });
-    const m = $('exitMode'); if (m){ m.className = 'exmode real'; m.textContent = '📮 강사 출구 카드에 내요 · 오늘 소감 한 줄!'; }
+    EXS.forEach(([file, modeId, tx]) => {
+      document.querySelectorAll(`iframe[src^="${file}"]`).forEach(f => { const u = file + '?' + q; if (f.getAttribute('src') !== u) f.src = u; });
+      const m = $(modeId); if (m){ m.className = 'exmode real'; m.textContent = tx; }
+    });
   }
   exitSrc();
   addEventListener('message', e => {
-    const d = e.data; if (e.origin !== location.origin || !d || d.type !== 'exit-card' || myNum == null || !seats[myNum]) return;
-    store.update('seats/' + myNum, {exit: {learned: String(d.learned || '').slice(0, 100), mood: String(d.mood || '').slice(0, 20), at: now()}});
-    stampOnly('출구 카드를 냈어요 💌');
+    const d = e.data; if (e.origin !== location.origin || !d || myNum == null || !seats[myNum]) return;
+    if (d.type === 'quiz-answer'){ store.update('seats/' + myNum, {quiz: {score: +d.score || 0, at: now()}}); stampOnly('답을 냈어요 📮'); }
+    if (d.type === 'survey'){ store.update('seats/' + myNum, {survey: {good: String(d.good || '').slice(0, 100), mood: String(d.mood || '').slice(0, 20), at: now()}}); stampOnly('소감을 남겼어요 💌'); }
   });
   function enter(n){ myNum = n; setTimeout(exitSrc, 0); sheetLog('입장', {num: n, name: (seats[n] && seats[n].name) || $('lvName').value.trim()}); store.presence('seats/' + n); $('lvJoin').classList.add('lv-hidden'); renderBar(); renderOverlays(); }
 
@@ -534,9 +539,11 @@ function hostStart(){
   galleryInit();
   // 강사 시연: 출구 카드 예시가 강사 시트로 실제 전송
   if (C.SHEET_URL){
-    document.querySelectorAll('iframe[src="examples/exit-card.html"]').forEach(f => f.src = 'examples/exit-card.html?sheet=' + encodeURIComponent(C.SHEET_URL));
-    const m = $('exitMode'); if (m){ m.className = 'exmode real'; m.textContent = "📮 진짜 강사 시트로 가요 · '출구 카드' 탭에 쌓여요"; }
-    const sh = $('exitSheet'); if (sh) sh.classList.add('livebox');
+    [['examples/live-slide-quiz.html', 'exitMode', "📮 진짜 강사 시트로 가요 · '퀴즈 답' 탭"], ['examples/survey.html', 'surveyMode', "📮 진짜 강사 시트로 가요 · '만족도' 탭"]].forEach(([file, id, tx]) => {
+      document.querySelectorAll(`iframe[src="${file}"]`).forEach(f => f.src = file + '?sheet=' + encodeURIComponent(C.SHEET_URL));
+      const m = $(id); if (m){ m.className = 'exmode real'; m.textContent = tx; }
+    });
+    ['exitSheet', 'surveySheet'].forEach(id => { const sh = $(id); if (sh) sh.classList.add('livebox'); });
   }
 }
 
@@ -584,12 +591,21 @@ function renderHost(){
   }
 }
 
-/* 강사 TV: 들어온 출구 카드 수와 최근 소감 (참가자 자리 기록의 exit) */
+/* 강사 TV: 들어온 답·만족도 수와 최근 것 (참가자 자리 기록의 quiz · survey) */
 function renderExits(list){
-  const sh = $('exitSheet'); if (!sh || !C.SHEET_URL) return;
-  const ex = list.filter(([, s]) => s.exit && s.exit.learned).sort((a, b) => b[1].exit.at - a[1].exit.at);
-  sh.innerHTML = `<b>📮 들어온 출구 카드 <span class="cnt">${ex.length}</span>장</b> <small>전체는 강사 시트 '출구 카드' 탭</small>` +
-    (ex.length ? `<table>${ex.slice(0, 3).map(([n, s]) => `<tr><td>${esc(n)}번 ${esc(s.name || '')}</td><td>${esc(s.exit.learned)}</td><td>${esc((s.exit.mood || '').split(' ')[0])}</td></tr>`).join('')}</table>` : '<p class="wait">아직 없어요. 참가자 화면에서 내면 여기에 떠요.</p>');
+  if (!C.SHEET_URL) return;
+  const q = $('exitSheet');
+  if (q){
+    const ex = list.filter(([, s]) => s.quiz).sort((a, b) => b[1].quiz.at - a[1].quiz.at);
+    q.innerHTML = `<b>📮 들어온 답 <span class="cnt">${ex.length}</span>장</b> <small>전체는 강사 시트 '퀴즈 답' 탭</small>` +
+      (ex.length ? `<table>${ex.slice(0, 3).map(([n, s]) => `<tr><td>${esc(n)}번 ${esc(s.name || '')}</td><td>${s.quiz.score} / 3점</td></tr>`).join('')}</table>` : '<p class="wait">아직 없어요. 참가자 화면에서 내면 여기에 떠요.</p>');
+  }
+  const v = $('surveySheet');
+  if (v){
+    const ex = list.filter(([, s]) => s.survey && s.survey.good).sort((a, b) => b[1].survey.at - a[1].survey.at);
+    v.innerHTML = `<b>📮 남겨 주신 소감 <span class="cnt">${ex.length}</span>장</b> <small>전체는 강사 시트 '만족도' 탭</small>` +
+      (ex.length ? `<table>${ex.slice(0, 3).map(([n, s]) => `<tr><td>${esc((s.survey.mood || '').split(' ')[0])}</td><td>${esc(s.survey.good)}</td></tr>`).join('')}</table>` : '<p class="wait">아직 없어요.</p>');
+  }
 }
 
 function seatMenu(e, n, s){

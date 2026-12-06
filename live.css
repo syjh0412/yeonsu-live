@@ -110,7 +110,7 @@
 .lv-board{background:#fff8dc;border:3px solid var(--ink);border-radius:18px;padding:14px 18px;margin:10px 0 14px}
 .lv-board .rk{font:400 30px Jua;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .lv-board .rk span{font:500 18px "Noto Sans KR";color:var(--soft)}
-.lv-board .st{display:grid;grid-template-columns:repeat(17,1fr);gap:6px;margin-top:10px}
+.lv-board .st{display:grid;grid-template-columns:repeat(18,1fr);gap:6px;margin-top:10px}
 .lv-board .st i{aspect-ratio:1;border-radius:50%;border:2px dashed #c9b99a;display:flex;align-items:center;justify-content:center;font:700 14px "Noto Sans KR";color:#b9ab90;font-style:normal}
 .lv-board .st i.on{border:3px solid #e03a2f;color:#e03a2f;background:#fff;font:400 18px Jua;transform:rotate(-12deg)}
 .lv-sc .rk{float:right;font-size:20px}

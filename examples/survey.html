@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오늘의 출구 카드</title>
+<title>오늘 연수 만족도</title>
 <script>
 /* ▼ 여기 두 줄만 바꾸면 돼요 */
 const SHEET_URL = '';            // Apps Script 웹 앱 주소(…/exec). 비워 두면 체험 모드
-const TITLE = '오늘의 출구 카드';  // 화면 제목
+const TITLE = '오늘 연수, 어떠셨나요?';  // 화면 제목
 </script>
 <script>
 // (연수 강사 시연용) 주소 끝 ?sheet=… 로 받은 주소도 쓸 수 있어요. 선생님 앱에서는 위 SHEET_URL만 쓰면 돼요.
@@ -45,20 +45,22 @@ input,select{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:3px
     <label for="num">내 번호</label>
     <select id="num"></select>
     <label for="name">이름</label>
-    <input id="name" maxlength="10" placeholder="예: 홍길동">
-    <label for="learned">오늘 배운 것 한 줄</label>
-    <input id="learned" maxlength="100" placeholder="예: 기체는 온도가 높으면 부피가 커진다">
-    <label>오늘 수업, 얼마나 이해했나요?</label>
+    <input id="name" maxlength="10" placeholder="(선택)">
+    <label>오늘 연수 만족도</label>
     <div class="moods" id="moods">
-      <button type="button" data-m="😀 잘 알겠어요"><span>😀</span>잘 알겠어요</button>
-      <button type="button" data-m="🙂 조금 헷갈려요"><span>🙂</span>조금 헷갈려요</button>
-      <button type="button" data-m="😕 어려워요"><span>😕</span>어려워요</button>
+      <button type="button" data-m="😍 아주 좋아요"><span>😍</span>아주 좋아요</button>
+      <button type="button" data-m="🙂 좋아요"><span>🙂</span>좋아요</button>
+      <button type="button" data-m="😐 보통이에요"><span>😐</span>보통이에요</button>
     </div>
+    <label for="learned">가장 좋았던 것 한 줄</label>
+    <input id="learned" maxlength="100" placeholder="예: 한 줄 주문으로 바로 만들어져서 놀랐어요">
+    <label for="wish">바라는 점 (선택)</label>
+    <input id="wish" maxlength="100" placeholder="예: 다음엔 시트 연결을 더 천천히">
     <button class="send" id="send">우체통에 넣기</button>
     <p class="msg" id="msg"></p>
     <p class="demo" id="demo"></p>
   </div>
-  <div class="sent" id="sent"><div class="big">📮</div><h1>잘 받았어요!</h1><p id="sentTx"></p><button class="again" id="again">다른 번호로 또 내기</button></div>
+  <div class="sent" id="sent"><div class="big">📮</div><h1>고맙습니다!</h1><p id="sentTx"></p><button class="again" id="again">다시 쓰기</button></div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -72,23 +74,23 @@ let mood = '';
 $('moods').onclick = e => { const b = e.target.closest('button'); if (!b) return; mood = b.dataset.m; [...$('moods').children].forEach(x => x.classList.toggle('on', x === b)); };
 const say = (t, c) => { $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); };
 $('send').onclick = async () => {
-  const d = {num: $('num').value, name: $('name').value.trim(), learned: $('learned').value.trim(), mood};
+  const d = {num: $('num').value, name: $('name').value.trim(), mood, good: $('learned').value.trim(), wish: $('wish').value.trim()};
   if (!d.num) return say('번호를 골라 주세요.', 'bad');
-  if (!d.name) return say('이름을 적어 주세요.', 'bad');
-  if (!d.learned) return say('오늘 배운 것을 한 줄 적어 주세요.', 'bad');
-  if (!d.mood) return say('이해도를 하나 눌러 주세요.', 'bad');
+  if (!d.mood) return say('만족도를 하나 눌러 주세요.', 'bad');
+  if (!d.good) return say('가장 좋았던 것을 한 줄 적어 주세요.', 'bad');
+  if (Q.has('sheet')) d.kind = '만족도';
   $('send').disabled = true; say('보내는 중…');
   try {
     if (SEND_TO) await fetch(SEND_TO, {method: 'POST', mode: 'no-cors', body: JSON.stringify(d)});
     else { const k = 'exit-card-demo', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push({...d, at: new Date().toLocaleString()}); localStorage.setItem(k, JSON.stringify(a)); }
-    if (Q.has('sheet') && parent !== window) try { parent.postMessage({type: 'exit-card', ...d}, location.origin); } catch(e){} // 연수 웹앱에 '냈어요' 알리기
+    if (Q.has('sheet') && parent !== window) try { parent.postMessage({type: 'survey', mood: d.mood, good: d.good}, location.origin); } catch(e){} // 연수 웹앱에 '냈어요' 알리기
     $('form').style.display = 'none'; $('sent').style.display = 'block';
-    $('sentTx').textContent = `${d.num}번 ${d.name} · ${d.mood}`;
+    $('sentTx').textContent = `${d.num}번 · ${d.mood}`;
     try { const ac = new AudioContext(); [523, 659, 784].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.15, ac.currentTime + i * .1); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + i * .1 + .3); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * .1); o.stop(ac.currentTime + i * .1 + .3); }); } catch(e){}
   } catch(e){ say('보내지 못했어요. 인터넷을 확인해 주세요.', 'bad'); }
   $('send').disabled = false;
 };
-$('again').onclick = () => { $('learned').value = ''; $('name').value = ''; $('num').value = ''; mood = ''; [...$('moods').children].forEach(x => x.classList.remove('on')); say(''); $('sent').style.display = 'none'; $('form').style.display = 'block'; };
+$('again').onclick = () => { $('learned').value = ''; $('wish').value = ''; $('name').value = ''; $('num').value = ''; mood = ''; [...$('moods').children].forEach(x => x.classList.remove('on')); say(''); $('sent').style.display = 'none'; $('form').style.display = 'block'; };
 </script>
 </body>
 </html>

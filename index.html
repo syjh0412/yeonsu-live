@@ -6,8 +6,8 @@
 <title>웹앱 갤러리 연수</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1206i">
-<link rel="stylesheet" href="live.css?v=1206i">
+<link rel="stylesheet" href="deck.css?v=1206l">
+<link rel="stylesheet" href="live.css?v=1206l">
 </head>
 <body>
 <!--
@@ -88,6 +88,25 @@
     <div class="map" id="metaMap"></div>
   </section>
 
+  <section class="slide" data-ch="2" data-meta="<b>비유</b> 저장소 = 내 그림 보관함, Commit = 보관 일지, Pages = 보관함 그림을 벽에 걸기">
+    <div class="kick">02 기초 · 보관함(저장소)이 뭐예요?</div>
+    <h2>그림은 보관함에 넣어 두고 걸어요</h2>
+    <div class="recap repo3">
+      <div class="frame"><b>📦 저장소 = 내 보관함</b><p>GitHub 안의 <b>내 칸</b>이에요. 그림(index.html)과 사진을 한곳에 모아 둬요. <b>앱 하나 = 보관함 하나</b>.</p></div>
+      <div class="frame"><b>📝 Commit = 보관 일지</b><p>"언제, 무엇을 바꿨는지" 한 줄 적고 맡겨요. 잘못 고쳐도 <b>예전 그림으로 되돌릴 수</b> 있어요.</p></div>
+      <div class="frame"><b>🖼️ Pages = 벽에 걸기</b><p>보관함 그림을 누구나 보는 벽에 걸어요. 그러면 <b>주소</b>가 생겨요.</p></div>
+    </div>
+    <div class="order oneline" style="margin-top:34px;text-align:center;padding:18px"><span class="tag">보관함 이름이 곧 주소 끝</span><p style="margin:6px 0 0">아이디.github.io/<mark>보관함이름</mark>/</p></div>
+    <p class="note">🔒 공개(Public) 보관함은 누구나 볼 수 있어요. 학생 이름·성적은 넣지 않아요.</p>
+  </section>
+
+  <section class="slide" data-ch="2" data-meta="<b>비유</b> 화가마다 작업실 모양만 달라요. 받는 그림은 똑같아요">
+    <div class="kick">02 기초 · 세 화가 비교 (무료 기준 · 2026년 12월)</div>
+    <h2>어느 화가에게 맡겨도 좋아요</h2>
+    <table class="cmp" id="aiCmp"></table>
+    <p class="note">어느 화가든 결과는 <b>index.html 한 장</b>. GitHub에 걸면 모두 똑같은 내 앱이 돼요. 한도에 걸리면 코드를 들고 다른 화가에게 "이어서 고칠 거야".</p>
+  </section>
+
   <!-- ===================== 03 첫 웹앱 ===================== -->
   <section class="slide" data-ch="3" data-live="1" data-meta="<b>비유</b> 주문서는 짧게. 그림을 보면서 한 줄씩 덧칠하면 돼요">
     <div class="kick">03 첫 웹앱 · 첫 주문은 한 줄</div>
@@ -98,13 +117,6 @@
       <div class="mg"><b>✨ 마법 주문 "HTML 파일 하나로"</b><p>이 말이 없으면 AI가 조립식(React)이나 여러 조각으로 그릴 때가 있어요. 그러면 전시장 벽에 바로 걸 수 없어요.</p></div>
       <div class="mg"><b>🎁 한 줄이면 충분해요</b><p>AI가 알아서 중복 빼기, 초기화, 소리까지 넣어 줄 때가 많아요. 무엇이 나왔는지 다음 장에서 구경해요.</p></div>
     </div>
-  </section>
-
-  <section class="slide" data-ch="3" data-meta="<b>비유</b> 화가마다 작업실 모양만 달라요. 받는 그림은 똑같아요">
-    <div class="kick">03 첫 웹앱 · 세 화가 비교 (무료 기준 · 2026년 12월)</div>
-    <h2>어느 화가에게 맡겨도 좋아요</h2>
-    <table class="cmp" id="aiCmp"></table>
-    <p class="note">어느 화가든 결과는 <b>index.html 한 장</b>. GitHub에 걸면 모두 똑같은 내 앱이 돼요. 한도에 걸리면 코드를 들고 다른 화가에게 "이어서 고칠 거야".</p>
   </section>
 
   <section class="slide" data-ch="3" data-live="2" data-meta="<b>비유</b> 같은 주문서도 화가마다 다른 그림. 정답은 없어요">
@@ -326,20 +338,75 @@
     <div class="cards5" id="showCards"></div>
   </section>
 
-  <section class="slide" data-ch="6" data-live="13" data-meta="<b>비유</b> 두 번째 그림은 새 칸(저장소)에 걸어요">
-    <div class="kick">06 라이브 슬라이드 · 걸고 서로 구경</div>
+  <section class="slide" data-ch="6" data-live="13" data-meta="<b>비유</b> 그림에 우체통을 달면, 학생 답(편지)이 내 시트 서랍에 한 줄씩 모여요">
+    <div class="look2">
+      <div>
+        <div class="kick">06 라이브 슬라이드 · 학생 입장 · 답 우체통</div>
+        <h2>학생이 들어와<br>답을 내게 해요</h2>
+        <ol class="ex3"><li class="on"><b>① 학생 되어 보기</b> 오른쪽 슬라이드에 입장해 퀴즈 풀고 내기</li><li><b>② 내 슬라이드에 달기</b> 한 줄 주문 + 내 시트 우체통</li><li><b>③ 서로 풀기</b> 옆 선생님 슬라이드 퀴즈 풀기</li></ol>
+        <div class="order"><span class="tag">② 같은 대화에 이어서</span><button class="copy" data-copy="exit">복사</button><p id="exitTxt" style="font-size:27px"></p></div>
+        <div class="row2"><button class="pill w" data-file="examples/live-slide-quiz.html">완성 예시 index.html</button><button class="pill w" data-file="examples/answer-box.gs" data-fmode="copy">Code.gs 복사</button></div>
+        <p class="tip">💡 <b>개인 구글 계정</b>을 권해요. 학교 계정은 관리자가 막아 두었을 수 있어요.</p>
+      </div>
+      <div>
+        <div class="exmode demo" id="exitMode">🧪 체험 모드 · 눌러 봐도 시트로 가지 않아요</div>
+        <div class="bwin"><div class="burl"><i></i><i></i><i></i><span>예시 · 입장 → 슬라이드 → 퀴즈 → 답 내기</span></div>
+          <div class="shot live" style="height:480px"><iframe src="examples/live-slide-quiz.html" title="학생 입장과 답 제출이 되는 라이브 슬라이드 예시" loading="lazy"></iframe></div></div>
+        <div class="sheetmini" id="exitSheet"><b>📊 내 구글 시트</b><table><tr><th>제출 시각</th><th>num</th><th>name</th><th>q1</th><th>q2</th><th>q3</th><th>score</th></tr><tr><td>12/8 14:50</td><td>3</td><td>김○○</td><td>1</td><td>1</td><td>2</td><td>3</td></tr><tr><td>12/8 14:51</td><td>17</td><td>이○○</td><td>1</td><td>2</td><td>2</td><td>2</td></tr></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="6" data-live="13" data-meta="<b>비유</b> 시트 = 서랍, Apps Script = 우체부, 웹 앱 주소 = 우체통 번호">
+    <div class="kick">06 라이브 슬라이드 · 답 우체통 다는 4단계</div>
+    <h2>시트 서랍 ← 우체부 ← 우체통</h2>
+    <div class="hang">
+      <div class="card"><div class="n">1</div><div class="where">서랍 만들기</div><div class="btnlike sm">sheets.new</div><div class="small">새 구글 시트 · 이름 짓기</div></div>
+      <div class="card"><div class="n">2</div><div class="where">확장 프로그램 → Apps Script</div><div class="btnlike sm">Code.gs</div><div class="small">AI가 준 코드로 바꾸고 💾 저장<br><b>▶ 실행은 누르지 않아요</b></div></div>
+      <div class="card"><div class="n">3</div><div class="where">배포 → 새 배포 → 웹 앱</div><div class="btnlike g">모든 사용자</div><div class="small">액세스 권한 · 배포 → 권한 승인</div></div>
+      <div class="card"><div class="n">4</div><div class="where">…/exec 주소 복사</div><div class="say">같은 대화에<br>"이 주소로 보내게"</div><div class="small">고친 index.html을 다시 걸기</div></div>
+    </div>
+    <div class="order" style="margin-top:44px"><span class="tag">4단계 주문</span><button class="copy" data-copy="exit2">복사</button><p id="exit2Txt" style="font-size:27px"></p></div>
+  </section>
+
+
+  <section class="slide" data-ch="6" data-meta="<b>비유</b> 우체통 번호(주소)는 한 번 정하면 그대로 두기">
+    <div class="order-slide">
+      <div>
+        <div class="kick">06 라이브 슬라이드 · 우체통이 막히면</div>
+        <h2>이럴 땐 이렇게</h2>
+        <ul class="fixlist">
+          <li><b>시트에 안 쌓여요</b><span>배포 관리 → 액세스 권한이 <b>모든 사용자</b>인지 (가장 흔해요) · 주소 끝이 <b>/exec</b>인지</span></li>
+          <li><b>"확인되지 않은 앱"</b> 경고<span>고급 → (프로젝트)(으)로 이동(안전하지 않음) → 허용. 내가 만든 코드라 괜찮아요.</span></li>
+          <li><b>코드를 고쳤는데 그대로</b><span>배포 관리 → ✏️ → 버전: <b>새 버전</b> → 배포. '새 배포'를 누르면 주소가 바뀌어요.</span></li>
+          <li><b>▶ 실행 → "postData" 오류</b><span>정상이에요. 실행 말고, 배포한 뒤 앱에서 내 보기</span></li>
+          <li><b>학교 계정이 막혀요</b><span>개인 구글 계정으로 다시</span></li>
+        </ul>
+      </div>
+      <div class="frame" style="padding:40px;margin-top:90px">
+        <div class="kick">③ 다음은 서로 풀기</div>
+        <h3 style="font:400 46px Jua;margin:6px 0 16px">내 슬라이드를 걸면<br>옆 선생님이 학생이 돼요 ✏️</h3>
+        <p class="lead soft">서로의 슬라이드에 들어가 퀴즈를 풀고 내요. 답은 <b>그 선생님 시트</b>에 쌓여요.</p>
+        <p class="tip">내 시트에 다른 선생님 답이 도착하면 성공!</p>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="slide" data-ch="6" data-live="14" data-meta="<b>비유</b> 두 번째 그림은 새 칸(저장소)에 걸어요">
+    <div class="kick">06 라이브 슬라이드 · 걸고 서로 풀기</div>
     <h2>이번엔 혼자서 벽에 걸어요</h2>
     <div class="hang">
       <div class="card"><div class="n">1</div><div class="where">액자에 넣기</div><div class="btnlike">index.html</div><div class="small">새 폴더에 저장</div></div>
       <div class="card"><div class="n">2</div><div class="where">새 저장소</div><div class="btnlike">live-slide</div><div class="small"><b>Public</b> · 올리고 Commit</div></div>
       <div class="card"><div class="n">3</div><div class="where">Settings → Pages</div><div class="btnlike g">main · Save</div><div class="small">1~2분 기다리기</div></div>
-      <div class="card"><div class="n">4</div><div class="where">QR 띄우기</div><div class="say big">옆 선생님 슬라이드 구경</div><div class="small">아이디.github.io/live-slide/</div></div>
+      <div class="card"><div class="n">4</div><div class="where">QR 띄우기</div><div class="say big">옆 선생님 퀴즈 풀기</div><div class="small">아이디.github.io/live-slide/</div></div>
     </div>
     <div class="spare" style="max-width:1100px"><b>🆘 시간이 모자라면 비상 액자로</b>
       <button class="pill w" data-file="apps/claude-science.html" data-fmode="copy">코드 복사</button><button class="pill w" data-file="apps/claude-science.html">index.html 받기</button></div>
   </section>
 
-  <section class="slide" data-ch="6" data-live="14" data-meta="<b>비유</b> 각자 건 그림을 한 벽에 모아 여는 우리 학교 전시회">
+  <section class="slide" data-ch="6" data-live="15" data-meta="<b>비유</b> 각자 건 그림을 한 벽에 모아 여는 우리 학교 전시회">
     <div class="gal">
       <div class="gform">
         <div class="kick">06 라이브 슬라이드 · 우리 전시회</div>
@@ -357,7 +424,7 @@
   </section>
 
   <!-- ===================== 07 나만의 전시관 ===================== -->
-  <section class="slide" data-ch="7" data-live="15" data-meta="<b>비유</b> 전시실 하나에 그림 여러 점, 입구에 작품 안내도(index.html)">
+  <section class="slide" data-ch="7" data-live="16" data-meta="<b>비유</b> 전시실 하나에 그림 여러 점, 입구에 작품 안내도(index.html)">
     <div class="order-slide">
       <div>
         <div class="kick">07 나만의 전시관 (선택)</div>
@@ -381,56 +448,20 @@
     <div class="cards6" id="subjCards"></div>
   </section>
 
-  <!-- 07 심화: 출구 카드 우체통 (구글 시트) -->
-  <section class="slide" data-ch="7" data-live="16" data-meta="<b>비유</b> 그림에 우체통을 달면, 편지(학생 답)가 내 시트 서랍에 한 줄씩 모여요">
+  <!-- 08 오늘 연수 만족도 (출구 카드 우체통) -->
+  <section class="slide" data-ch="8" data-live="17" data-meta="<b>비유</b> 오늘 전시회 방명록: 우체통에 한 줄 남기고 가요">
     <div class="look2">
       <div>
-        <div class="kick">07 심화 (선택) · 출구 카드 우체통</div>
-        <h2>그림에<br>우체통을 달아요</h2>
-        <ol class="ex3"><li class="on"><b>① 학생 되어 보기</b> 오른쪽 카드에 오늘 소감 내기</li><li><b>② 내 우체통 만들기</b> 한 줄 주문 → 내 시트</li><li><b>③ 서로 내 주기</b> 옆 선생님 QR로 한 줄씩</li></ol>
-        <div class="order"><span class="tag">② 내 우체통 한 줄 주문</span><button class="copy" data-copy="exit">복사</button><p id="exitTxt" style="font-size:27px"></p></div>
-        <div class="row2"><button class="pill w" data-file="examples/exit-card.html">완성 예시 index.html</button><button class="pill w" data-file="examples/exit-card.gs" data-fmode="copy">Code.gs 복사</button></div>
-        <p class="tip">💡 <b>개인 구글 계정</b>을 권해요. 학교 계정은 관리자가 막아 두었을 수 있어요.</p>
+        <div class="kick">08 마무리 · 출구 카드 우체통</div>
+        <h2>오늘 연수,<br>어떠셨나요?</h2>
+        <p class="lead soft" style="margin-top:18px">오른쪽 카드에 <b>만족도</b>와 <b>가장 좋았던 것 한 줄</b>을 남겨 주세요. 강사 시트로 바로 가요.</p>
+        <p class="lead soft" style="margin-top:14px">이것도 오늘 만든 <b>답 우체통</b>과 같은 원리예요. 📮</p>
       </div>
       <div>
-        <div class="exmode demo" id="exitMode">🧪 체험 모드 · 눌러 봐도 시트로 가지 않아요</div>
-        <div class="bwin"><div class="burl"><i></i><i></i><i></i><span>예시 · 오늘의 출구 카드 (눌러 보세요)</span></div>
-          <div class="shot live" style="height:480px"><iframe src="examples/exit-card.html" title="출구 카드 예시" loading="lazy"></iframe></div></div>
-        <div class="sheetmini" id="exitSheet"><b>📊 내 구글 시트</b><table><tr><th>제출 시각</th><th>번호</th><th>이름</th><th>오늘 배운 것</th><th>이해도</th></tr><tr><td>12/8 14:50</td><td>3</td><td>김○○</td><td>온도가 높으면 부피가 커진다</td><td>😀</td></tr><tr><td>12/8 14:51</td><td>17</td><td>이○○</td><td>압력이 2배면 부피는 1/2</td><td>🙂</td></tr></table></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="slide" data-ch="7" data-live="16" data-meta="<b>비유</b> 시트 = 서랍, Apps Script = 우체부, 웹 앱 주소 = 우체통 번호">
-    <div class="kick">07 심화 · ② 내 우체통 만들기 (4단계)</div>
-    <h2>시트 서랍 ← 우체부 ← 우체통</h2>
-    <div class="hang">
-      <div class="card"><div class="n">1</div><div class="where">서랍 만들기</div><div class="btnlike sm">sheets.new</div><div class="small">새 구글 시트 · 이름 짓기</div></div>
-      <div class="card"><div class="n">2</div><div class="where">확장 프로그램 → Apps Script</div><div class="btnlike sm">Code.gs</div><div class="small">AI가 준 코드로 바꾸고 💾 저장<br><b>▶ 실행은 누르지 않아요</b></div></div>
-      <div class="card"><div class="n">3</div><div class="where">배포 → 새 배포 → 웹 앱</div><div class="btnlike g">모든 사용자</div><div class="small">액세스 권한 · 배포 → 권한 승인</div></div>
-      <div class="card"><div class="n">4</div><div class="where">…/exec 주소 복사</div><div class="say">같은 대화에<br>"이 주소로 보내게"</div><div class="small">고친 index.html을 다시 걸기</div></div>
-    </div>
-    <div class="order" style="margin-top:44px"><span class="tag">4단계 주문</span><button class="copy" data-copy="exit2">복사</button><p id="exit2Txt" style="font-size:27px"></p></div>
-  </section>
-
-  <section class="slide" data-ch="7" data-meta="<b>비유</b> 우체통 번호(주소)는 한 번 정하면 그대로 두기">
-    <div class="order-slide">
-      <div>
-        <div class="kick">07 심화 · 우체통이 막히면</div>
-        <h2>이럴 땐 이렇게</h2>
-        <ul class="fixlist">
-          <li><b>시트에 안 쌓여요</b><span>배포 관리 → 액세스 권한이 <b>모든 사용자</b>인지 (가장 흔해요) · 주소 끝이 <b>/exec</b>인지</span></li>
-          <li><b>"확인되지 않은 앱"</b> 경고<span>고급 → (프로젝트)(으)로 이동(안전하지 않음) → 허용. 내가 만든 코드라 괜찮아요.</span></li>
-          <li><b>코드를 고쳤는데 그대로</b><span>배포 관리 → ✏️ → 버전: <b>새 버전</b> → 배포. '새 배포'를 누르면 주소가 바뀌어요.</span></li>
-          <li><b>▶ 실행 → "postData" 오류</b><span>정상이에요. 실행 말고, 배포한 뒤 앱에서 내 보기</span></li>
-          <li><b>학교 계정이 막혀요</b><span>개인 구글 계정으로 다시</span></li>
-        </ul>
-      </div>
-      <div class="frame" style="padding:40px;margin-top:90px">
-        <div class="kick">③ 서로 내 주기</div>
-        <h3 style="font:400 46px Jua;margin:6px 0 16px">옆 선생님 우체통에<br>한 줄씩 💌</h3>
-        <p class="lead soft">내 출구 카드를 벽에 걸고 <b>우리 전시회</b>에 올려요. 옆 선생님 QR을 찍어 <b>오늘 배운 것 한 줄</b>을 보내 주세요.</p>
-        <p class="tip">내 시트에 편지가 도착하면 성공!</p>
+        <div class="exmode demo" id="surveyMode">🧪 체험 모드 · 눌러 봐도 시트로 가지 않아요</div>
+        <div class="bwin"><div class="burl"><i></i><i></i><i></i><span>오늘 연수 만족도</span></div>
+          <div class="shot live" style="height:500px"><iframe src="examples/survey.html" title="오늘 연수 만족도" loading="lazy"></iframe></div></div>
+        <div class="sheetmini" id="surveySheet"><b>📮 강사 시트 '만족도' 탭으로 모여요</b></div>
       </div>
     </div>
   </section>
@@ -463,11 +494,11 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1206i"></script>
-<script src="deck.js?v=1206i"></script>
+<script src="config.js?v=1206l"></script>
+<script src="deck.js?v=1206l"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1206i"></script>
+<script src="live.js?v=1206l"></script>
 </body>
 </html>

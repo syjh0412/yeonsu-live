@@ -392,3 +392,6 @@ a.pill{text-decoration:none}
 .sheetmini small{color:var(--soft);font-size:16px;margin-left:8px}
 .sheetmini .wait{margin:10px 0 4px;font-size:20px;color:var(--soft)}
 .sheetmini.livebox td:nth-child(2){width:65%}
+.repo3 .frame p{font-size:27px}
+.recap.repo3{margin-top:80px;gap:40px}.repo3 .frame{min-height:250px;padding:26px 30px}.repo3 b{font-size:38px}
+.repo3 p b{display:inline;font:inherit;font-weight:900;color:var(--ink)}.recap.repo3 .frame{min-height:0}.recap.repo3{margin-top:70px}
