@@ -28,9 +28,9 @@ const PLAN = [
 ];
 const DEMOS = [ // 강사가 무료 Gemini에 한 줄만 보내 만든 앱 (공유 링크)
   ['https://share.gemini.google/1jJpVMHXQ3vX','수업 타이머','수업 타이머 웹앱 만들어줘','apps/gemini-timer.html'],
-  ['https://share.gemini.google/8eYopWKCz1qj','발표자 뽑기','발표자 뽑기 웹앱 만들어줘'],
-  ['https://share.gemini.google/r6JYGUKwVJ1n','모둠 편성기','모둠 편성기 웹앱 만들어줘'],
-  ['https://share.gemini.google/t4CB9WqmyIfv','우리 반 퀴즈','우리반 퀴즈 앱 만들어줘']
+  ['https://share.gemini.google/8eYopWKCz1qj','발표자 뽑기','발표자 뽑기 웹앱 만들어줘','apps/gemini-presenter.html'],
+  ['https://share.gemini.google/r6JYGUKwVJ1n','모둠 편성기','모둠 편성기 웹앱 만들어줘','apps/gemini-groups.html'],
+  ['https://share.gemini.google/t4CB9WqmyIfv','우리 반 퀴즈','우리반 퀴즈 앱 만들어줘','apps/gemini-quiz.html']
 ];
 const MAP = [
   ['📝','주문하기','프롬프트 보내기'],['🖌️','덧칠하기','말로 고치기'],['🖼️','액자에 넣기','index.html로 저장'],

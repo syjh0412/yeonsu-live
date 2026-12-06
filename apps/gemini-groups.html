@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ko" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모둠 편성기 - Random Group Generator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR 폰트 로드 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            display: ['"Outfit"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          animation: {
+            'card-reveal': 'cardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'shuffling-pulse': 'shufflingPulse 0.45s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            cardReveal: {
+              '0%': { opacity: '0', transform: 'translateY(16px) scale(0.96)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            shufflingPulse: {
+              '0%': { transform: 'scale(0.985)', opacity: '0.75' },
+              '100%': { transform: 'scale(1.01)', opacity: '1' },
+            }
+          }
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 커스텀 스크롤바 */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    /* 숫자 입력 화살표 스타일 정돈 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    /* 드래그 오버 시각 강조 */
+    .drop-target-active {
+      outline: 2.5px dashed #4f46e5 !important;
+      outline-offset: -2px;
+      background-color: rgba(79, 70, 229, 0.06) !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 상단 토스트 알림 (alert 대체용) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. 상단 SaaS 스타일 헤더 바 -->
+  <header class="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 transition-colors">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- 좌측: 사이드바 토글 버튼 & 브랜드 타이틀 -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button
+          id="toggleSidebarBtn"
+          type="button"
+          title="설정 패널 접기/펼치기 (프로젝터 확대 보기)"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <path d="M9 3v18"/>
+          </svg>
+          <span id="sidebarToggleLabel" class="text-xs font-bold hidden md:inline">설정 접기</span>
+        </button>
+
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
+          <!-- 모둠/그룹 아이콘 -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight leading-tight">모둠 편성기</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">교실 조 편성 · 워크숍 팀 빌딩 · 자리 배치</p>
+        </div>
+      </div>
+
+      <!-- 우측: 결과 복사, 효과음 토글, 다크 모드, 전체화면 -->
+      <div class="flex flex-wrap items-center gap-2">
+        
+        <!-- 클립보드 복사 버튼 -->
+        <button
+          id="copyResultBtn"
+          type="button"
+          disabled
+          title="편성된 모둠 명단을 텍스트로 복사합니다"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 disabled:opacity-45 disabled:pointer-events-none dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-all cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          <span>클립보드 복사</span>
+        </button>
+
+        <!-- 음소거 토글 -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          aria-label="효과음 켜기/끄기"
+          title="효과음 켜기/끄기"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition-colors cursor-pointer"
+        >
+          <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-rose-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <!-- 다크 모드 토글 -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="라이트/다크 모드 전환"
+          title="라이트/다크 모드 전환"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition-colors cursor-pointer"
+        >
+          <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+
+        <!-- 전체화면 전환 (단축키 F) -->
+        <button
+          id="fullscreenBtn"
+          type="button"
+          aria-label="전체화면 전환"
+          title="전체화면 전환 (단축키: F)"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition-colors cursor-pointer"
+        >
+          <svg id="iconExpand" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          <svg id="iconCompress" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"/>
+            <polyline points="20 10 14 10 14 4"/>
+            <line x1="14" y1="10" x2="21" y2="3"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. 메인 워크스페이스 (좌측 설정 패널 + 우측 모둠 카드 그리드) -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-5 sm:gap-6 items-start">
+
+    <!-- [좌측 설정 사이드바] -->
+    <aside id="settingsSidebar" class="w-full lg:w-[360px] xl:w-[390px] shrink-0 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-5 transition-all">
+      
+      <!-- STEP 1. 참여자 입력 방식 전환 탭 -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">STEP 1 · 참여자 입력</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">
+            총 <strong id="participantCountBadge" class="font-black">24</strong>명
+          </span>
+        </div>
+
+        <!-- 2가지 모드 전환 탭 -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-3">
+          <button
+            id="tabNameMode"
+            type="button"
+            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs transition-all cursor-pointer"
+          >
+            명단(이름) 입력
+          </button>
+          <button
+            id="tabNumberMode"
+            type="button"
+            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+          >
+            번호 범위 모드
+          </button>
+        </div>
+
+        <!-- 모드 1: 명단(이름) 입력 -->
+        <div id="panelNameMode" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="nameTextarea" class="text-xs font-bold text-slate-500 dark:text-slate-400">
+              줄바꿈, 쉼표(,), 공백으로 구분 입력
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="fillSampleBtn"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer"
+              >
+                예시 명단 (24명)
+              </button>
+              <button
+                id="clearNamesBtn"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-rose-50 hover:text-rose-600 dark:bg-slate-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              >
+                지우기
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="nameTextarea"
+            rows="6"
+            placeholder="이름을 입력하세요.&#10;예: 김민준, 이서연, 박도윤..."
+            class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y custom-scrollbar leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- 모드 2: 번호 범위 모드 -->
+        <div id="panelNumberMode" class="hidden space-y-3 bg-slate-50 dark:bg-slate-950 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="startNumInput" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">시작 번호</label>
+              <input
+                id="startNumInput"
+                type="number"
+                min="1"
+                max="500"
+                value="1"
+                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-base font-black text-center text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="endNumInput" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">끝 번호</label>
+              <input
+                id="endNumInput"
+                type="number"
+                min="1"
+                max="500"
+                value="30"
+                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-base font-black text-center text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="excludeNumInput" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
+              제외할 번호 <span class="font-normal text-slate-400">(결석생 등, 쉼표/공백 구분)</span>
+            </label>
+            <input
+              id="excludeNumInput"
+              type="text"
+              placeholder="예: 3, 15"
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-slate-100 dark:border-slate-800" />
+
+      <!-- STEP 2. 모둠 편성 기준 및 편의 옵션 -->
+      <div class="space-y-3.5">
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">STEP 2 · 편성 기준 및 옵션</span>
+
+        <!-- 기준 선택 라디오 카드 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="criterionByGroupsBtn"
+            type="button"
+            class="p-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-left transition-all cursor-pointer"
+          >
+            <div class="text-xs sm:text-sm font-extrabold text-indigo-700 dark:text-indigo-300">모둠 수로 나누기</div>
+            <div class="text-[11px] text-indigo-600/80 dark:text-indigo-400/80 mt-0.5">총 N개 모둠 균등 배분</div>
+          </button>
+
+          <button
+            id="criterionBySizeBtn"
+            type="button"
+            class="p-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-all cursor-pointer"
+          >
+            <div class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200">모둠당 인원수</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">한 모둠당 M명씩 배분</div>
+          </button>
+        </div>
+
+        <!-- 수치 조절기 (2~20모둠 또는 2~15명) -->
+        <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div id="targetValueLabel" class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100">만들 모둠 수</div>
+            <div id="targetValueHint" class="text-[11px] text-slate-500 dark:text-slate-400">2 ~ 20모둠 설정 가능</div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              id="decrementTargetBtn"
+              type="button"
+              aria-label="값 감소"
+              class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 font-black text-lg text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              −
+            </button>
+            <div class="flex items-baseline gap-1 px-2">
+              <input
+                id="targetValueInput"
+                type="number"
+                min="2"
+                max="20"
+                value="6"
+                class="w-12 text-center text-lg font-black text-indigo-600 dark:text-indigo-400 bg-transparent focus:outline-none"
+              />
+              <span id="targetValueUnit" class="text-xs font-extrabold text-slate-600 dark:text-slate-300">모둠</span>
+            </div>
+            <button
+              id="incrementTargetBtn"
+              type="button"
+              aria-label="값 증가"
+              class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 font-black text-lg text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- 예상 편성 결과 미리보기 요약 -->
+        <div id="distributionPreview" class="px-3 py-2 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-900/60 text-xs font-semibold text-sky-800 dark:text-sky-300">
+          예상 결과: 총 6개 모둠 (모둠당 4명)
+        </div>
+
+        <!-- 추가 편의 토글 스위치 2종 -->
+        <div class="space-y-2 pt-1">
+          <!-- 모둠장(리더) 자동 지정 -->
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors">
+            <div class="flex items-center gap-2">
+              <span class="text-base">👑</span>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">모둠장(리더) 자동 지정</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">각 모둠 첫 번째 인원에게 리더 배지 부여</div>
+              </div>
+            </div>
+            <input id="autoLeaderCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+          </label>
+
+          <!-- 발표/활동 순서 번호 표시 -->
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🔢</span>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">활동 순서 · 인원수 배지</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">모둠 카드에 순서 번호 및 배정 인원 표시</div>
+              </div>
+            </div>
+            <input id="showOrderBadgeCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- STEP 3. 메인 '모둠 편성하기' 실행 버튼 -->
+      <button
+        id="generateBtn"
+        type="button"
+        class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-black text-base sm:text-lg shadow-lg shadow-indigo-600/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/>
+          <path d="m18 2 4 4-4 4"/>
+          <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/>
+          <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/>
+          <path d="m18 14 4 4-4 4"/>
+        </svg>
+        <span id="generateBtnText">모둠 편성하기</span>
+      </button>
+
+    </aside>
+
+    <!-- [우측 메인 영역] 편성된 모둠 카드 대시보드 -->
+    <main class="flex-1 w-full flex flex-col gap-4">
+      
+      <!-- 결과 상단 상태 & 인터랙션 안내 바 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+        <div class="flex items-center gap-2.5">
+          <span id="resultSummaryBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">
+            편성 대기 중
+          </span>
+          <span id="swapSelectionHint" class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+            💡 멤버를 <strong>드래그</strong>하거나 <strong>클릭 후 다른 멤버를 클릭</strong>해 자리를 맞바꿀 수 있습니다.
+          </span>
+        </div>
+
+        <!-- 선택 취소 버튼 (클릭 스왑 대기 중일 때만 표시) -->
+        <button
+          id="cancelSwapBtn"
+          type="button"
+          class="hidden px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/60 dark:text-amber-200 transition-colors cursor-pointer"
+        >
+          선택 해제
+        </button>
+      </div>
+
+      <!-- 빈 상태(Empty State) 안내 화면 -->
+      <div id="emptyStateBox" class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 p-10 sm:p-16 flex flex-col items-center justify-center text-center min-h-[420px]">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="7" x="3" y="3" rx="1.5"/>
+            <rect width="7" height="7" x="14" y="3" rx="1.5"/>
+            <rect width="7" height="7" x="14" y="14" rx="1.5"/>
+            <rect width="7" height="7" x="3" y="14" rx="1.5"/>
+          </svg>
+        </div>
+        <h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white mb-2">아직 모둠이 편성되지 않았습니다</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
+          왼쪽 패널에서 참여자 명단이나 번호 범위를 확인한 뒤 <strong>[모둠 편성하기]</strong> 버튼을 눌러 공정하게 모둠을 나누어 보세요.
+        </p>
+        <button
+          id="emptyQuickStartBtn"
+          type="button"
+          class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+        >
+          지금 바로 모둠 편성하기
+        </button>
+      </div>
+
+      <!-- 편성된 모둠 카드 반응형 그리드 컨테이너 -->
+      <div id="groupsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+
+    </main>
+  </div>
+
+  <!-- Web Audio API 효과음 및 핵심 모둠 편성 로직 -->
+  <script>
+    /**
+     * 1. Web Audio API 효과음 엔진 (외부 사운드 URL 없이 즉시 재생)
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 카드가 섞일 때 가벼운 셔플 사운드
+      playShuffleTick(step = 0) {
+        if (this.muted) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380 + step * 45, now);
+          osc.frequency.exponentialRampToValueAtTime(200, now + 0.04);
+
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch (e) {}
+      }
+
+      // 편성 완료 시 맑고 경쾌한 화음 차임
+      playComplete() {
+        if (this.muted) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const notes = [
+            { freq: 523.25, delay: 0.00, dur: 0.28, vol: 0.16 }, // C5
+            { freq: 659.25, delay: 0.06, dur: 0.30, vol: 0.17 }, // E5
+            { freq: 783.99, delay: 0.12, dur: 0.34, vol: 0.18 }, // G5
+            { freq: 1046.50, delay: 0.19, dur: 0.65, vol: 0.22 } // C6
+          ];
+
+          notes.forEach(n => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.freq, now + n.delay);
+
+            gain.gain.setValueAtTime(0.001, now + n.delay);
+            gain.gain.linearRampToValueAtTime(n.vol, now + n.delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + n.delay + n.dur);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now + n.delay);
+            osc.stop(now + n.delay + n.dur + 0.03);
+          });
+        } catch (e) {}
+      }
+
+      // 멤버 이동/교환 시 가벼운 팝 사운드
+      playSwapPop() {
+        if (this.muted) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } catch (e) {}
+      }
+    }
+
+    /**
+     * 2. 모둠별 포인트 컬러 팔레트 (구분이 명확하고 세련된 교육용 배색)
+     */
+    const GROUP_PALETTES = [
+      { topBar: 'bg-indigo-500', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800', orderCircle: 'bg-indigo-600 text-white' },
+      { topBar: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800', orderCircle: 'bg-emerald-600 text-white' },
+      { topBar: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800', orderCircle: 'bg-amber-500 text-white' },
+      { topBar: 'bg-rose-500', badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800', orderCircle: 'bg-rose-600 text-white' },
+      { topBar: 'bg-sky-500', badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800', orderCircle: 'bg-sky-600 text-white' },
+      { topBar: 'bg-violet-500', badge: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/80 dark:text-violet-300 dark:border-violet-800', orderCircle: 'bg-violet-600 text-white' },
+      { topBar: 'bg-teal-500', badge: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/80 dark:text-teal-300 dark:border-teal-800', orderCircle: 'bg-teal-600 text-white' },
+      { topBar: 'bg-orange-500', badge: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/80 dark:text-orange-300 dark:border-orange-800', orderCircle: 'bg-orange-600 text-white' }
+    ];
+
+    /**
+     * 3. 24명 예시 학생 명단
+     */
+    const SAMPLE_24_NAMES = [
+      '김민준', '이서연', '박도윤', '최지우', '정하준', '강서윤',
+      '조은우', '윤하은', '장시우', '임지아', '한유준', '오수아',
+      '서지호', '신지유', '권준우', '황채원', '안예준', '송다은',
+      '류건우', '전소율', '홍현우', '고아린', '문선우', '양예원'
+    ];
+
+    /**
+     * 4. 전역 애플리케이션 상태
+     */
+    const state = {
+      inputMode: 'names',       // 'names' | 'numbers'
+      criterion: 'byGroups',    // 'byGroups' (모둠 수) | 'bySize' (모둠당 인원수)
+      targetValue: 6,           // 기본 6모둠 (또는 4명)
+      autoLeader: true,         // 모둠장(👑) 자동 지정
+      showOrderBadge: true,     // 발표/활동 순서 번호 및 인원수 표시
+      groups: [],               // [{ id, title, members: string[] }]
+      selectedMember: null,     // 클릭 스왑용 { groupIdx, memberIdx }
+      dragSource: null,         // 드래그 앤 드롭용 { groupIdx, memberIdx }
+      isGenerating: false
+    };
+
+    const sound = new SoundFX();
+
+    // DOM 참조 모음
+    const els = {
+      toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+      sidebarToggleLabel: document.getElementById('sidebarToggleLabel'),
+      settingsSidebar: document.getElementById('settingsSidebar'),
+      copyResultBtn: document.getElementById('copyResultBtn'),
+      soundToggleBtn: document.getElementById('soundToggleBtn'),
+      iconSoundOn: document.getElementById('iconSoundOn'),
+      iconSoundOff: document.getElementById('iconSoundOff'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      iconMoon: document.getElementById('iconMoon'),
+      iconSun: document.getElementById('iconSun'),
+      fullscreenBtn: document.getElementById('fullscreenBtn'),
+      iconExpand: document.getElementById('iconExpand'),
+      iconCompress: document.getElementById('iconCompress'),
+      participantCountBadge: document.getElementById('participantCountBadge'),
+      tabNameMode: document.getElementById('tabNameMode'),
+      tabNumberMode: document.getElementById('tabNumberMode'),
+      panelNameMode: document.getElementById('panelNameMode'),
+      panelNumberMode: document.getElementById('panelNumberMode'),
+      fillSampleBtn: document.getElementById('fillSampleBtn'),
+      clearNamesBtn: document.getElementById('clearNamesBtn'),
+      nameTextarea: document.getElementById('nameTextarea'),
+      startNumInput: document.getElementById('startNumInput'),
+      endNumInput: document.getElementById('endNumInput'),
+      excludeNumInput: document.getElementById('excludeNumInput'),
+      criterionByGroupsBtn: document.getElementById('criterionByGroupsBtn'),
+      criterionBySizeBtn: document.getElementById('criterionBySizeBtn'),
+      targetValueLabel: document.getElementById('targetValueLabel'),
+      targetValueHint: document.getElementById('targetValueHint'),
+      decrementTargetBtn: document.getElementById('decrementTargetBtn'),
+      targetValueInput: document.getElementById('targetValueInput'),
+      targetValueUnit: document.getElementById('targetValueUnit'),
+      incrementTargetBtn: document.getElementById('incrementTargetBtn'),
+      distributionPreview: document.getElementById('distributionPreview'),
+      autoLeaderCheckbox: document.getElementById('autoLeaderCheckbox'),
+      showOrderBadgeCheckbox: document.getElementById('showOrderBadgeCheckbox'),
+      generateBtn: document.getElementById('generateBtn'),
+      generateBtnText: document.getElementById('generateBtnText'),
+      resultSummaryBadge: document.getElementById('resultSummaryBadge'),
+      swapSelectionHint: document.getElementById('swapSelectionHint'),
+      cancelSwapBtn: document.getElementById('cancelSwapBtn'),
+      emptyStateBox: document.getElementById('emptyStateBox'),
+      emptyQuickStartBtn: document.getElementById('emptyQuickStartBtn'),
+      groupsGrid: document.getElementById('groupsGrid'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    // 초기 예시 명단 24명 채우기
+    els.nameTextarea.value = SAMPLE_24_NAMES.join('\n');
+
+    /**
+     * 토스트 메시지 출력 (alert() 미사용 원칙 준수)
+     */
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colorClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+
+      toast.className = `px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-lg transition-all duration-300 transform translate-y-2 opacity-0 ${colorClass}`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    /**
+     * HTML 특수문자 이스케이프
+     */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * 현재 입력 모드에 따른 전체 참여자 배열 파싱
+     */
+    function getParticipants() {
+      if (state.inputMode === 'names') {
+        return els.nameTextarea.value
+          .split(/[\n,\s]+/)
+          .map(s => s.trim())
+          .filter(s => s.length > 0);
+      } else {
+        let start = parseInt(els.startNumInput.value, 10);
+        let end = parseInt(els.endNumInput.value, 10);
+        if (isNaN(start)) start = 1;
+        if (isNaN(end)) end = 30;
+        if (start > end) [start, end] = [end, start];
+
+        // 제외 번호 파싱
+        const excludeSet = new Set(
+          els.excludeNumInput.value
+            .split(/[\n,\s]+/)
+            .map(n => parseInt(n.trim(), 10))
+            .filter(n => !isNaN(n))
+        );
+
+        const list = [];
+        for (let i = start; i <= end; i++) {
+          if (!excludeSet.has(i)) {
+            list.push(`${i}번`);
+          }
+        }
+        return list;
+      }
+    }
+
+    /**
+     * 암호학적으로 안전한 난수 기반 Fisher-Yates 셔플
+     */
+    function cryptoFisherYatesShuffle(array) {
+      const arr = [...array];
+      const randomBuffer = new Uint32Array(arr.length);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(randomBuffer);
+      } else {
+        for (let i = 0; i < arr.length; i++) {
+          randomBuffer[i] = Math.floor(Math.random() * 0xffffffff);
+        }
+      }
+
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = randomBuffer[i] % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * 설정 패널의 실시간 참여자 수 및 예상 모둠 배분 미리보기 업데이트
+     */
+    function updateSidebarSummary() {
+      const participants = getParticipants();
+      const total = participants.length;
+      els.participantCountBadge.textContent = total;
+
+      if (total === 0) {
+        els.distributionPreview.textContent = '참여자를 1명 이상 입력하면 예상 배분이 표시됩니다.';
+        return;
+      }
+
+      let groupCount = 1;
+      if (state.criterion === 'byGroups') {
+        groupCount = Math.min(state.targetValue, total);
+      } else {
+        groupCount = Math.max(1, Math.ceil(total / state.targetValue));
+      }
+
+      const baseSize = Math.floor(total / groupCount);
+      const remainder = total % groupCount;
+
+      if (remainder === 0) {
+        els.distributionPreview.textContent = `예상 결과: 총 ${groupCount}개 모둠 (모든 모둠 ${baseSize}명씩 균등 배분)`;
+      } else {
+        els.distributionPreview.textContent = `예상 결과: 총 ${groupCount}개 모둠 (${baseSize + 1}명 모둠 ${remainder}개, ${baseSize}명 모둠 ${groupCount - remainder}개)`;
+      }
+    }
+
+    /**
+     * 공정한 라운드 로빈(균등) 모둠 편성 실행
+     */
+    function buildBalancedGroups() {
+      const participants = getParticipants();
+      if (participants.length < 2) {
+        showToast('모둠을 편성하려면 최소 2명 이상의 참여자가 필요합니다.', 'error');
+        return null;
+      }
+
+      const shuffled = cryptoFisherYatesShuffle(participants);
+      const total = shuffled.length;
+
+      let groupCount = 1;
+      if (state.criterion === 'byGroups') {
+        groupCount = Math.min(state.targetValue, total);
+      } else {
+        groupCount = Math.max(1, Math.ceil(total / state.targetValue));
+      }
+
+      // 빈 모둠 객체 배열 생성
+      const groups = Array.from({ length: groupCount }, (_, idx) => ({
+        id: idx + 1,
+        title: `${idx + 1}모둠`,
+        members: []
+      }));
+
+      // 라운드 로빈 방식으로 한 명씩 돌아가며 배정하여 인원 편차를 최대 1명 이내로 균등 유지
+      shuffled.forEach((person, idx) => {
+        groups[idx % groupCount].members.push(person);
+      });
+
+      return groups;
+    }
+
+    /**
+     * 짧은 셔플 애니메이션 후 모둠 카드 순차 등장 실행
+     */
+    function executeGeneration() {
+      if (state.isGenerating) return;
+      const newGroups = buildBalancedGroups();
+      if (!newGroups) return;
+
+      state.isGenerating = true;
+      state.selectedMember = null;
+      els.generateBtn.disabled = true;
+      els.generateBtnText.textContent = '무작위 셔플 중...';
+      sound.unlock();
+
+      // 기존 그리드가 표시 중이라면 살짝 흔들리는 셔플 피드백 제공
+      if (!els.groupsGrid.classList.contains('hidden')) {
+        els.groupsGrid.classList.add('animate-shuffling-pulse');
+      }
+
+      let tick = 0;
+      const shuffleInterval = setInterval(() => {
+        sound.playShuffleTick(tick);
+        tick++;
+        if (tick >= 5) {
+          clearInterval(shuffleInterval);
+          els.groupsGrid.classList.remove('animate-shuffling-pulse');
+
+          state.groups = newGroups;
+          state.isGenerating = false;
+          els.generateBtn.disabled = false;
+          els.generateBtnText.textContent = '다시 편성하기';
+
+          sound.playComplete();
+          renderGroups(true);
+          showToast(`총 ${newGroups.length}개 모둠 편성이 완료되었습니다!`, 'success');
+        }
+      }, 85);
+    }
+
+    /**
+     * 모둠 카드 그리드 전체 렌더링
+     * @param {boolean} animateReveal 새로 편성될 때 순차 등장(staggered) 애니메이션 적용 여부
+     */
+    function renderGroups(animateReveal = false) {
+      if (state.groups.length === 0) {
+        els.emptyStateBox.classList.remove('hidden');
+        els.groupsGrid.classList.add('hidden');
+        els.copyResultBtn.disabled = true;
+        els.resultSummaryBadge.textContent = '편성 대기 중';
+        return;
+      }
+
+      els.emptyStateBox.classList.add('hidden');
+      els.groupsGrid.classList.remove('hidden');
+      els.copyResultBtn.disabled = false;
+
+      const totalAssigned = state.groups.reduce((acc, g) => acc + g.members.length, 0);
+      els.resultSummaryBadge.textContent = `총 ${state.groups.length}개 모둠 · ${totalAssigned}명 배정 완료`;
+
+      // 클릭 스왑 안내 문구 갱신
+      if (state.selectedMember) {
+        const { groupIdx, memberIdx } = state.selectedMember;
+        const pickedName = state.groups[groupIdx]?.members[memberIdx] || '';
+        els.swapSelectionHint.innerHTML = `✨ <strong class="text-indigo-600 dark:text-indigo-400">[${escapeHTML(pickedName)}]</strong> 선택됨 → 맞바꿀 다른 멤버를 클릭하세요!`;
+        els.cancelSwapBtn.classList.remove('hidden');
+      } else {
+        els.swapSelectionHint.innerHTML = `💡 멤버를 <strong>드래그</strong>하거나 <strong>클릭 후 다른 멤버를 클릭</strong>해 자리를 맞바꿀 수 있습니다.`;
+        els.cancelSwapBtn.classList.add('hidden');
+      }
+
+      // 모둠 카드 HTML 생성
+      els.groupsGrid.innerHTML = state.groups.map((group, gIdx) => {
+        const palette = GROUP_PALETTES[gIdx % GROUP_PALETTES.length];
+        const animStyle = animateReveal
+          ? `style="animation-delay: ${Math.min(gIdx * 55, 600)}ms; opacity: 0;"`
+          : '';
+        const animClass = animateReveal ? 'animate-card-reveal' : '';
+
+        const membersHTML = group.members.map((member, mIdx) => {
+          const isLeader = state.autoLeader && mIdx === 0;
+          const isSelected = state.selectedMember &&
+            state.selectedMember.groupIdx === gIdx &&
+            state.selectedMember.memberIdx === mIdx;
+
+          const itemBaseClass = isSelected
+            ? 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-300 dark:ring-indigo-800 shadow-sm scale-[1.01]'
+            : 'bg-slate-50 hover:bg-indigo-50/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200/80 dark:border-slate-700/80';
+
+          return `
+            <div
+              draggable="true"
+              data-group-idx="${gIdx}"
+              data-member-idx="${mIdx}"
+              title="드래그하여 다른 모둠으로 이동하거나 클릭하여 자리 맞바꾸기"
+              class="member-chip group/item flex items-center justify-between px-3.5 py-2.5 rounded-xl border font-bold text-sm sm:text-base transition-all cursor-grab active:cursor-grabbing select-none ${itemBaseClass}"
+            >
+              <div class="flex items-center gap-2 truncate">
+                ${isLeader ? `<span class="text-base shrink-0" title="모둠장(리더)">👑</span>` : `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-slate-300 dark:bg-slate-600'} shrink-0"></span>`}
+                <span class="truncate">${escapeHTML(member)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isLeader ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200'}">모둠장</span>` : ''}
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-30 group-hover/item:opacity-80 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/>
+                  <circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>
+                </svg>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article
+            data-drop-group-idx="${gIdx}"
+            ${animStyle}
+            class="group-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col ${animClass}"
+          >
+            <!-- 상단 컬러 포인트 바 -->
+            <div class="h-2 w-full ${palette.topBar}"></div>
+
+            <!-- 카드 헤더: 발표 순서 배지 + 편집 가능한 모둠 제목 + 배정 인원수 -->
+            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                ${state.showOrderBadge ? `
+                  <span class="w-6 h-6 rounded-lg ${palette.orderCircle} text-xs font-black flex items-center justify-center shrink-0 shadow-2xs" title="활동/발표 순서 ${gIdx + 1}번">
+                    ${gIdx + 1}
+                  </span>
+                ` : ''}
+
+                <!-- 클릭 시 인라인 편집 가능한 모둠 제목 -->
+                <button
+                  type="button"
+                  data-edit-title-idx="${gIdx}"
+                  title="클릭하여 모둠 이름 수정 (예: 1모둠 호랑이팀)"
+                  class="group-title-btn flex items-center gap-1.5 text-left font-black text-base sm:text-lg text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 truncate transition-colors cursor-pointer"
+                >
+                  <span class="truncate">${escapeHTML(group.title)}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                  </svg>
+                </button>
+              </div>
+
+              ${state.showOrderBadge ? `
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border shrink-0 ${palette.badge}">
+                  ${group.members.length}명
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- 모둠원 리스트 (빈 영역으로 드롭 시 해당 모둠 맨 끝으로 이동 가능) -->
+            <div class="p-3.5 flex-1 flex flex-col gap-2 min-h-[120px]">
+              ${membersHTML || `<div class="flex-1 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl py-6">여기로 멤버를 드래그하세요</div>`}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachCardInteractions();
+    }
+
+    /**
+     * 렌더링된 모둠 카드 내 인터랙션(제목 수정, 클릭 스왑, 드래그 앤 드롭) 바인딩
+     */
+    function attachCardInteractions() {
+      // 1. 모둠 이름 인라인 편집
+      document.querySelectorAll('.group-title-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gIdx = parseInt(btn.dataset.editTitleIdx, 10);
+          const currentTitle = state.groups[gIdx].title;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = currentTitle;
+          input.maxLength = 24;
+          input.className = 'w-full px-2 py-0.5 text-base font-black text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 border-2 border-indigo-500 rounded-lg focus:outline-none';
+
+          const commitEdit = () => {
+            const trimmed = input.value.trim();
+            state.groups[gIdx].title = trimmed || `${gIdx + 1}모둠`;
+            renderGroups(false);
+          };
+
+          input.addEventListener('blur', commitEdit);
+          input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              input.blur();
+            } else if (e.key === 'Escape') {
+              input.value = currentTitle;
+              input.blur();
+            }
+          });
+
+          btn.replaceWith(input);
+          input.focus();
+          input.select();
+        });
+      });
+
+      // 2. 멤버 클릭 후 맞바꾸기(Swap) 및 드래그 시작/드롭 처리
+      document.querySelectorAll('.member-chip').forEach(chip => {
+        const gIdx = parseInt(chip.dataset.groupIdx, 10);
+        const mIdx = parseInt(chip.dataset.memberIdx, 10);
+
+        // 클릭 스왑
+        chip.addEventListener('click', () => {
+          if (!state.selectedMember) {
+            state.selectedMember = { groupIdx: gIdx, memberIdx: mIdx };
+            renderGroups(false);
+            return;
+          }
+
+          const src = state.selectedMember;
+          // 같은 멤버 다시 클릭 시 선택 해제
+          if (src.groupIdx === gIdx && src.memberIdx === mIdx) {
+            state.selectedMember = null;
+            renderGroups(false);
+            return;
+          }
+
+          // 두 멤버의 위치 맞바꾸기
+          const temp = state.groups[src.groupIdx].members[src.memberIdx];
+          state.groups[src.groupIdx].members[src.memberIdx] = state.groups[gIdx].members[mIdx];
+          state.groups[gIdx].members[mIdx] = temp;
+
+          state.selectedMember = null;
+          sound.playSwapPop();
+          renderGroups(false);
+          showToast('두 멤버의 자리를 맞바꾸었습니다.');
+        });
+
+        // 드래그 시작
+        chip.addEventListener('dragstart', e => {
+          state.dragSource = { groupIdx: gIdx, memberIdx: mIdx };
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', `${gIdx}:${mIdx}`);
+          setTimeout(() => chip.classList.add('opacity-40'), 0);
+        });
+
+        chip.addEventListener('dragend', () => {
+          chip.classList.remove('opacity-40');
+          state.dragSource = null;
+          document.querySelectorAll('.drop-target-active').forEach(el => el.classList.remove('drop-target-active'));
+        });
+
+        // 다른 멤버 위에 직접 드롭 시 자리 맞바꾸기(Swap)
+        chip.addEventListener('dragover', e => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+        });
+
+        chip.addEventListener('drop', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!state.dragSource) return;
+
+          const src = state.dragSource;
+          if (src.groupIdx === gIdx && src.memberIdx === mIdx) return;
+
+          const temp = state.groups[src.groupIdx].members[src.memberIdx];
+          state.groups[src.groupIdx].members[src.memberIdx] = state.groups[gIdx].members[mIdx];
+          state.groups[gIdx].members[mIdx] = temp;
+
+          state.dragSource = null;
+          state.selectedMember = null;
+          sound.playSwapPop();
+          renderGroups(false);
+          showToast('멤버 자리를 맞바꾸었습니다.');
+        });
+      });
+
+      // 3. 모둠 카드 전체 영역으로 드롭 시 해당 모둠으로 이동(Move)
+      document.querySelectorAll('.group-card').forEach(card => {
+        const targetGroupIdx = parseInt(card.dataset.dropGroupIdx, 10);
+
+        card.addEventListener('dragover', e => {
+          e.preventDefault();
+          if (state.dragSource && state.dragSource.groupIdx !== targetGroupIdx) {
+            card.classList.add('drop-target-active');
+          }
+        });
+
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drop-target-active');
+        });
+
+        card.addEventListener('drop', e => {
+          e.preventDefault();
+          card.classList.remove('drop-target-active');
+          if (!state.dragSource) return;
+
+          const src = state.dragSource;
+          if (src.groupIdx === targetGroupIdx) return;
+
+          // 출발 모둠에서 꺼내어 도착 모둠에 추가
+          const [movedMember] = state.groups[src.groupIdx].members.splice(src.memberIdx, 1);
+          state.groups[targetGroupIdx].members.push(movedMember);
+
+          state.dragSource = null;
+          state.selectedMember = null;
+          sound.playSwapPop();
+          renderGroups(false);
+          showToast(`[${movedMember}]님을 ${state.groups[targetGroupIdx].title}(으)로 이동했습니다.`);
+        });
+      });
+    }
+
+    /**
+     * 편성 결과 클립보드 복사 (iFrame 호환성을 위해 textarea + document.execCommand('copy') 사용)
+     */
+    function copyGroupsToClipboard() {
+      if (state.groups.length === 0) return;
+
+      const lines = ['📋 [모둠 편성 결과]', ''];
+      state.groups.forEach((group, idx) => {
+        const orderPrefix = state.showOrderBadge ? `[${idx + 1}번] ` : '';
+        const formattedMembers = group.members.map((m, mIdx) => {
+          if (state.autoLeader && mIdx === 0) return `👑${m}(모둠장)`;
+          return m;
+        }).join(', ');
+
+        lines.push(`${orderPrefix}${group.title} (${group.members.length}명): ${formattedMembers}`);
+      });
+
+      const textToCopy = lines.join('\n');
+
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = textToCopy;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.left = '-9999px';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('모둠 편성 결과가 클립보드에 복사되었습니다!', 'success');
+      } catch (err) {
+        showToast('클립보드 복사에 실패했습니다.', 'error');
+      } finally {
+        document.body.removeChild(tempTextarea);
+      }
+    }
+
+    // ================= 이벤트 리스너 등록 =================
+
+    // 1. 좌측 설정 사이드바 접기/펼치기
+    els.toggleSidebarBtn.addEventListener('click', () => {
+      const isHidden = els.settingsSidebar.classList.toggle('hidden');
+      els.sidebarToggleLabel.textContent = isHidden ? '설정 펼치기' : '설정 접기';
+    });
+
+    // 2. 참여자 입력 모드 탭 전환
+    els.tabNameMode.addEventListener('click', () => {
+      state.inputMode = 'names';
+      els.tabNameMode.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs transition-all cursor-pointer';
+      els.tabNumberMode.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+      els.panelNameMode.classList.remove('hidden');
+      els.panelNumberMode.classList.add('hidden');
+      updateSidebarSummary();
+    });
+
+    els.tabNumberMode.addEventListener('click', () => {
+      state.inputMode = 'numbers';
+      els.tabNumberMode.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs transition-all cursor-pointer';
+      els.tabNameMode.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+      els.panelNumberMode.classList.remove('hidden');
+      els.panelNameMode.classList.add('hidden');
+      updateSidebarSummary();
+    });
+
+    // 3. 명단 입력 및 예시 채우기 / 지우기
+    els.nameTextarea.addEventListener('input', updateSidebarSummary);
+
+    els.fillSampleBtn.addEventListener('click', () => {
+      els.nameTextarea.value = SAMPLE_24_NAMES.join('\n');
+      updateSidebarSummary();
+      showToast('예시 명단(24명)이 입력되었습니다.');
+    });
+
+    els.clearNamesBtn.addEventListener('click', () => {
+      els.nameTextarea.value = '';
+      updateSidebarSummary();
+      els.nameTextarea.focus();
+    });
+
+    // 4. 번호 범위 모드 입력 실시간 반영
+    [els.startNumInput, els.endNumInput, els.excludeNumInput].forEach(el => {
+      el.addEventListener('input', updateSidebarSummary);
+    });
+
+    // 5. 편성 기준 전환 (모둠 수 vs 모둠당 인원수)
+    function setCriterion(mode) {
+      state.criterion = mode;
+      if (mode === 'byGroups') {
+        els.criterionByGroupsBtn.className = 'p-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-left transition-all cursor-pointer';
+        els.criterionByGroupsBtn.children[0].className = 'text-xs sm:text-sm font-extrabold text-indigo-700 dark:text-indigo-300';
+        els.criterionByGroupsBtn.children[1].className = 'text-[11px] text-indigo-600/80 dark:text-indigo-400/80 mt-0.5';
+
+        els.criterionBySizeBtn.className = 'p-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-all cursor-pointer';
+        els.criterionBySizeBtn.children[0].className = 'text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200';
+        els.criterionBySizeBtn.children[1].className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5';
+
+        els.targetValueLabel.textContent = '만들 모둠 수';
+        els.targetValueHint.textContent = '2 ~ 20모둠 설정 가능';
+        els.targetValueUnit.textContent = '모둠';
+        els.targetValueInput.min = 2;
+        els.targetValueInput.max = 20;
+        if (state.targetValue > 20 || state.targetValue < 2) state.targetValue = 6;
+        else if (state.targetValue === 4) state.targetValue = 6;
+      } else {
+        els.criterionBySizeBtn.className = 'p-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/60 text-left transition-all cursor-pointer';
+        els.criterionBySizeBtn.children[0].className = 'text-xs sm:text-sm font-extrabold text-indigo-700 dark:text-indigo-300';
+        els.criterionBySizeBtn.children[1].className = 'text-[11px] text-indigo-600/80 dark:text-indigo-400/80 mt-0.5';
+
+        els.criterionByGroupsBtn.className = 'p-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-all cursor-pointer';
+        els.criterionByGroupsBtn.children[0].className = 'text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200';
+        els.criterionByGroupsBtn.children[1].className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5';
+
+        els.targetValueLabel.textContent = '모둠당 인원수';
+        els.targetValueHint.textContent = '2 ~ 15명 설정 가능';
+        els.targetValueUnit.textContent = '명';
+        els.targetValueInput.min = 2;
+        els.targetValueInput.max = 15;
+        if (state.targetValue > 15 || state.targetValue < 2) state.targetValue = 4;
+        else if (state.targetValue === 6) state.targetValue = 4;
+      }
+      els.targetValueInput.value = state.targetValue;
+      updateSidebarSummary();
+    }
+
+    els.criterionByGroupsBtn.addEventListener('click', () => setCriterion('byGroups'));
+    els.criterionBySizeBtn.addEventListener('click', () => setCriterion('bySize'));
+
+    // 6. 모둠 수 / 모둠당 인원수 조절 버튼 & 입력창
+    function clampTargetValue(val) {
+      const min = state.criterion === 'byGroups' ? 2 : 2;
+      const max = state.criterion === 'byGroups' ? 20 : 15;
+      let parsed = parseInt(val, 10);
+      if (isNaN(parsed)) parsed = min;
+      return Math.max(min, Math.min(max, parsed));
+    }
+
+    els.decrementTargetBtn.addEventListener('click', () => {
+      state.targetValue = clampTargetValue(state.targetValue - 1);
+      els.targetValueInput.value = state.targetValue;
+      updateSidebarSummary();
+    });
+
+    els.incrementTargetBtn.addEventListener('click', () => {
+      state.targetValue = clampTargetValue(state.targetValue + 1);
+      els.targetValueInput.value = state.targetValue;
+      updateSidebarSummary();
+    });
+
+    els.targetValueInput.addEventListener('change', () => {
+      state.targetValue = clampTargetValue(els.targetValueInput.value);
+      els.targetValueInput.value = state.targetValue;
+      updateSidebarSummary();
+    });
+
+    // 7. 모둠장 자동 지정 & 순서/인원 배지 체크박스 즉시 반영
+    els.autoLeaderCheckbox.addEventListener('change', () => {
+      state.autoLeader = els.autoLeaderCheckbox.checked;
+      if (state.groups.length > 0) renderGroups(false);
+    });
+
+    els.showOrderBadgeCheckbox.addEventListener('change', () => {
+      state.showOrderBadge = els.showOrderBadgeCheckbox.checked;
+      if (state.groups.length > 0) renderGroups(false);
+    });
+
+    // 8. 편성 실행 및 클릭 스왑 취소
+    els.generateBtn.addEventListener('click', executeGeneration);
+    els.emptyQuickStartBtn.addEventListener('click', executeGeneration);
+
+    els.cancelSwapBtn.addEventListener('click', () => {
+      state.selectedMember = null;
+      renderGroups(false);
+    });
+
+    // 9. 클립보드 복사, 효과음 토글, 다크 모드, 전체화면
+    els.copyResultBtn.addEventListener('click', copyGroupsToClipboard);
+
+    els.soundToggleBtn.addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      if (sound.muted) {
+        els.iconSoundOn.classList.add('hidden');
+        els.iconSoundOff.classList.remove('hidden');
+        showToast('효과음이 음소거되었습니다.');
+      } else {
+        els.iconSoundOff.classList.add('hidden');
+        els.iconSoundOn.classList.remove('hidden');
+        sound.playSwapPop();
+        showToast('효과음이 켜졌습니다.');
+      }
+    });
+
+    els.themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      if (isDark) {
+        els.iconMoon.classList.add('hidden');
+        els.iconSun.classList.remove('hidden');
+      } else {
+        els.iconSun.classList.add('hidden');
+        els.iconMoon.classList.remove('hidden');
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    els.fullscreenBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        els.iconExpand.classList.add('hidden');
+        els.iconCompress.classList.remove('hidden');
+      } else {
+        els.iconCompress.classList.add('hidden');
+        els.iconExpand.classList.remove('hidden');
+      }
+    });
+
+    // 단축키 F: 전체화면 전환
+    window.addEventListener('keydown', e => {
+      const tag = document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    // 초기 요약 계산 실행
+    updateSidebarSummary();
+  </script>
+</body>
+</html>
