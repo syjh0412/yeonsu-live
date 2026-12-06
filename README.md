@@ -19,11 +19,12 @@
 | `TEACHER_EMAIL` | 강사 화면에 로그인할 구글 이메일 |
 | `FIREBASE` | `null`이면 체험 모드(같은 브라우저 탭끼리만). Firebase 설정값을 넣으면 실제 연결 |
 
-## Firebase 연결 (gas-trip과 같은 프로젝트를 같이 씁니다)
-1. gas-trip 안내대로 만든 Firebase 프로젝트를 그대로 씁니다. (익명 로그인·Google 로그인 켜기, 승인된 도메인 `syjh0412.github.io`는 이미 되어 있으면 건너뜀)
-2. **Realtime Database → 규칙**에서 `firebase-rules-training.json`의 `"training": { ... }` 부분을 gas-trip 규칙의 `"rules"` 안에 **나란히** 붙여 넣고, `teacher@example.com`을 강사 이메일로 바꾼 뒤 게시합니다. (출석판 한 장을 두 칸으로 나눠 쓰는 셈)
-3. **프로젝트 설정 → 내 앱**의 `firebaseConfig` 중괄호 내용을 `index.html`의 `FIREBASE: null` 자리에 붙여 넣습니다. gas-trip `config.js`에 넣은 것과 같은 값입니다.
-4. `TEACHER_EMAIL`도 같은 이메일로 바꿉니다.
+## Firebase 연결 (연수 앱 전용 프로젝트, 처음 한 번 15분쯤)
+1. **출석판 하나 사 오기**: https://console.firebase.google.com 에서 **프로젝트 만들기** → 이름 `yeonsu-live` → Google 애널리틱스 **사용 안 함** → 만들기. 무료 요금제(Spark)면 충분합니다.
+2. **출석판을 교실에 걸기**: 왼쪽 **빌드 → Realtime Database → 데이터베이스 만들기** → 위치 **싱가포르(asia-southeast1)** → **잠금 모드로 시작**.
+3. **사용 규칙 붙이기**: Realtime Database의 **규칙** 탭에 `firebase-rules-training.json` 내용을 통째로 붙여 넣고, `teacher@example.com` 두 곳을 강사 구글 이메일로 바꾼 뒤 **게시**. (참가자는 자기 번호 자석만, 강사는 판 전체를 볼 수 있어요.)
+4. **출입증 두 종류 만들기**: **빌드 → Authentication → 시작하기 → 로그인 방법**에서 **익명**(참가자용)과 **Google**(강사용)을 켜고, **설정 → 승인된 도메인**에 `syjh0412.github.io`를 추가.
+5. **출석판 위치를 그림에 적기**: 톱니바퀴 **프로젝트 설정 → 일반 → 내 앱 → 웹(</>)** → 닉네임 `yeonsu-live`로 앱 등록(호스팅 체크 안 함) → 나오는 `firebaseConfig = { ... }`의 중괄호 부분을 `index.html`의 `FIREBASE: null` 자리에 붙여 넣고, `TEACHER_EMAIL`도 같은 이메일로 바꿉니다.
 
 ## 연수 당일 순서
 1. 강사 화면(#host)을 열고 구글 로그인 → **새로 시작(모두 비우기)** 두 번 누르기
