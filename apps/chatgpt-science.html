@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기체의 압력·온도와 부피</title>
+<style>
+  :root {
+    --bg: #081426;
+    --panel: #10233d;
+    --panel2: #162d4b;
+    --text: #f4f8ff;
+    --muted: #a9bdd8;
+    --cyan: #63e4e8;
+    --yellow: #ffd166;
+    --pink: #ff8fab;
+    --green: #8ee3b1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 10%, #17385b 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    overflow: hidden;
+  }
+  .app { height: 100%; display: flex; flex-direction: column; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 4vw; color: var(--muted); font-size: clamp(12px, 1.2vw, 18px);
+    letter-spacing: .08em;
+  }
+  .brand { color: var(--cyan); font-weight: 800; }
+  main { flex: 1; display: grid; place-items: center; padding: 1vh 5vw 2vh; min-height: 0; }
+  .slide {
+    display: none; width: min(1180px, 100%); height: 100%; max-height: 760px;
+    padding: clamp(24px, 4vw, 62px); border: 1px solid #294664;
+    border-radius: 28px; background: linear-gradient(145deg, rgba(20,43,70,.96), rgba(10,25,45,.96));
+    box-shadow: 0 24px 80px rgba(0,0,0,.32); position: relative; overflow: auto;
+  }
+  .slide.active { display: flex; flex-direction: column; justify-content: center; animation: enter .35s ease; }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .eyebrow { color: var(--cyan); font-size: clamp(13px, 1.3vw, 18px); font-weight: 800; letter-spacing: .16em; margin-bottom: 18px; }
+  h1 { font-size: clamp(38px, 6.3vw, 82px); line-height: 1.12; margin: 0 0 24px; letter-spacing: -.045em; }
+  h2 { font-size: clamp(30px, 4.5vw, 58px); line-height: 1.16; margin: 0 0 24px; letter-spacing: -.035em; }
+  p { color: var(--muted); font-size: clamp(18px, 2.1vw, 27px); line-height: 1.55; margin: 8px 0; }
+  .accent { color: var(--yellow); }
+  .cyan { color: var(--cyan); }
+  .pink { color: var(--pink); }
+  .green { color: var(--green); }
+  .big-rule { font-size: clamp(25px, 3.5vw, 44px); color: var(--text); font-weight: 800; line-height: 1.35; margin: 22px 0; }
+  .tag { display: inline-block; padding: 9px 15px; border-radius: 999px; background: #1d4261; color: var(--cyan); font-size: clamp(13px, 1.3vw, 17px); font-weight: 700; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; }
+  .info { background: rgba(28,57,88,.72); border: 1px solid #345675; border-radius: 20px; padding: clamp(18px, 2.3vw, 30px); }
+  .info h3 { font-size: clamp(20px, 2.3vw, 29px); margin: 0 0 12px; color: var(--cyan); }
+  .info p { font-size: clamp(16px, 1.65vw, 22px); }
+  .visual { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 26px 0 10px; }
+  .bubble { border: 3px solid var(--cyan); border-radius: 50%; width: clamp(72px, 11vw, 138px); height: clamp(72px, 11vw, 138px); display: grid; place-items: center; color: var(--cyan); font-size: clamp(30px, 4vw, 52px); box-shadow: inset 0 0 30px #63e4e822, 0 0 25px #63e4e822; }
+  .arrow { color: var(--yellow); font-size: clamp(34px, 5vw, 60px); font-weight: 900; }
+  .steps { display: flex; gap: 14px; align-items: stretch; margin-top: 28px; }
+  .step { flex: 1; padding: 20px; border-radius: 16px; background: #173553; text-align: center; }
+  .step strong { display: block; color: var(--yellow); font-size: clamp(18px, 2vw, 25px); margin-bottom: 8px; }
+  .step span { color: var(--muted); font-size: clamp(14px, 1.5vw, 19px); }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 28px 0 18px; }
+  .option { border: 1px solid #3b5a78; background: #173553; color: var(--text); padding: 18px 20px; border-radius: 15px; font-size: clamp(17px, 1.9vw, 24px); text-align: left; cursor: pointer; transition: .18s; }
+  .option:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .option.selected { border: 2px solid var(--yellow); background: #304765; }
+  .answer { display: none; padding: 20px 24px; background: #173f3c; border: 1px solid #4a9a7c; border-radius: 16px; margin-top: 12px; }
+  .answer.show { display: block; }
+  .answer strong { color: var(--green); font-size: clamp(20px, 2.2vw, 28px); }
+  .answer p { color: #d4f4e3; font-size: clamp(16px, 1.7vw, 21px); }
+  footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 4vw 22px; gap: 16px; }
+  .progress-wrap { flex: 1; max-width: 340px; height: 5px; border-radius: 9px; background: #29415b; overflow: hidden; }
+  .progress { height: 100%; width: 0; background: var(--cyan); transition: width .25s; }
+  .counter { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 60px; }
+  .controls { display: flex; gap: 10px; }
+  button.nav {
+    border: 1px solid #45617e; background: #183653; color: var(--text);
+    border-radius: 12px; padding: 11px 18px; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  button.nav.primary { background: var(--cyan); color: #062033; border-color: var(--cyan); }
+  button.nav:disabled { opacity: .35; cursor: not-allowed; }
+  .hint { font-size: clamp(13px, 1.3vw, 17px); color: #7893b2; margin-top: 14px; }
+  @media (max-width: 700px) {
+    header { padding: 12px 5vw; }
+    main { padding: 1vh 3vw; }
+    .slide { border-radius: 18px; padding: 25px 22px; }
+    .two-col, .quiz-options { grid-template-columns: 1fr; }
+    .steps { flex-direction: column; }
+    footer { padding: 10px 4vw 14px; }
+    .progress-wrap { max-width: 100px; }
+    button.nav { padding: 10px 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">SCIENCE LIVE</div>
+    <div>기체의 압력 · 온도와 부피</div>
+  </header>
+  <main>
+    <section class="slide active">
+      <div class="eyebrow">오늘의 과학</div>
+      <h1>기체의 <span class="cyan">압력</span>과<br><span class="accent">온도</span>, 그리고 부피</h1>
+      <p>기체는 주변의 압력과 온도가 달라지면<br>부피도 함께 달라집니다.</p>
+      <div class="visual" aria-hidden="true">
+        <div class="bubble">P</div><div class="arrow">↔</div><div class="bubble">V</div>
+        <div class="arrow">↔</div><div class="bubble">T</div>
+      </div>
+      <span class="tag">보일 법칙 · 샤를 법칙 · 생활 속 과학</span>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">01 · 압력과 부피</div>
+      <h2>보일 법칙</h2>
+      <p>온도가 일정할 때, 기체의 <span class="cyan">압력</span>이 커지면<br><span class="accent">부피는 작아집니다.</span></p>
+      <div class="big-rule">압력 ↑　 부피 ↓</div>
+      <div class="two-col">
+        <div class="info"><h3>압력이 2배</h3><p>기체를 더 세게 누르면</p><div class="big-rule accent">부피는 ½</div></div>
+        <div class="info"><h3>반비례 관계</h3><p>압력과 부피는 서로 반대 방향으로 변해요.</p><div class="big-rule cyan">P × V = 일정</div></div>
+      </div>
+      <div class="hint">조건: 온도와 기체의 양이 일정할 때</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">02 · 온도와 부피</div>
+      <h2>샤를 법칙</h2>
+      <p>압력이 일정할 때, 기체의 <span class="pink">온도</span>가 높아지면<br><span class="accent">부피가 커집니다.</span></p>
+      <div class="big-rule">온도 ↑　 부피 ↑</div>
+      <div class="visual" aria-hidden="true">
+        <div class="info" style="text-align:center; min-width:34%">
+          <div style="font-size:clamp(38px,6vw,72px)">❄️</div><h3>낮은 온도</h3><p>기체 부피가 작아요</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="info" style="text-align:center; min-width:34%">
+          <div style="font-size:clamp(38px,6vw,72px)">☀️</div><h3>높은 온도</h3><p>기체 부피가 커져요</p>
+        </div>
+      </div>
+      <div class="hint">조건: 압력과 기체의 양이 일정할 때 · 온도는 절대온도(K)를 기준으로 해요.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">03 · 생활 속 과학</div>
+      <h2>높은 산에 가면<br>과자 봉지가 왜 부풀까?</h2>
+      <div class="two-col">
+        <div class="info">
+          <div style="font-size:clamp(42px,6vw,76px); margin-bottom:12px">🏔️</div>
+          <h3>높은 산</h3>
+          <p>주변 공기의 압력이 낮아져요.</p>
+        </div>
+        <div class="info">
+          <div style="font-size:clamp(42px,6vw,76px); margin-bottom:12px">🍿</div>
+          <h3>과자 봉지</h3>
+          <p>봉지 안 기체가 팽창해 부피가 커져요.</p>
+        </div>
+      </div>
+      <div class="big-rule accent">주변 압력 ↓ → 봉지 부피 ↑</div>
+      <p>압력과 부피의 관계를 보여 주는 보일 법칙의 생활 속 예예요.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">04 · 생활 속 과학</div>
+      <h2>찌그러진 탁구공을<br>뜨거운 물에 넣으면?</h2>
+      <div class="visual">
+        <div class="info" style="text-align:center; flex:1">
+          <div style="font-size:clamp(48px,7vw,86px)">🏓</div>
+          <h3>찌그러진 탁구공</h3><p>안쪽 기체의 온도가 낮아요.</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="info" style="text-align:center; flex:1">
+          <div style="font-size:clamp(48px,7vw,86px)">♨️</div>
+          <h3>따뜻해진 공기</h3><p>안쪽 기체가 팽창해요.</p>
+        </div>
+      </div>
+      <div class="big-rule green">공이 원래 모양에 가까워져요!</div>
+      <p>기체의 온도가 올라가면 부피가 커지는 샤를 법칙과 연결할 수 있어요.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">05 · 한눈에 정리</div>
+      <h2>두 법칙 비교하기</h2>
+      <div class="two-col">
+        <div class="info">
+          <span class="tag">보일 법칙</span>
+          <h3 style="margin-top:18px">온도 일정</h3>
+          <div class="big-rule">압력 ↑</div>
+          <div class="big-rule accent">부피 ↓</div>
+          <p>압력과 부피는 반비례</p>
+        </div>
+        <div class="info">
+          <span class="tag">샤를 법칙</span>
+          <h3 style="margin-top:18px">압력 일정</h3>
+          <div class="big-rule">온도 ↑</div>
+          <div class="big-rule pink">부피 ↑</div>
+          <p>절대온도와 부피는 정비례</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="quiz">
+      <div class="eyebrow">FINAL · 참여 퀴즈</div>
+      <h2>생각해 볼까요?</h2>
+      <p>물속에서 생긴 공기 방울은 물 표면으로 올라갈수록<br>어떻게 될까요?</p>
+      <div class="quiz-options">
+        <button class="option" data-choice="A">A. 점점 작아진다</button>
+        <button class="option" data-choice="B">B. 크기가 거의 같다</button>
+        <button class="option" data-choice="C">C. 점점 커진다</button>
+        <button class="option" data-choice="D">D. 사라졌다가 다시 커진다</button>
+      </div>
+      <div class="hint">정답을 생각한 뒤, 아래 버튼을 눌러 확인해 보세요.</div>
+      <div class="answer" id="answer">
+        <strong>정답: C. 점점 커진다!</strong>
+        <p>물 표면에 가까워질수록 주변 물의 압력이 낮아집니다. 공기 방울 속 기체는 압력이 낮아지면서 부피가 커져요. 이것은 보일 법칙으로 설명할 수 있습니다.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="counter" id="counter">1 / 7</div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="controls">
+      <button class="nav" id="prev" type="button">← 이전</button>
+      <button class="nav primary" id="next" type="button">다음 →</button>
+    </div>
+  </footer>
+</div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const answer = document.getElementById('answer');
+  let index = 0;
+
+  function showSlide(nextIndex) {
+    index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+    counter.textContent = `${index + 1} / ${slides.length}`;
+    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    next.textContent = index === slides.length - 1 ? '마지막' : '다음 →';
+  }
+  prev.addEventListener('click', () => showSlide(index - 1));
+  next.addEventListener('click', () => showSlide(index + 1));
+  document.querySelectorAll('.option').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.option').forEach(item => item.classList.remove('selected'));
+      button.classList.add('selected');
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === ' ') {
+      event.preventDefault(); showSlide(index + 1);
+    }
+    if (event.key === 'ArrowLeft') showSlide(index - 1);
+    if (event.key.toLowerCase() === 'a' && index === slides.length - 1) {
+      answer.classList.toggle('show');
+    }
+  });
+  // Reveal button is created for the final quiz so the host can control answer timing.
+  const reveal = document.createElement('button');
+  reveal.className = 'nav primary';
+  reveal.type = 'button';
+  reveal.textContent = '정답 공개';
+  reveal.addEventListener('click', () => {
+    answer.classList.toggle('show');
+    reveal.textContent = answer.classList.contains('show') ? '정답 숨기기' : '정답 공개';
+  });
+  document.querySelector('#quiz .hint').after(reveal);
+  showSlide(0);
+})();
+</script>
+</body>
+</html>

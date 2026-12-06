@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기체의 압력·온도와 부피</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{--bg:#0B1F2A;--panel:#12303F;--ink:#EEF6F8;--muted:#9DB6C0;--cyan:#4FD1C5;--hot:#FF8A5B;--cold:#5BB8FF;--gold:#FFD36B;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);transform-origin:center center;overflow:hidden}
+.slide{position:absolute;inset:0;padding:80px 120px 130px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.slide.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion: reduce){.slide{transition:none}}
+h1,h2{margin:0;font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400}
+h1{font-size:140px;line-height:1.2}
+h2{font-size:76px}
+.tag{display:inline-block;background:var(--cyan);color:#06222B;font-size:34px;font-weight:700;padding:6px 26px;border-radius:10px;margin-bottom:24px}
+.sub{font-size:44px;color:var(--muted);margin:16px 0 0}
+.row{display:flex;gap:56px;align-items:flex-end;justify-content:center;margin-top:30px}
+.op{font-size:120px;font-weight:700;color:var(--muted);align-self:center}
+.fig{display:flex;flex-direction:column;align-items:center;gap:18px}
+.cyl{width:230px;height:340px;border:10px solid var(--ink);border-top:none;border-radius:0 0 22px 22px;position:relative;display:flex;align-items:flex-end}
+.gas{width:100%;position:relative;background:var(--g,var(--cyan));opacity:.9}
+.gas::before{content:"";position:absolute;left:-10px;right:-10px;top:-20px;height:20px;background:var(--gold);border-radius:6px}
+.gas::after{content:"";position:absolute;left:50%;bottom:calc(100% + 20px);width:16px;height:90px;background:var(--gold);transform:translateX(-50%);border-radius:6px 6px 0 0}
+.cap{font-size:46px;font-weight:700}
+.cap small{display:block;font-size:38px;color:var(--gold);margin-top:4px}
+.note{font-size:56px;font-weight:700;margin-top:34px}
+.gold{color:var(--gold)}
+.cards{display:flex;gap:56px;margin-top:44px}
+.card{background:var(--panel);border-radius:28px;padding:44px 48px;width:760px}
+.card .em{font-size:150px;line-height:1.1}
+.card .t{font-size:54px;font-weight:700;margin-top:18px}
+.card .k{display:inline-block;margin-top:22px;font-size:40px;font-weight:700;color:#06222B;background:var(--gold);padding:6px 24px;border-radius:12px}
+.qtext{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:96px;line-height:1.3;margin:10px 0 0}
+.opts{display:flex;gap:56px;margin-top:44px;align-items:center}
+.opt{background:var(--panel);border-radius:28px;padding:30px 80px;font-size:84px;font-weight:700}
+.vs{font-size:56px;color:var(--muted)}
+.ans{margin-top:44px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ans .a{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:130px;color:var(--gold);opacity:0}
+.ans .e{font-size:52px;font-weight:700;margin-top:10px;opacity:0}
+.ans.shown .a,.ans.shown .e{opacity:1}
+.ans.shown .a{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.ans.shown .a{animation:none}}
+.reveal{font:inherit;font-size:48px;font-weight:700;background:var(--gold);color:#10192E;border:0;border-radius:20px;padding:20px 64px;cursor:pointer;margin-top:30px}
+.reveal:focus-visible,.nav button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:100px;display:flex;align-items:center;justify-content:space-between;padding:0 50px}
+.nav button{font:inherit;font-size:34px;background:rgba(255,255,255,.1);color:var(--ink);border:0;border-radius:16px;padding:12px 34px;cursor:pointer;opacity:.65}
+.nav button:hover{opacity:1}
+.dots{display:flex;gap:16px}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--panel);border:2px solid var(--muted)}
+.dot.on{background:var(--gold);border-color:var(--gold)}
+.keys{position:absolute;right:50px;top:30px;font-size:26px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="slide">
+    <span class="tag">과학</span>
+    <h1>기체의 압력·온도와 부피</h1>
+    <p class="sub">기체의 부피는 무엇에 따라 변할까?</p>
+  </section>
+
+  <section class="slide">
+    <span class="tag">보일 법칙</span>
+    <h2>온도가 일정할 때</h2>
+    <div class="row">
+      <div class="fig"><div class="cyl"><div class="gas" style="height:82%"></div></div><div class="cap">압력 P<small>부피 V</small></div></div>
+      <div class="op">→</div>
+      <div class="fig"><div class="cyl"><div class="gas" style="height:41%"></div></div><div class="cap">압력 2배<small>부피 1/2</small></div></div>
+    </div>
+    <p class="note">압력이 2배가 되면 부피는 <span class="gold">1/2</span> (반비례)</p>
+  </section>
+
+  <section class="slide">
+    <span class="tag">샤를 법칙</span>
+    <h2>압력이 일정할 때</h2>
+    <div class="row">
+      <div class="fig"><div class="cyl"><div class="gas" style="height:40%;--g:var(--cold)"></div></div><div class="cap">온도 낮음<small>부피 작음</small></div></div>
+      <div class="op">→</div>
+      <div class="fig"><div class="cyl"><div class="gas" style="height:82%;--g:var(--hot)"></div></div><div class="cap">온도 높음<small>부피 큼</small></div></div>
+    </div>
+    <p class="note">온도가 높아지면 부피가 <span class="gold">커져요</span></p>
+  </section>
+
+  <section class="slide">
+    <span class="tag">생활 속 예</span>
+    <h2>우리 주변의 기체 법칙</h2>
+    <div class="cards">
+      <div class="card"><div class="em">🏔️🍪</div><div class="t">높은 산에서 과자 봉지가 부풀어요</div><span class="k">압력↓ → 부피↑</span></div>
+      <div class="card"><div class="em">🏓♨️</div><div class="t">찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요</div><span class="k">온도↑ → 부피↑</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="quiz">
+    <span class="tag">퀴즈</span>
+    <p class="qtext">물속 공기 방울은<br>올라갈수록?</p>
+    <div class="opts"><div class="opt">커질까</div><div class="vs">or</div><div class="opt">작아질까</div></div>
+    <div class="ans" id="ans"><div class="a">커져요!</div><div class="e">올라갈수록 압력이 줄어서 부피가 커져요</div></div>
+    <button class="reveal" id="reveal" type="button">정답 공개</button>
+  </section>
+
+  <div class="keys">← → 이동 · 스페이스 다음 · F 전체화면</div>
+  <div class="nav">
+    <button id="prev" type="button" aria-label="이전">◀ 이전</button>
+    <div class="dots" id="dots"></div>
+    <button id="next" type="button" aria-label="다음">다음 ▶</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var slides=[].slice.call(document.querySelectorAll(".slide"));
+  var idx=0, shown=false, stage=$("stage");
+  slides.forEach(function(){var d=document.createElement("div");d.className="dot";$("dots").appendChild(d)});
+
+  function fit(){
+    var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+    stage.style.transform="translate(-50%,-50%) scale("+s+")";
+  }
+  function resetQuiz(){shown=false;$("ans").classList.remove("shown");$("reveal").style.visibility="visible";}
+  function reveal(){if(shown)return;shown=true;$("ans").classList.add("shown");$("reveal").style.visibility="hidden";}
+  function show(i){
+    idx=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach(function(s,n){s.classList.toggle("on",n===idx)});
+    [].forEach.call($("dots").children,function(d,n){d.classList.toggle("on",n===idx)});
+    if(slides[idx].id!=="quiz")resetQuiz();
+    $("prev").style.visibility=idx===0?"hidden":"visible";
+    $("next").style.visibility=idx===slides.length-1?"hidden":"visible";
+  }
+  function next(){
+    if(slides[idx].id==="quiz"&&!shown){reveal();return;}
+    show(idx+1);
+  }
+  function fs(){
+    try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}
+  }
+  $("next").onclick=next;$("prev").onclick=function(){show(idx-1)};$("reveal").onclick=reveal;
+  document.addEventListener("keydown",function(e){
+    var k=e.key;
+    if(k==="ArrowRight"||k==="PageDown"||k===" "||k==="Enter"){e.preventDefault();next();}
+    else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();show(idx-1);}
+    else if(k==="Home")show(0);
+    else if(k==="End")show(slides.length-1);
+    else if(k==="f"||k==="F")fs();
+  });
+  window.addEventListener("resize",fit);
+  fit();show(0);
+})();
+</script>
+</body>
+</html>

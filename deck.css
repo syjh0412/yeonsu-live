@@ -321,3 +321,34 @@ a.pill{text-decoration:none}
 .checks{gap:14px;margin-top:28px}
 .checks li{font-size:31px;padding:14px 24px 14px 80px}
 .checks li small{font-size:21px;margin-top:2px}
+/* 세 화가 비교 */
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:22px}
+.tcol{display:flex;flex-direction:column;gap:12px}
+.tri .shot.live{height:340px}
+.tri .shot.live iframe{width:250%;height:850px;transform:scale(.4)}
+.tcol .tx b{font:400 38px Jua}
+.tcol .tx p{margin:4px 0 0;font-size:23px;line-height:1.4;color:var(--soft);min-height:64px}
+.tcol .pill{align-self:flex-start}
+/* 우리 전시회 */
+.gal{display:grid;grid-template-columns:500px 1fr;gap:44px;height:100%}
+.gform label{display:block;font:900 22px "Noto Sans KR";color:var(--soft);margin-top:18px}
+.gform input{display:block;width:100%;margin-top:6px;font:700 26px "Noto Sans KR";padding:12px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+.gform .pill{margin-top:22px;font-size:28px;padding:12px 28px}
+.gmsg{font-size:22px;color:var(--soft);margin-top:14px;min-height:60px;line-height:1.45}
+.gmsg.ok{color:var(--mint);font-weight:900}.gmsg.bad{color:var(--tomato);font-weight:900}
+.gwall{background:var(--wall2);border-radius:24px;padding:46px 30px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px 30px;align-content:start;overflow:auto;max-height:800px}
+.gempty{grid-column:1/-1;text-align:center;font:400 38px Jua;color:var(--soft);margin-top:180px}
+.gcard{border-width:14px;padding:14px;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left}
+.gcard::after{top:-50px;height:34px}
+.gcard .q{flex:none;width:104px;height:104px;line-height:0}
+.gcard .q img,.gcard .q canvas{width:104px!important;height:104px!important}
+.gcard .t{font:400 28px Jua;line-height:1.2;word-break:keep-all}
+.gcard .w{font-size:19px;color:var(--soft);margin-top:4px}
+.gcard .x{position:absolute;right:-26px;top:-26px;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:#fff;font:900 20px "Noto Sans KR";cursor:pointer}
+.gcard .x.arm{background:var(--tomato);color:#fff}
+.gcard.new{animation:gnew .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gnew{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.gbig{background:var(--wall);border:22px solid var(--wood);border-radius:8px;padding:50px;display:flex;gap:50px;align-items:center;max-width:1500px}
+.gbig #galBigQr{background:#fff;padding:18px;line-height:0}
+.gbig h2{font-size:64px;margin:6px 0 10px}
+.burl2{font-size:26px;color:var(--soft);word-break:break-all}

@@ -12,7 +12,7 @@ const CH = [['00','입장'],['01','체험'],['02','기초'],['03','첫 웹앱'],
 const MAGIC = 'HTML 파일 하나로 만들어 줘.';
 const magic = t => t.includes('웹앱을 만들어 줘') ? t.replace('웹앱을 만들어 줘', '웹앱을 HTML 파일 하나로 만들어 줘') : t + ' ' + MAGIC;
 const FIRST = '30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 HTML 파일 하나로 만들어 줘.';
-const FIX = 'React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서, 생략 없이 전체 코드를 다시 줘.';
+const FIX = 'HTML 파일 하나로, 전체 코드를 다시 줘.';
 const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 HTML 파일 하나로 만들어 줘.
 picker.html(발표자 뽑기), timer.html(수업 타이머), quiz.html(복습 퀴즈)로 가는 큰 카드 버튼을 넣고, 맨 위에 '○○○ 선생님의 수업 도구'라고 써 줘.`;
 const QSHOW = '우리 학교 퀴즈 5문제를 TV에 띄울 슬라이드 웹앱으로, HTML 파일 하나로 만들어 줘.';
@@ -262,7 +262,8 @@ async function stepCode(i){ const r = await fetch('steps/step' + (i + 1) + '.htm
 document.addEventListener('click', async e => {
   const t = e.target;
   const cp = t.closest('[data-copy]'); if (cp){ copyText(TEXTS[cp.dataset.copy] || ''); return; }
-  const df = t.closest('[data-demo-file]'); if (df){ $('vTitle').textContent = '완성 예시 · 과학 라이브 슬라이드'; $('vFrame').src = df.dataset.demoFile; $('viewer').classList.remove('hidden'); return; }
+  if (t.closest('[data-go-next]')){ go(cur + 1); return; }
+  const df = t.closest('[data-demo-file]'); if (df){ $('vTitle').textContent = df.dataset.title || '완성 예시'; $('vFrame').src = df.dataset.demoFile; $('viewer').classList.remove('hidden'); return; }
   const dm = t.closest('[data-demo]'); if (dm){ const d = DEMOS[+dm.dataset.demo]; $('vTitle').textContent = d[1] + ' · "' + d[2] + '"'; $('vFrame').src = d[3]; $('viewer').classList.remove('hidden'); return; }
   const dr = t.closest('[data-drawer]'); if (dr){ drawer === dr.dataset.drawer ? closeDrawer() : openDrawer(dr.dataset.drawer); return; }
   const ct = t.closest('[data-cat]'); if (ct){ libCat = ct.dataset.cat; openDrawer('lib'); return; }

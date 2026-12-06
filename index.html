@@ -201,7 +201,6 @@
       <div>
         <p class="lead soft" style="margin-top:40px">하나라도 <b>✗</b>라면, 같은 대화창에 이 한 마디를 보내요.</p>
         <div class="order big"><span class="tag">고쳐 그려 달라는 주문</span><button class="copy" data-copy="fix">복사</button><p id="fixTxt"></p></div>
-        <p class="tip">이게 예전에 길게 붙이던 <b>[개발 조건]</b>을 한 번에 담은 말이에요.</p>
       </div>
     </div>
   </section>
@@ -285,9 +284,26 @@
         <h2>내 교과로<br>라이브 슬라이드</h2>
         <p class="lead soft" style="margin-top:20px">학교 퀴즈 대신 <b>자료 한 장</b>을 골라도 돼요. 복사해서 붙여 넣으면 주문까지 함께 들어가요.</p>
         <div class="order" style="margin-top:34px"><span class="tag">함께 붙는 주문</span><p id="kitOrder" style="font-size:27px"></p></div>
-        <div class="row2"><button class="pill" data-demo-file="examples/kit-science-gas.html">▶ 완성 예시: 과학</button><span class="tip">📚 자료실 '교과 자료'에도 있어요</span></div>
+        <div class="row2"><button class="pill" data-go-next>▶ 과학 자료로 세 AI가 만든 결과</button><span class="tip">📚 자료실 '교과 자료'에도 있어요</span></div>
       </div>
       <div class="kitg" id="kitCards"></div>
+    </div>
+  </section>
+
+  <section class="slide" data-ch="6" data-meta="<b>비유</b> 같은 주문서를 세 화가에게. 그림은 화가마다 달라요">
+    <div class="kick">06 퀴즈 쇼 · 같은 자료, 세 화가</div>
+    <h2>같은 주문, 세 가지 그림</h2>
+    <p class="lead soft" style="margin-top:8px">과학 자료 + 같은 한 줄 주문을 무료 AI 세 곳에. 정답은 없어요, 마음에 드는 그림에 <b>덧칠</b>!</p>
+    <div class="tri">
+      <div class="tcol"><div class="bwin"><div class="burl"><i></i><i></i><i></i><span>Claude</span></div><div class="shot live"><iframe src="apps/claude-science.html" title="Claude가 만든 과학 슬라이드" loading="lazy"></iframe></div></div>
+        <div class="tx"><b>Claude</b><p>TV 무대(1920×1080)를 통째로 줄여 보여 줌 · 큰 글씨 · 5장, 단순</p></div>
+        <button class="pill w" data-demo-file="apps/claude-science.html" data-title="Claude가 만든 과학 라이브 슬라이드">크게 보기</button></div>
+      <div class="tcol"><div class="bwin"><div class="burl"><i></i><i></i><i></i><span>Gemini</span></div><div class="shot live"><iframe src="apps/gemini-science.html" title="Gemini가 만든 과학 슬라이드" loading="lazy"></iframe></div></div>
+        <div class="tx"><b>Gemini</b><p>버튼·움직이는 입자 애니메이션이 많음 · Tailwind 부품(인터넷 필요)</p></div>
+        <button class="pill w" data-demo-file="apps/gemini-science.html" data-title="Gemini가 만든 과학 라이브 슬라이드">크게 보기</button></div>
+      <div class="tcol"><div class="bwin"><div class="burl"><i></i><i></i><i></i><span>ChatGPT</span></div><div class="shot live"><iframe src="apps/chatgpt-science.html" title="ChatGPT가 만든 과학 슬라이드" loading="lazy"></iframe></div></div>
+        <div class="tx"><b>ChatGPT</b><p>7장 · 화면 크기에 맞춰 늘어남(반응형) · 4지선다 퀴즈 · 외부 부품 없음</p></div>
+        <button class="pill w" data-demo-file="apps/chatgpt-science.html" data-title="ChatGPT가 만든 과학 라이브 슬라이드">크게 보기</button></div>
     </div>
   </section>
 
@@ -323,8 +339,25 @@
       <button class="pill w" data-file="examples/school-quiz-show.html" data-fmode="copy">코드 복사</button><button class="pill w" data-file="examples/school-quiz-show.html">index.html 받기</button></div>
   </section>
 
+  <section class="slide" data-ch="6" data-live="14" data-meta="<b>비유</b> 각자 건 그림을 한 벽에 모아 여는 우리 학교 전시회">
+    <div class="gal">
+      <div class="gform">
+        <div class="kick">06 퀴즈 쇼 · 우리 전시회</div>
+        <h2>우리 전시회에<br>걸어요</h2>
+        <div id="galForm">
+          <label>작품 이름<input id="galTitle" maxlength="24" placeholder="예: 우리 학교 퀴즈 쇼"></label>
+          <label>내 주소<input id="galUrl" maxlength="200" placeholder="아이디.github.io/school-quiz/"></label>
+          <button class="pill" id="galSend">🖼️ 전시회에 걸기</button>
+          <p class="gmsg" id="galMsg">번호로 입장한 뒤 걸 수 있어요. 한 사람이 다섯 점까지.</p>
+        </div>
+        <div id="galHost" class="hidden"><p class="lead soft">작품을 누르면 <b>큰 약도(QR)</b>가 떠요. 다 같이 휴대폰으로 찍어 풀어 봐요.</p><p class="gmsg" id="galCount"></p></div>
+      </div>
+      <div class="gwall" id="galWall"><p class="gempty">아직 걸린 그림이 없어요.<br>첫 작품을 걸어 주세요!</p></div>
+    </div>
+  </section>
+
   <!-- ===================== 07 나만의 전시관 ===================== -->
-  <section class="slide" data-ch="7" data-live="14" data-meta="<b>비유</b> 전시실 하나에 그림 여러 점, 입구에 작품 안내도(index.html)">
+  <section class="slide" data-ch="7" data-live="15" data-meta="<b>비유</b> 전시실 하나에 그림 여러 점, 입구에 작품 안내도(index.html)">
     <div class="order-slide">
       <div>
         <div class="kick">07 나만의 전시관 (선택)</div>
@@ -371,6 +404,7 @@
   <div class="layer hidden" id="viewer"><div class="vbox"><div class="vhead"><b id="vTitle"></b><button class="pill" id="vClose">닫기 ✕</button></div><iframe id="vFrame" title="예시 앱"></iframe></div></div>
   <!-- 서랍: 자료실 / 막혔어요 -->
   <div class="layer hidden" id="drawer"><div class="dbox"><div class="vhead"><b id="dTitle"></b><button class="pill" id="dClose">닫기 ✕</button></div><div class="dchips" id="dChips"></div><div class="dbody" id="dBody"></div></div></div>
+  <div class="layer hidden" id="galBig"><div class="gbig"><div id="galBigQr"></div><div><div class="kick" id="galBigWho"></div><h2 id="galBigT"></h2><p class="burl2" id="galBigU"></p><div class="row2"><a class="pill" id="galBigOpen" target="_blank" rel="noopener">새 탭으로 열기</a><button class="pill w" id="galBigX">닫기 ✕</button></div></div></div></div>
   <div class="toast" id="toast"></div>
 </div></div>
 

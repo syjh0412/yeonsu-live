@@ -29,10 +29,11 @@ const STEPS = [
   {g:'06 퀴즈 쇼', t:'문제 넣기', d:'우리 학교 문제로'},
   {g:'06 퀴즈 쇼', t:'쇼처럼 덧칠', d:'북소리·타이머·폭죽'},
   {g:'06 퀴즈 쇼', t:'걸고 서로 풀기', d:'새 저장소 · QR'},
+  {g:'06 퀴즈 쇼', t:'전시회에 걸기', d:'내 주소를 우리 전시회 벽에'},
   {g:'07 전시관', t:'나만의 전시관 (선택)', d:'여러 앱을 메뉴판으로'}
 ];
 /* 도장 수(= 마친 단계 수)에 따른 등급: 갤러리 비유 */
-const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[15,'👑','갤러리 관장']];
+const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[16,'👑','갤러리 관장']];
 const rankOf = stamps => RANKS.filter(r => stamps >= r[0]).pop();
 const stampsOf = s => s ? (s.step ?? -1) + 1 : 0;
 const ANS = {done:'다 만들었어요', doing:'하는 중이에요', lost:'모르겠어요'};
@@ -101,7 +102,7 @@ function fbStore(){
   return st;
 }
 
-let store, seats = {}, control = {}, answers = {};
+let store, seats = {}, control = {}, answers = {}, gallery = {};
 const mount = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); const el = d.firstChild; D.stage.appendChild(el); return el; };
 const badge = () => { const b = document.createElement('span'); b.className = 'lv-badge' + (store.mode === 'live' ? ' live' : ''); b.textContent = store.mode === 'live' ? '● 실시간' : '체험 모드'; D.topr.appendChild(b);
   const a = document.createElement('a'); a.className = 'lv-switch' + (isHost ? ' host' : '');
@@ -128,6 +129,93 @@ function celebrate(i){
   tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); if (up) tone(1046, .5, .2, 'triangle', .35);
   confetti();
   clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), up ? 2600 : 1900);
+}
+
+
+/* ================= 우리 전시회 (모두의 앱 주소 벽) =================
+   training/{ROOM}/gallery/{번호}/a0~a4 = {title, url, name, at}
+   참가자: 내 번호 칸에만 걸기·떼기 / 강사: 모두 떼기 가능, 누르면 큰 QR */
+const GAL_STEP = STEPS.findIndex(x => x.t === '전시회에 걸기');
+const GAL_MAX = 5;
+function normUrl(u){
+  u = String(u || '').trim().replace(/\s+/g, '');
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  u = u.replace(/^http:\/\//i, 'https://');
+  try { const x = new URL(u); if (!/\./.test(x.hostname)) return ''; return x.href.slice(0, 200); } catch(e){ return ''; }
+}
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : '';
+function qrInto(el, text, size){ el.innerHTML = ''; try { if (window.QRCode) new QRCode(el, {text, width:size, height:size, correctLevel: QRCode.CorrectLevel.M}); } catch(e){} }
+const seenGal = new Set(); let galFirst = true;
+function galleryInit(){
+  if (!$('galWall')) return;
+  if (isHost){ $('galForm').classList.add('hidden'); $('galHost').classList.remove('hidden'); }
+  const msg = (t, c) => { $('galMsg').textContent = t; $('galMsg').className = 'gmsg' + (c ? ' ' + c : ''); };
+  if (!isHost) $('galSend').onclick = async () => {
+    const s = myNum != null ? seats[myNum] : null;
+    if (!s){ msg('먼저 아래 띠의 "번호로 입장"을 눌러 주세요.', 'bad'); return; }
+    const title = $('galTitle').value.trim(), url = normUrl($('galUrl').value);
+    if (!title){ msg('작품 이름을 적어 주세요.', 'bad'); return; }
+    if (!url){ msg('주소를 확인해 주세요. 예: 아이디.github.io/school-quiz/', 'bad'); return; }
+    const mine = gallery[myNum] || {};
+    if (Object.values(mine).some(g => g && g.url === url)){ msg('이미 걸린 주소예요.', 'bad'); return; }
+    let k = -1; for (let i = 0; i < GAL_MAX; i++) if (!mine['a' + i]){ k = i; break; }
+    if (k < 0){ msg(`한 사람은 ${GAL_MAX}점까지 걸 수 있어요. 내 작품의 ✕로 하나를 떼어 주세요.`, 'bad'); return; }
+    try { await store.set(`gallery/${myNum}/a${k}`, {title, url, name: s.name || '', at: now()}); }
+    catch(e){ msg('걸지 못했어요. 새로 고침 뒤 다시 해 주세요.', 'bad'); return; }
+    $('galTitle').value = ''; $('galUrl').value = '';
+    msg('전시회에 걸렸어요! 🎉', 'ok');
+    const cur = s.step ?? -1;
+    if (cur + 1 === GAL_STEP){ store.update('seats/' + myNum, {step: GAL_STEP, help:false, at: now()}); celebrate(GAL_STEP); }
+    else stampOnly('전시회에 걸었어요');
+  };
+  $('galBigX').onclick = () => { $('galBig').classList.add('hidden'); };
+  $('galBig').onclick = e => { if (e.target === $('galBig')) $('galBig').classList.add('hidden'); };
+  store.on('gallery', v => { gallery = v || {}; renderGallery(); });
+}
+function stampOnly(text){
+  const el = $('lvStamp'); if (!el) return;
+  const s = myNum != null ? seats[myNum] : null, n = stampsOf(s), r = rankOf(n);
+  $('lvStampStep').textContent = text; $('lvStampRank').innerHTML = `${r[1]} ${esc(r[2])} · 도장 ${n}개`;
+  el.classList.remove('lv-hidden', 'go'); void el.offsetWidth; el.classList.add('go');
+  tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); confetti();
+  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), 1900);
+}
+function renderGallery(){
+  const wall = $('galWall'); if (!wall) return;
+  const items = [];
+  Object.entries(gallery).forEach(([n, g]) => Object.entries(g || {}).forEach(([k, a]) => { if (a && safeUrl(a.url)) items.push({n, k, ...a}); }));
+  items.sort((a, b) => (a.at || 0) - (b.at || 0));
+  if ($('galCount')) $('galCount').textContent = `지금까지 ${items.length}점 · ${new Set(items.map(i => i.n)).size}명`;
+  if (!items.length){ wall.innerHTML = '<p class="gempty">아직 걸린 그림이 없어요.<br>첫 작품을 걸어 주세요!</p>'; return; }
+  wall.innerHTML = '';
+  items.forEach(a => {
+    const id = a.n + '/' + a.k, mine = !isHost && myNum != null && String(myNum) === a.n;
+    const d = document.createElement('div');
+    d.className = 'frame gcard' + (!galFirst && !seenGal.has(id) ? ' new' : '');
+    seenGal.add(id);
+    d.innerHTML = `<div class="q"></div><div><div class="t">${esc(a.title)}</div><div class="w">${esc(a.n)}번 ${esc(a.name || '')} 선생님</div></div>`;
+    qrInto(d.querySelector('.q'), a.url, 104);
+    d.onclick = e => {
+      if (e.target.closest('.x')) return;
+      if (isHost) openBig(a); else window.open(a.url, '_blank', 'noopener');
+    };
+    if (isHost || mine){
+      const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = '떼기 (두 번 누르기)';
+      x.onclick = () => {
+        if (!x.classList.contains('arm')){ x.classList.add('arm'); x.textContent = '떼기?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 3000); return; }
+        store.remove(`gallery/${a.n}/${a.k}`);
+      };
+      d.appendChild(x);
+    }
+    wall.appendChild(d);
+  });
+  galFirst = false;
+}
+function openBig(a){
+  $('galBigT').textContent = a.title; $('galBigWho').textContent = `${a.n}번 ${a.name || ''} 선생님의 작품`;
+  $('galBigU').textContent = a.url.replace(/^https:\/\//, ''); $('galBigOpen').href = a.url;
+  qrInto($('galBigQr'), a.url, 420); $('galBig').classList.remove('hidden');
 }
 
 /* ================= 참가자 ================= */
@@ -377,7 +465,7 @@ function hostStart(){
   $('lvReset').onclick = () => {
     if (now() - arm > 4000){ arm = now(); $('lvReset').textContent = '정말 모두 지울까요? 한 번 더'; setTimeout(() => $('lvReset').textContent = '새로 시작(모두 비우기)', 4000); return; }
     arm = 0; $('lvReset').textContent = '새로 시작(모두 비우기)';
-    store.remove('seats'); store.remove('answers'); store.set('control', {look:{on:false}, slide: D.cur, moveAt: now()});
+    store.remove('seats'); store.remove('answers'); store.remove('gallery'); store.set('control', {look:{on:false}, slide: D.cur, moveAt: now()});
   };
   if (store.mode === 'demo'){
     $('lvFake').onclick = () => {
@@ -395,6 +483,7 @@ function hostStart(){
     renderHost();
   });
   store.on('answers', v => { answers = v || {}; renderHost(); });
+  galleryInit();
 }
 
 function tally(ck, list){
@@ -474,6 +563,6 @@ async function hostBoot(){
     else { store.startAnon(); await store.ready; }
   }
   if (isHost){ await hostBoot(); }
-  else participant();
+  else { participant(); galleryInit(); }
 })();
 })();

@@ -20,6 +20,15 @@
               ".write": "auth != null && root.child('training').child($room).child('seats').child($n).child('uid').val() === auth.uid && newData.isString() && newData.val().matches(/^(done|doing|lost)$/)"
             }
           }
+        },
+        "gallery": {
+          ".read": "auth != null",
+          "$n": {
+            "$k": {
+              ".write": "auth != null && $k.matches(/^a[0-4]$/) && root.child('training').child($room).child('seats').child($n).child('uid').val() === auth.uid",
+              ".validate": "newData.hasChildren(['title','url','at']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 24 && newData.child('url').isString() && newData.child('url').val().length <= 200 && newData.child('url').val().matches(/^https:..[^ <>\"']+$/) && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 10))"
+            }
+          }
         }
       }
     }
