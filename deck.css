@@ -368,3 +368,14 @@ a.pill{text-decoration:none}
 #galTour{margin-top:10px;font-size:24px}
 #galTour:disabled{opacity:.4;cursor:default}
 .gwall.dense .gcard .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 출구 카드 우체통 */
+.plan div.opt{background:#fffbe9;border-style:dashed;box-shadow:none}
+.sheetmini{margin-top:18px;background:#fff;border:2px solid #cfd3e0;border-radius:12px;padding:12px 16px}
+.sheetmini b{font-size:20px;color:#188038}
+.sheetmini table{width:100%;border-collapse:collapse;margin-top:8px;font-size:18px}
+.sheetmini th,.sheetmini td{border:1px solid #dadce0;padding:5px 8px;text-align:left}
+.sheetmini th{background:#f1f3f4;font-weight:700}
+.fixlist{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
+.fixlist li{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 22px;font-size:29px;box-shadow:0 5px 0 var(--ink)}
+.fixlist li span{display:block;font-size:21px;color:var(--soft);margin-top:4px;line-height:1.45}
+.fixlist li span b{color:var(--ink)}
