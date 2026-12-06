@@ -519,7 +519,10 @@ function hostStart(){
   store.on('answers', v => { answers = v || {}; renderHost(); });
   galleryInit();
   // 강사 시연: 출구 카드 예시가 강사 시트로 실제 전송
-  if (C.SHEET_URL) document.querySelectorAll('iframe[src="examples/exit-card.html"]').forEach(f => f.src = 'examples/exit-card.html?sheet=' + encodeURIComponent(C.SHEET_URL));
+  if (C.SHEET_URL){
+    document.querySelectorAll('iframe[src="examples/exit-card.html"]').forEach(f => f.src = 'examples/exit-card.html?sheet=' + encodeURIComponent(C.SHEET_URL));
+    const m = $('exitMode'); if (m){ m.className = 'exmode real'; m.textContent = "📮 진짜 강사 시트로 가요 · '출구 카드' 탭에 쌓여요"; }
+  }
 }
 
 function tally(ck, list){

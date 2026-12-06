@@ -272,6 +272,10 @@ em{font-style:normal;color:var(--tomato);font-weight:900}
 .spare b{font-size:26px}
 .spare span{font-size:24px;color:var(--soft);flex:1}
 .look2 .bwin{margin-top:10px}
+.exmode{font:900 24px "Noto Sans KR";padding:10px 18px;border-radius:14px;border:3px solid var(--ink);text-align:center}
+.exmode.demo{background:#eef0f5;color:#4a5070;border-color:#8d93ad}
+.exmode.real{background:#ffe1da;color:#8a1f10;border-color:#e03a2f}
+.exmode + .bwin{margin-top:12px}
 .look2 .shot img{max-height:550px;object-fit:cover;object-position:top}
 .look2 .tip{margin-top:12px}
 .flow3{margin-top:18px}
