@@ -343,9 +343,11 @@ function makeFirebaseStore(){
   });
   st.startAnon = () => auth.currentUser ? null : auth.signInAnonymously();
   st.on = (p, cb) => ref(p).on('value', s => cb(s.val()));
-  st.set = (p, v) => ref(p).set(v);
-  st.update = (p, o) => ref(p).update(o);
-  st.remove = p => ref(p).remove();
+  // 저장이 거절되면(권한 등) 화면 위에 빨간 띠로 알려 줍니다.
+  const warn = e => { showErr(e); throw e; };
+  st.set = (p, v) => ref(p).set(v).catch(warn);
+  st.update = (p, o) => ref(p).update(o).catch(warn);
+  st.remove = p => ref(p).remove().catch(warn);
   st.presence = (seatPath) => {
     db.ref('.info/connected').on('value', s => {
       if (!s.val()) return;
@@ -365,6 +367,18 @@ function makeFirebaseStore(){
   };
   st.email = () => auth.currentUser && auth.currentUser.email;
   return st;
+}
+
+function showErr(e){
+  let b = document.getElementById('errBar');
+  if (!b){ b = document.createElement('div'); b.id = 'errBar';
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#d64545;color:#fff;padding:10px 16px;font-weight:700;text-align:center';
+    document.body.appendChild(b); b.onclick = () => b.remove(); }
+  const perm = /permission/i.test(e && (e.code || e.message) || '');
+  b.textContent = perm
+    ? (isHost ? '저장이 거절됐어요(권한). Firebase 규칙의 강사 이메일 두 곳이 로그인한 이메일과 똑같은지 확인해 주세요. (눌러서 닫기)'
+              : '저장이 거절됐어요. 번호를 다시 골라 주세요. (눌러서 닫기)')
+    : '저장하지 못했어요: ' + (e && e.message || e) + ' (눌러서 닫기)';
 }
 
 function loadFirebase(){
