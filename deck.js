@@ -8,23 +8,35 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------------- 내용 ---------------- */
-const CH = [['00','입장'],['01','체험'],['02','기초'],['03','첫 웹앱'],['04','덧칠'],['05','전시'],['06','나만의 전시관'],['07','마무리']];
+const CH = [['00','입장'],['01','체험'],['02','기초'],['03','첫 웹앱'],['04','덧칠'],['05','전시'],['06','퀴즈 쇼'],['07','전시관'],['08','마무리']];
 const MAGIC = 'HTML 파일 하나로 만들어 줘.';
 const magic = t => t.includes('웹앱을 만들어 줘') ? t.replace('웹앱을 만들어 줘', '웹앱을 HTML 파일 하나로 만들어 줘') : t + ' ' + MAGIC;
 const FIRST = '30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 HTML 파일 하나로 만들어 줘.';
 const FIX = 'React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서, 생략 없이 전체 코드를 다시 줘.';
 const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 HTML 파일 하나로 만들어 줘.
 picker.html(발표자 뽑기), timer.html(수업 타이머), quiz.html(복습 퀴즈)로 가는 큰 카드 버튼을 넣고, 맨 위에 '○○○ 선생님의 수업 도구'라고 써 줘.`;
+const QSHOW = '우리 학교 퀴즈 5문제를 TV에 띄울 슬라이드 웹앱으로, HTML 파일 하나로 만들어 줘.';
+const QFILL = `문제를 아래 내용으로 바꿔 줘. 모르는 건 지어내지 말고 ○○로 둬.
+1. 우리 학교 이름은? 정답: ○○중학교
+2. 우리 학교 개교 연도는? 정답: ○○○○년
+3. 우리 학교 교목(나무)은? 정답: ○○
+4. 급식실은 몇 층? 정답: ○층
+5. (내가 내고 싶은 문제) 정답: ○○`;
+const SHOW = [
+  ['두구두구','정답 공개 전에 북소리가 점점 빨라지게 해 줘.'],
+  ['10초 타이머','문제마다 10초 타이머를 크게 보여 줘.'],
+  ['정답 폭죽','정답이 나오면 폭죽이 터지게 해 줘.'],
+  ['모둠 점수판','화면 아래에 모둠 4개 점수판을 넣어 줘.'],
+  ['우리 학교 색','우리 학교 색으로 꾸미고 맨 위에 학교 이름을 크게 써 줘.']
+];
 const PLAN = [
-  ['0–10', '내가 만든 웹앱 구경', '00 입장 · 01 체험'],
-  ['10–20', '웹앱의 원리와 바이브 코딩', '02 기초'],
-  ['20–40', '첫 웹앱: 한 줄 주문하고 구경하기', '03 공통 실습'],
-  ['40–55', '내 교실에 맞게 덧칠하기', '04 개별 실습'],
+  ['0–10', '웹앱 구경과 원리', '00 · 01 · 02'],
+  ['10–30', '첫 웹앱: 한 줄 주문과 덧칠', '03 · 04'],
+  ['30–55', 'GitHub Pages로 전시하기', '05 함께'],
   ['55–60', '쉬는 시간 ☕', '', 'rest'],
-  ['60–85', 'GitHub Pages로 전시하기', '05 공통 실습'],
-  ['85–105', '나만의 교과 웹앱', '06 선택 실습'],
-  ['105–115', '여러 앱을 한 전시실에', '06 강사 시연'],
-  ['115–120', '내 주소 나누기', '07 마무리']
+  ['60–95', '우리 학교 퀴즈 쇼 만들기', '06 혼자서'],
+  ['95–110', '퀴즈 쇼 걸고 서로 풀기', '06 공유'],
+  ['110–120', '전시관 미리 보기 · 마무리', '07 · 08']
 ];
 const DEMOS = [ // 강사가 무료 Gemini에 한 줄만 보내 만든 앱 (공유 링크)
   ['https://share.gemini.google/1jJpVMHXQ3vX','수업 타이머','수업 타이머 웹앱 만들어줘','apps/gemini-timer.html'],
@@ -98,7 +110,7 @@ const ERR = [
 ];
 
 /* ---------------- 복사·알림 ---------------- */
-const TEXTS = {first: FIRST, home: HOME, fix: FIX};
+const TEXTS = {first: FIRST, home: HOME, fix: FIX, qshow: QSHOW, qfill: QFILL};
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
 async function copyText(text){
@@ -118,6 +130,9 @@ $('demoWall').innerHTML = DEMOS.map((d, i) => d[3]
 $('metaMap').innerHTML = MAP.map(m => `<div class="m"><div class="frame">${m[0]}</div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('');
 $('fixTxt').textContent = FIX;
 $('homeTxt').textContent = HOME;
+$('qshowTxt').textContent = QSHOW;
+$('qfillTxt').textContent = QFILL;
+$('showCards').innerHTML = SHOW.map((d, i) => card('q' + i, d[0], d[1])).join('');
 $('aiCols').innerHTML = Object.entries(AIS).map(([k, v], i) => `<div class="col${i === 0 ? ' me' : ''}"><h3>${k}</h3><div class="who">${i === 0 ? '강사 시연' : '선생님 실습'}</div><ol>${v.map(s => `<li>${s}</li>`).join('')}</ol></div>`).join('');
 $('classCards').innerHTML = CLASS.map((d, i) => card('c' + i, d[0], d[1])).join('');
 $('designCards').innerHTML = DESIGN.map((d, i) => card('d' + i, d[0], d[1])).join('');
@@ -163,6 +178,13 @@ document.addEventListener('click', async e => {
   const dr = t.closest('[data-drawer]'); if (dr){ drawer === dr.dataset.drawer ? closeDrawer() : openDrawer(dr.dataset.drawer); return; }
   const ct = t.closest('[data-cat]'); if (ct){ libCat = ct.dataset.cat; openDrawer('lib'); return; }
   const co = t.closest('[data-code]'); if (co){ try { copyText(await stepCode(+co.dataset.code)); } catch(_){ toast('코드를 불러오지 못했어요'); } return; }
+  const fl = t.closest('[data-file]'); if (fl){
+    try { const r = await fetch(fl.dataset.file); if (!r.ok) throw 0; const txt = await r.text();
+      if (fl.dataset.fmode === 'copy') { copyText(txt); return; }
+      const u = URL.createObjectURL(new Blob([txt], {type:'text/html'})); const a = document.createElement('a'); a.href = u; a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('index.html을 내려받았어요'); }
+    catch(_){ toast('불러오지 못했어요'); }
+    return;
+  }
   const dn = t.closest('[data-down]'); if (dn){
     try { const txt = await stepCode(+dn.dataset.down); const u = URL.createObjectURL(new Blob([txt], {type:'text/html'})); const a = document.createElement('a'); a.href = u; a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('index.html을 내려받았어요'); }
     catch(_){ toast('내려받기가 막혔어요. 완성 코드 복사를 써 주세요'); }
