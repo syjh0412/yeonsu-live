@@ -157,7 +157,7 @@ em{font-style:normal;color:var(--tomato);font-weight:900}
 .pc:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ink)}
 .pc b{font:400 36px Jua}
 .pc small{font-size:19px;font-weight:900;color:var(--tomato)}
-.pc p{margin:0;font-size:23px;line-height:1.45;color:var(--soft);flex:1}
+.pc p{margin:0;font-size:23px;line-height:1.45;color:var(--soft);flex:1 0 auto}
 .pc .cp{align-self:flex-start;font-size:20px;font-weight:900;background:var(--light);border:2px solid var(--ink);border-radius:10px;padding:4px 14px}
 .cards5 .pc{min-height:420px}
 .cards6 .pc{min-height:236px}
@@ -217,8 +217,10 @@ em{font-style:normal;color:var(--tomato);font-weight:900}
 .dchips{display:flex;gap:10px;padding:18px 26px 0;flex-wrap:wrap}
 .dchips button{font-size:22px;font-weight:700;padding:8px 18px;border-radius:99px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
 .dchips button.on{background:var(--ink);color:var(--light)}
-.dbody{flex:1;overflow:auto;padding:22px 26px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-content:start}
-.dbody .pc{min-height:0}
+.dbody{flex:1;min-height:0;overflow:auto;padding:22px 26px 30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:22px;align-content:start}
+.dbody .pc{min-height:0;height:auto;gap:8px;padding:20px 24px}
+.dbody .pc p{white-space:pre-line;font-size:22px}
+.dbody .pc b{font-size:32px;line-height:1.2}
 .dbody .err{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px 24px}
 .dbody .err b{display:block;font:400 30px Jua;margin-bottom:6px}
 .dbody .err p{margin:0;font-size:23px;line-height:1.5;color:var(--soft)}

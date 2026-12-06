@@ -161,7 +161,7 @@ document.querySelectorAll('.slide.lab').forEach(sec => {
 /* ---------------- 서랍: 자료실 / 막혔어요 ---------------- */
 let drawer = null, libCat = '전체';
 function openDrawer(kind){
-  drawer = kind; $('drawer').classList.remove('hidden');
+  drawer = kind; $('drawer').classList.remove('hidden'); $('dBody').scrollTop = 0;
   document.querySelectorAll('[data-drawer]').forEach(b => b.classList.toggle('on', b.dataset.drawer === kind));
   if (kind === 'lib'){
     $('dTitle').textContent = '📚 주문서 자료실 · 복사하면 [개발 조건]이 함께 붙어요';
