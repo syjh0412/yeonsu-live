@@ -27,11 +27,11 @@ const STEPS = [
   {g:'05 전시', t:'② 보관함에 맡기기', d:'GitHub에 올리고 Commit'},
   {g:'05 전시', t:'③ 벽에 걸기', d:'Pages 켜기'},
   {g:'05 전시', t:'④ 내 주소 열기', d:'아이디.github.io/저장소/'},
-  {g:'06 퀴즈 쇼', t:'퀴즈 쇼 주문하기', d:'한 줄 주문'},
-  {g:'06 퀴즈 쇼', t:'문제 넣기', d:'우리 학교 문제로'},
-  {g:'06 퀴즈 쇼', t:'쇼처럼 덧칠', d:'북소리·타이머·폭죽'},
-  {g:'06 퀴즈 쇼', t:'걸고 서로 풀기', d:'새 저장소 · QR'},
-  {g:'06 퀴즈 쇼', t:'전시회에 걸기', d:'내 주소를 우리 전시회 벽에'},
+  {g:'06 라이브 슬라이드', t:'라이브 슬라이드 주문하기', d:'과목·단원 한 줄 주문'},
+  {g:'06 라이브 슬라이드', t:'내 수업 내용 넣기', d:'교과서·학습지 내용으로'},
+  {g:'06 라이브 슬라이드', t:'수업답게 덧칠', d:'정답 공개·타이머·그림'},
+  {g:'06 라이브 슬라이드', t:'걸고 서로 구경', d:'새 저장소 · QR'},
+  {g:'06 라이브 슬라이드', t:'전시회에 걸기', d:'내 주소를 우리 전시회 벽에'},
   {g:'07 전시관', t:'나만의 전시관 (선택)', d:'여러 앱을 메뉴판으로'},
   {g:'07 심화', t:'출구 카드 우체통 (선택)', d:'구글 시트에 한 줄씩 쌓이게'}
 ];
@@ -165,7 +165,7 @@ function galleryInit(){
     if (!s){ msg('먼저 아래 띠의 "번호로 입장"을 눌러 주세요.', 'bad'); return; }
     const title = $('galTitle').value.trim(), url = normUrl($('galUrl').value);
     if (!title){ msg('작품 이름을 적어 주세요.', 'bad'); return; }
-    if (!url){ msg('주소를 확인해 주세요. 예: 아이디.github.io/school-quiz/', 'bad'); return; }
+    if (!url){ msg('주소를 확인해 주세요. 예: 아이디.github.io/live-slide/', 'bad'); return; }
     const mine = gallery[myNum] || {};
     if (Object.values(mine).some(g => g && g.url === url)){ msg('이미 걸린 주소예요.', 'bad'); return; }
     let k = -1; for (let i = 0; i < GAL_MAX; i++) if (!mine['a' + i]){ k = i; break; }
