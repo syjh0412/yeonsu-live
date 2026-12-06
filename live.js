@@ -107,7 +107,7 @@ const mount = html => { const d = document.createElement('div'); d.innerHTML = h
 const badge = () => { const b = document.createElement('span'); b.className = 'lv-badge' + (store.mode === 'live' ? ' live' : ''); b.textContent = store.mode === 'live' ? '● 실시간' : '체험 모드'; D.topr.appendChild(b);
   const a = document.createElement('a'); a.className = 'lv-switch' + (isHost ? ' host' : '');
   a.href = location.pathname + (isHost ? '' : '?host');
-  a.textContent = isHost ? '👥 참가자 화면' : '🔑'; a.title = isHost ? '참가자 화면으로 돌아가기' : '강사 화면으로 (강사 구글 로그인 필요)';
+  a.textContent = isHost ? '👥 참가자 화면' : '🔑 강사 화면'; a.title = isHost ? '참가자 화면으로 돌아가기' : '강사 화면으로 (강사 구글 로그인 필요)';
   D.topr.appendChild(a); };
 const lookLayer = () => mount(`<div class="lv-look lv-hidden" id="lvLook"><div class="e">👀</div><h2 id="lvLookMsg">앞을 봐 주세요</h2><p>강사 선생님이 화면을 열어 주면 다시 이어서 할 수 있어요.</p></div>`);
 
@@ -401,7 +401,7 @@ let together = true;
 function hostUI(){
   badge();
   D.botl.innerHTML = `<div class="lv-num host">강사</div>
-    <button class="lv-b k" id="lvLogin">강사 로그인</button>
+    <button class="lv-b y" id="lvLogin">🔑 강사 구글 로그인</button><div class="lv-who" id="lvLoginTip"><small>강사 계정으로 로그인하면</small><b>함께 넘기기 · 현황판이 열려요</b></div>
     <span id="lvHCtl" class="lv-hidden" style="display:contents">
       <button class="lv-b" id="lvTogether">🔗 함께 넘기기 켬</button>
       <button class="lv-b" id="lvLookBtn">👀 가리기</button>
@@ -441,7 +441,7 @@ function hostUI(){
 }
 
 function hostStart(){
-  $('lvLogin').classList.add('lv-hidden'); $('lvHCtl').classList.remove('lv-hidden');
+  $('lvLogin').classList.add('lv-hidden'); $('lvLoginTip').classList.add('lv-hidden'); $('lvHCtl').classList.remove('lv-hidden');
   const url = location.origin + location.pathname;
   $('lvUrl').textContent = url.replace(/^https?:\/\//, '');
   try { if (window.QRCode) new QRCode($('lvQr'), {text:url, width:170, height:170, correctLevel: QRCode.CorrectLevel.M}); } catch(e){}
