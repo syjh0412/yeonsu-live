@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "training": {
+      "$room": {
+        ".read": "auth != null && auth.token.email === 'teacher@example.com'",
+        ".write": "auth != null && auth.token.email === 'teacher@example.com'",
+        "control": {
+          ".read": "auth != null"
+        },
+        "seats": {
+          ".read": "auth != null",
+          "$n": {
+            ".write": "auth != null && $n.matches(/^([1-9]|[12][0-9]|30)$/) && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+          }
+        },
+        "answers": {
+          ".read": "auth != null",
+          "$check": {
+            "$n": {
+              ".write": "auth != null && root.child('training').child($room).child('seats').child($n).child('uid').val() === auth.uid && newData.isString() && newData.val().matches(/^(done|doing|lost)$/)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
