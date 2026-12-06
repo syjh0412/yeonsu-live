@@ -350,7 +350,7 @@
           <button class="pill" id="galSend">🖼️ 전시회에 걸기</button>
           <p class="gmsg" id="galMsg">번호로 입장한 뒤 걸 수 있어요. 한 사람이 다섯 점까지.</p>
         </div>
-        <div id="galHost" class="hidden"><p class="lead soft">작품을 누르면 <b>큰 약도(QR)</b>가 떠요. 다 같이 휴대폰으로 찍어 풀어 봐요.</p><p class="gmsg" id="galCount"></p></div>
+        <div id="galHost" class="hidden"><p class="lead soft">작품을 누르면 <b>큰 약도(QR)</b>가 떠요. 다 같이 휴대폰으로 찍어 풀어 봐요.</p><p class="gmsg" id="galCount"></p><button class="pill" id="galTour" disabled>▶ 한 작품씩 크게 (12초마다)</button></div>
       </div>
       <div class="gwall" id="galWall"><p class="gempty">아직 걸린 그림이 없어요.<br>첫 작품을 걸어 주세요!</p></div>
     </div>
@@ -404,7 +404,7 @@
   <div class="layer hidden" id="viewer"><div class="vbox"><div class="vhead"><b id="vTitle"></b><button class="pill" id="vClose">닫기 ✕</button></div><iframe id="vFrame" title="예시 앱"></iframe></div></div>
   <!-- 서랍: 자료실 / 막혔어요 -->
   <div class="layer hidden" id="drawer"><div class="dbox"><div class="vhead"><b id="dTitle"></b><button class="pill" id="dClose">닫기 ✕</button></div><div class="dchips" id="dChips"></div><div class="dbody" id="dBody"></div></div></div>
-  <div class="layer hidden" id="galBig"><div class="gbig"><div id="galBigQr"></div><div><div class="kick" id="galBigWho"></div><h2 id="galBigT"></h2><p class="burl2" id="galBigU"></p><div class="row2"><a class="pill" id="galBigOpen" target="_blank" rel="noopener">새 탭으로 열기</a><button class="pill w" id="galBigX">닫기 ✕</button></div></div></div></div>
+  <div class="layer hidden" id="galBig"><div class="gbig"><div id="galBigQr"></div><div><div class="kick" id="galBigWho"></div><h2 id="galBigT"></h2><p class="burl2" id="galBigU"></p><div class="row2"><a class="pill" id="galBigOpen" target="_blank" rel="noopener">새 탭으로 열기</a><button class="pill w" id="galBigX">닫기 ✕</button></div><div class="row2"><button class="pill w" id="galBigPrev">◀</button><button class="pill w" id="galBigPlay">▶ 차례로</button><button class="pill w" id="galBigNext">▶</button></div></div></div></div>
   <div class="toast" id="toast"></div>
 </div></div>
 

@@ -169,8 +169,14 @@ function galleryInit(){
     if (cur + 1 === GAL_STEP){ store.update('seats/' + myNum, {step: GAL_STEP, help:false, at: now()}); celebrate(GAL_STEP); }
     else stampOnly('전시회에 걸었어요');
   };
-  $('galBigX').onclick = () => { $('galBig').classList.add('hidden'); };
-  $('galBig').onclick = e => { if (e.target === $('galBig')) $('galBig').classList.add('hidden'); };
+  const closeBig = () => { galTour(false); $('galBig').classList.add('hidden'); };
+  $('galBigX').onclick = closeBig;
+  $('galBig').onclick = e => { if (e.target === $('galBig')) closeBig(); };
+  $('galBigPrev').onclick = () => openBig(galIdx - 1);
+  $('galBigNext').onclick = () => openBig(galIdx + 1);
+  $('galBigPlay').onclick = () => galTour(!galTimer);
+  if ($('galTour')) $('galTour').onclick = () => { openBig(0); galTour(true); };
+  if (!isHost) ['galBigPrev','galBigNext','galBigPlay'].forEach(k => $(k).classList.add('hidden'));
   store.on('gallery', v => { gallery = v || {}; renderGallery(); });
 }
 function stampOnly(text){
@@ -187,18 +193,23 @@ function renderGallery(){
   Object.entries(gallery).forEach(([n, g]) => Object.entries(g || {}).forEach(([k, a]) => { if (a && safeUrl(a.url)) items.push({n, k, ...a}); }));
   items.sort((a, b) => (a.at || 0) - (b.at || 0));
   if ($('galCount')) $('galCount').textContent = `지금까지 ${items.length}점 · ${new Set(items.map(i => i.n)).size}명`;
+  galItems = items;
+  if ($('galTour')) $('galTour').disabled = !items.length;
+  wall.classList.toggle('dense', items.length > 9 && items.length <= 16);
+  wall.classList.toggle('tiny', items.length > 16);
   if (!items.length){ wall.innerHTML = '<p class="gempty">아직 걸린 그림이 없어요.<br>첫 작품을 걸어 주세요!</p>'; return; }
   wall.innerHTML = '';
+  const qs = items.length > 16 ? 0 : items.length > 9 ? 84 : 104;
   items.forEach(a => {
     const id = a.n + '/' + a.k, mine = !isHost && myNum != null && String(myNum) === a.n;
     const d = document.createElement('div');
     d.className = 'frame gcard' + (!galFirst && !seenGal.has(id) ? ' new' : '');
     seenGal.add(id);
-    d.innerHTML = `<div class="q"></div><div><div class="t">${esc(a.title)}</div><div class="w">${esc(a.n)}번 ${esc(a.name || '')} 선생님</div></div>`;
-    qrInto(d.querySelector('.q'), a.url, 104);
+    d.innerHTML = `${qs ? '<div class="q"></div>' : `<div class="nb">${esc(a.n)}</div>`}<div class="tx"><div class="t">${esc(a.title)}</div><div class="w">${esc(a.n)}번 ${esc(a.name || '')} 선생님</div></div>`;
+    if (qs) qrInto(d.querySelector('.q'), a.url, qs);
     d.onclick = e => {
       if (e.target.closest('.x')) return;
-      if (isHost) openBig(a); else window.open(a.url, '_blank', 'noopener');
+      if (isHost) openBig(items.indexOf(a)); else window.open(a.url, '_blank', 'noopener');
     };
     if (isHost || mine){
       const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = '떼기 (두 번 누르기)';
@@ -212,10 +223,18 @@ function renderGallery(){
   });
   galFirst = false;
 }
-function openBig(a){
-  $('galBigT').textContent = a.title; $('galBigWho').textContent = `${a.n}번 ${a.name || ''} 선생님의 작품`;
+let galItems = [], galIdx = 0, galTimer = null;
+function openBig(i){
+  if (!galItems.length) return;
+  galIdx = (i + galItems.length) % galItems.length; const a = galItems[galIdx];
+  $('galBigT').textContent = a.title; $('galBigWho').textContent = `${a.n}번 ${a.name || ''} 선생님의 작품 · ${galIdx + 1}/${galItems.length}`;
   $('galBigU').textContent = a.url.replace(/^https:\/\//, ''); $('galBigOpen').href = a.url;
   qrInto($('galBigQr'), a.url, 420); $('galBig').classList.remove('hidden');
+}
+function galTour(on){
+  clearInterval(galTimer); galTimer = null;
+  $('galBigPlay').textContent = on ? '⏸ 멈추기' : '▶ 차례로';
+  if (on){ galTimer = setInterval(() => openBig(galIdx + 1), 12000); }
 }
 
 /* ================= 참가자 ================= */
