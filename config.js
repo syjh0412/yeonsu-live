@@ -8,7 +8,7 @@ window.LIVE_CONFIG = {
   SEATS: 30,                     // 참가자 번호 1번 ~ 30번
   // 구글 시트 기록(선택): Apps Script 웹 앱 주소(…/exec). 입장·진행·전시회 기록이 시트 탭별로 쌓이고,
   // 강사 화면의 출구 카드 예시도 이 시트로 보냅니다. 비워 두면('') 시트 기록 없음. 코드는 examples/training-sheet.gs
-  SHEET_URL: 'https://script.google.com/macros/s/AKfycbyy643atO6fnqHxszRB_PkBVz5x7F1WXZvyjzU3s6LiauQUWPHd5fWK35bBLYKF5MuE0A/exec',
+  SHEET_URL: 'https://script.google.com/macros/s/AKfycbw_GzqxLguFpt8h_niuAKipzoI9SPEPkiPCboP7AXbDJgT1CfBDZHslv2kH19CeN7h0jQ/exec',
   // 강사 계정은 Firebase 규칙(콘솔의 Realtime Database → 규칙)에 적은 이메일로 정해집니다.
   // Firebase 설정값. null 로 바꾸면 체험 모드(같은 브라우저 탭끼리만 연결)가 됩니다.
   FIREBASE: {
