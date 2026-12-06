@@ -12,6 +12,8 @@ const isHost = new URLSearchParams(location.search).has('host') || location.hash
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now = () => Date.now();
+/* 켜고 끄는 버튼: 켜져 있으면 초록 불 + 지금 상태 + '누르면 …', 꺼져 있으면 회색 + 할 일 */
+const tgl = (el, on, onTx, onHint, offTx, cls = 'on') => { el.className = 'lv-b lv-tg' + (on ? ' ' + cls : ''); el.innerHTML = on ? `<i></i><span>${onTx}<small>${onHint}</small></span>` : offTx; };
 
 /* 참가자 진행 단계 (슬라이드의 data-live 번호와 같음) */
 const STEPS = [
@@ -249,7 +251,7 @@ function participant(){
     <button class="lv-b y lv-hidden" id="lvDone">✅ 다 했어요</button>
     <button class="lv-b lv-hidden" id="lvHelp">🙋 도와주세요</button>
     <button class="lv-b k" id="lvJoinOpen">번호로 입장</button>
-    <button class="lv-b" id="lvFollow">🔗 따라가기 켬</button>`;
+    <button class="lv-b" id="lvFollow"></button>`;
   mount(`<div class="lv-modal lv-hidden" id="lvJoin"><div class="lv-card">
     <div class="kick">${esc((C.SCHOOL ? C.SCHOOL + ' ' : '') + '선생님들, 반갑습니다 👋')}</div>
     <h2>내 번호를 눌러 주세요</h2>
@@ -307,12 +309,12 @@ function participant(){
   $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); } };
   $('lvHelp').onclick = () => { const s = seats[myNum]; if (s) store.update('seats/' + myNum, {help: !s.help, at: now()}); };
   const setFollow = on => {
-    follow = on; $('lvFollow').textContent = on ? '🔗 따라가기 켬' : '🔓 따라가기 끔';
-    $('lvFollow').className = 'lv-b' + (on ? '' : ' y');
+    follow = on; tgl($('lvFollow'), on, '강사 따라가는 중', '누르면 혼자 보기', '🔗 강사 따라가기');
     if (on && control.slide != null) D.go(control.slide, true);
     pill();
   };
   $('lvFollow').onclick = () => setFollow(!follow);
+  tgl($('lvFollow'), true, '강사 따라가는 중', '누르면 혼자 보기', '🔗 강사 따라가기');
   $('lvPillGo').onclick = () => setFollow(true);
   // 내가 직접 넘기면 따라가기를 잠깐 끔
   D.onMove(i => { if (follow && control.slide != null && i !== control.slide) setFollow(false); else pill(); });
@@ -404,7 +406,7 @@ function hostUI(){
   D.botl.innerHTML = `<div class="lv-num host">강사</div>
     <button class="lv-b y" id="lvLogin">🔑 강사 구글 로그인</button><div class="lv-who" id="lvLoginTip"><small>강사 계정으로 로그인하면</small><b>함께 넘기기 · 현황판이 열려요</b></div>
     <span id="lvHCtl" class="lv-hidden" style="display:contents">
-      <button class="lv-b" id="lvTogether">🔗 함께 넘기기 켬</button>
+      <button class="lv-b" id="lvTogether"></button>
       <button class="lv-b" id="lvLookBtn">👀 가리기</button>
       <button class="lv-b" id="lvCheckBtn">✋ 체크</button>
       <button class="lv-b y" id="lvDashBtn">📊 현황</button>
@@ -451,10 +453,10 @@ function hostStart(){
   D.onMove(i => { if (together) send(i); });
   $('lvTogether').onclick = () => {
     together = !together;
-    $('lvTogether').textContent = together ? '🔗 함께 넘기기 켬' : '🔓 함께 넘기기 끔';
-    $('lvTogether').className = 'lv-b' + (together ? '' : ' y');
+    tgl($('lvTogether'), together, '함께 넘기는 중', '누르면 멈춤', '🔗 함께 넘기기 시작');
     if (together) send(D.cur);
   };
+  tgl($('lvTogether'), true, '함께 넘기는 중', '누르면 멈춤', '🔗 함께 넘기기 시작');
 
   $('lvLkPre').innerHTML = LOOK_PRESETS.map(t => `<button>${esc(t)}</button>`).join('');
   $('lvLkPre').onclick = e => { const b = e.target.closest('button'); if (b) $('lvLkTx').value = b.textContent; };
@@ -519,8 +521,8 @@ function renderHost(){
   const helps = list.filter(([, s]) => s.help).length;
   const ck = control.check, open = ck && ck.open, t = open ? tally(ck, list) : null;
   const look = control.look && control.look.on;
-  $('lvLookBtn').textContent = look ? '🙈 다시 열기' : '👀 가리기';
-  $('lvLookBtn').className = 'lv-b' + (look ? ' r' : '');
+  tgl($('lvLookBtn'), look, '화면 가리는 중', '누르면 다시 열기', '👀 화면 가리기', 'warn');
+  tgl($('lvCheckBtn'), open, '체크 받는 중', '누르면 결과 보기', '✋ 이해도 체크');
   $('lvHNow').textContent = `입장 ${online}/${SEATS}` + (helps ? ` · 🙋 ${helps}명` : '');
   $('lvHNow2').textContent = open ? `체크 ${list.length - t.none}/${list.length} · 모르겠어요 ${t.c.lost}` : (control.stage != null ? '지금: ' + stepName(control.stage) : '');
   $('lvDashBtn').textContent = '📊 현황' + (helps ? ` 🙋${helps}` : '');
