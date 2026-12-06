@@ -3,8 +3,8 @@
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  if (sheet.getLastRow() === 0) sheet.appendRow(['제출 시각', '번호', '오늘 배운 것', '이해도']);
+  if (sheet.getLastRow() === 0) sheet.appendRow(['제출 시각', '번호', '이름', '오늘 배운 것', '이해도']);
   const safe = v => String(v || '').slice(0, 300).replace(/^[=+\-@]/, "'$&"); // 수식으로 바뀌지 않게
-  sheet.appendRow([new Date(), safe(d.num), safe(d.learned), safe(d.mood)]);
+  sheet.appendRow([new Date(), safe(d.num), safe(d.name), safe(d.learned), safe(d.mood)]);
   return ContentService.createTextOutput('ok');
 }

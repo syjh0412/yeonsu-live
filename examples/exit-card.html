@@ -16,7 +16,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family
 .box{width:min(560px,100%);background:var(--card);border:4px solid var(--ink);border-radius:28px;box-shadow:0 10px 0 var(--ink);padding:30px 28px 26px;position:relative}
 .box::before{content:"💌";position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:52px}
 h1{margin:6px 0 18px;text-align:center;font-size:clamp(28px,6vw,38px)}
-label{display:block;font-weight:800;margin:16px 0 8px;font-size:19px}
+label{display:block;font-weight:800;margin:12px 0 6px;font-size:19px}
 input,select{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
 .moods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .moods button{font:inherit;font-size:18px;font-weight:800;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 4px;cursor:pointer;color:var(--ink)}
@@ -40,6 +40,8 @@ input,select{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:3px
     <h1 id="title"></h1>
     <label for="num">내 번호</label>
     <select id="num"></select>
+    <label for="name">이름</label>
+    <input id="name" maxlength="10" placeholder="예: 홍길동">
     <label for="learned">오늘 배운 것 한 줄</label>
     <input id="learned" maxlength="100" placeholder="예: 기체는 온도가 높으면 부피가 커진다">
     <label>오늘 수업, 얼마나 이해했나요?</label>
@@ -64,8 +66,9 @@ let mood = '';
 $('moods').onclick = e => { const b = e.target.closest('button'); if (!b) return; mood = b.dataset.m; [...$('moods').children].forEach(x => x.classList.toggle('on', x === b)); };
 const say = (t, c) => { $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); };
 $('send').onclick = async () => {
-  const d = {num: $('num').value, learned: $('learned').value.trim(), mood};
+  const d = {num: $('num').value, name: $('name').value.trim(), learned: $('learned').value.trim(), mood};
   if (!d.num) return say('번호를 골라 주세요.', 'bad');
+  if (!d.name) return say('이름을 적어 주세요.', 'bad');
   if (!d.learned) return say('오늘 배운 것을 한 줄 적어 주세요.', 'bad');
   if (!d.mood) return say('이해도를 하나 눌러 주세요.', 'bad');
   $('send').disabled = true; say('보내는 중…');
@@ -73,12 +76,12 @@ $('send').onclick = async () => {
     if (SHEET_URL) await fetch(SHEET_URL, {method: 'POST', mode: 'no-cors', body: JSON.stringify(d)});
     else { const k = 'exit-card-demo', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push({...d, at: new Date().toLocaleString()}); localStorage.setItem(k, JSON.stringify(a)); }
     $('form').style.display = 'none'; $('sent').style.display = 'block';
-    $('sentTx').textContent = `${d.num}번 · ${d.mood}`;
+    $('sentTx').textContent = `${d.num}번 ${d.name} · ${d.mood}`;
     try { const ac = new AudioContext(); [523, 659, 784].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.15, ac.currentTime + i * .1); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + i * .1 + .3); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * .1); o.stop(ac.currentTime + i * .1 + .3); }); } catch(e){}
   } catch(e){ say('보내지 못했어요. 인터넷을 확인해 주세요.', 'bad'); }
   $('send').disabled = false;
 };
-$('again').onclick = () => { $('learned').value = ''; $('num').value = ''; mood = ''; [...$('moods').children].forEach(x => x.classList.remove('on')); say(''); $('sent').style.display = 'none'; $('form').style.display = 'block'; };
+$('again').onclick = () => { $('learned').value = ''; $('name').value = ''; $('num').value = ''; mood = ''; [...$('moods').children].forEach(x => x.classList.remove('on')); say(''); $('sent').style.display = 'none'; $('form').style.display = 'block'; };
 </script>
 </body>
 </html>
