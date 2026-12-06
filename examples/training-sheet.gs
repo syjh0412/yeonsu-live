@@ -15,3 +15,10 @@ function doPost(e) {
   sheet.appendRow([new Date()].concat(keys.map(k => safe(d[k]))));
   return ContentService.createTextOutput('ok');
 }
+
+// 주소를 브라우저 주소창에 붙여 열면 상태를 보여 줘요 (연결 점검용)
+function doGet() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const tabs = book.getSheets().map(s => '· ' + s.getName() + ' 탭: ' + Math.max(0, s.getLastRow() - 1) + '줄');
+  return ContentService.createTextOutput('📮 우체통 OK (연수 기록용 코드 v2)\n시트: ' + book.getName() + '\n' + tabs.join('\n'));
+}

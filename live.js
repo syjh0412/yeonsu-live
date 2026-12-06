@@ -504,7 +504,8 @@ function hostStart(){
   $('lvSheetTest').onclick = () => {
     if (!C.SHEET_URL){ D.toast('config.js에 SHEET_URL이 비어 있어요'); return; }
     sheetLog('시험', {name: '강사', step: '연결 시험 ' + new Date().toLocaleTimeString()});
-    D.toast("보냈어요. 시트에 '시험' 탭이 생기면 연결 성공!");
+    D.toast("보냈어요. 새 탭에 '시험 탭: 1줄 이상'이 보이면 성공!");
+    setTimeout(() => window.open(C.SHEET_URL, '_blank', 'noopener'), 2500);
   };
   $('lvDashBtn').onclick = () => $('lvDash').classList.toggle('lv-hidden');
   $('lvDashX').onclick = () => $('lvDash').classList.add('lv-hidden');
