@@ -1,0 +1,104 @@
+/* 실시간 연동 층: 연수 홈페이지 위에 얹는 띠·창·덮개 (lv- 로 시작) */
+.lv-hidden{display:none!important}
+body.lv-on{padding-bottom:84px}
+nav.top a.lv-here{box-shadow:inset 0 -3px 0 var(--chalk)}
+nav.top a.lv-here::after{content:" ●";color:var(--coral);font-size:11px}
+
+/* 아래쪽 띠 (참가자·강사 공통) */
+.lv-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--board);color:#fff;border-top:2px solid var(--chalk);
+  display:flex;align-items:center;gap:10px;padding:10px max(2vw,12px);font-size:15px;flex-wrap:wrap}
+.lv-bar .lv-num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--chalk);color:#16233f;display:grid;place-items:center;font-weight:800;font-size:18px}
+.lv-bar .lv-mid{flex:1;min-width:160px;line-height:1.3}
+.lv-bar .lv-mid small{display:block;color:#aeb6cc;font-size:12px}
+.lv-bar .lv-mid b{font-weight:700}
+.lv-b{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#24365e;color:#fff;min-height:44px;white-space:nowrap}
+.lv-b.y{background:var(--chalk);color:#16233f}
+.lv-b.r{background:var(--coral);color:#fff}
+.lv-b.w{background:#fff;color:#16233f}
+.lv-b:disabled{opacity:.4;cursor:default}
+.lv-badge{font-size:12px;padding:3px 8px;border-radius:99px;background:#24365e;color:#cfd6ea;white-space:nowrap}
+.lv-badge.live{background:#1f9d55;color:#fff}
+
+/* 모달 공통 */
+.lv-modal{position:fixed;inset:0;z-index:60;background:rgba(10,16,32,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.lv-card{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.lv-card h2{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:28px;margin:0 0 6px;line-height:1.15}
+.lv-card .lv-note{color:var(--soft);font-size:14px;margin:0}
+.lv-seats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:14px 0}
+.lv-seat{font:inherit;aspect-ratio:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font-size:19px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
+.lv-seat small{font-size:10px;font-weight:400;color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-seat.taken{background:var(--panel);color:var(--soft);cursor:not-allowed}
+.lv-seat.pick{border-color:var(--blue);background:var(--blue);color:#fff}
+.lv-row{display:flex;gap:8px;flex-wrap:wrap}
+.lv-row input,.lv-card input,.lv-card select{flex:1;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+@media(max-width:480px){.lv-seats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* 내 진행 목록 */
+.lv-steps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lv-steps li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.lv-steps li.g{border:0;padding:8px 2px 0;color:var(--soft);font-weight:800;font-size:13px}
+.lv-steps .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:#fff}
+.lv-steps li.done .ck{background:#1f9d55;border-color:#1f9d55}
+.lv-steps li.cur{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
+.lv-steps .tx{flex:1}
+.lv-steps .tx span{display:block;font-size:13px;color:var(--soft)}
+
+/* 앞을 봐 주세요 */
+.lv-look{position:fixed;inset:0;z-index:80;background:#16233f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.lv-look .e{font-size:84px;animation:lvbob 1.6s ease-in-out infinite}
+.lv-look h2{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:clamp(34px,7vw,64px);color:var(--chalk);margin:10px 0 6px;line-height:1.1}
+.lv-look p{color:#aeb6cc;margin:0}
+@keyframes lvbob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.lv-look .e,.lv-hand{animation:none!important}}
+
+/* 이해도 체크 */
+.lv-ans{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.lv-ans button{font:inherit;font-size:19px;font-weight:800;padding:16px;border-radius:12px;border:3px solid transparent;cursor:pointer}
+.a-done{background:#e3f5ea;color:#16793f}
+.a-doing{background:#fff5d6;color:#8a6400}
+.a-lost{background:#fde6e6;color:#c23434}
+.lv-ans button.sel{border-color:currentColor}
+
+/* 따라가기 알림 */
+.lv-follow{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:31;background:var(--chalk);color:#16233f;font-weight:800;border-radius:99px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center;max-width:94vw}
+.lv-follow button{font:inherit;border:0;border-radius:99px;background:#16233f;color:#fff;padding:6px 12px;cursor:pointer}
+
+/* 강사 현황판 */
+.lv-dash{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow:auto;padding:16px max(2vw,12px) 100px}
+.lv-dash h2{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:30px;margin:0}
+.lv-dash h3{margin:0 0 8px;font-size:16px}
+.lv-dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.lv-panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.lv-dgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.lv-tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.lv-tally div{border-radius:10px;padding:10px 4px;font-size:13px;font-weight:700}
+.lv-tally b{display:block;font-size:30px}
+.t-none{background:var(--panel);color:var(--soft)}
+.lv-dist{display:flex;flex-direction:column;gap:4px}
+.lv-dist .r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px}
+.lv-dist .r i{display:block;height:12px;border-radius:4px;background:var(--blue)}
+.lv-dist .r.cur span{font-weight:800;color:var(--coral)}
+.lv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.lv-sc{border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:92px;position:relative;cursor:pointer;background:var(--bg)}
+.lv-sc.empty{border-style:dashed;color:var(--soft);cursor:default;opacity:.6}
+.lv-sc.off{opacity:.45}
+.lv-sc .n{font-size:20px;font-weight:800}
+.lv-sc .nm{font-size:13px;color:var(--soft);margin-left:4px}
+.lv-sc .st{font-size:12px;margin-top:2px;line-height:1.35}
+.lv-sc .pb{height:6px;border-radius:99px;background:var(--panel);margin-top:6px;overflow:hidden}
+.lv-sc .pb i{display:block;height:100%;background:var(--blue)}
+.lv-sc.done{border-color:#1f9d55;background:#e3f5ea;color:#16233f}
+.lv-sc.doing{border-color:#e0a100;background:#fff5d6;color:#16233f}
+.lv-sc.lost{border-color:#d64545;background:#fde6e6;color:#16233f}
+.lv-sc.help{box-shadow:0 0 0 3px var(--coral)}
+.lv-hand{position:absolute;top:4px;right:6px;font-size:22px;animation:lvbob 1s infinite}
+.lv-menu{position:fixed;z-index:90;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;min-width:170px}
+.lv-menu button{font:inherit;background:none;border:0;color:var(--ink);text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer}
+.lv-menu button:hover{background:var(--panel)}
+.lv-qr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lv-qr #lvQr{background:#fff;padding:8px;border-radius:8px}
+.lv-qr .u{font-size:20px;font-weight:800;word-break:break-all}
+.lv-presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lv-presets button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 10px;cursor:pointer}
+.lv-err{position:fixed;left:0;right:0;top:0;z-index:99;background:#d64545;color:#fff;padding:10px 16px;font-weight:700;text-align:center;cursor:pointer}
+@media(max-width:900px){.lv-dgrid{grid-template-columns:minmax(0,1fr)}.lv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

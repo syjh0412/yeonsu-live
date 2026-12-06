@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자 뽑기 5단계</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; box-sizing: border-box; font-family: "Noto Sans KR", sans-serif; background: linear-gradient(160deg, #1f3b8f, #3a1f7a); color: #fff; }
+  h1 { margin: 0; font-size: 30px; }
+  label { font-size: 20px; }
+  input { font-size: 22px; width: 90px; padding: 6px 10px; border: 0; border-radius: 10px; text-align: center; }
+  .stage { width: min(80vw, 320px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: #2a2f8f; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 12px rgba(255,255,255,.18), 0 20px 50px rgba(0,0,0,.35); }
+  #number { font-size: clamp(70px, 18vw, 120px); font-weight: 800; }
+  .stage.spin { animation: wobble .12s linear infinite; }
+  .stage.win { animation: pop .5s ease-out; background: #ffd84d; }
+  @keyframes wobble { 50% { transform: scale(.97) rotate(2deg); } }
+  @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  #info { font-size: 18px; opacity: .9; }
+  .buttons { display: flex; gap: 12px; }
+  button { font-size: 22px; padding: 14px 32px; border: 0; border-radius: 12px; background: #ffd84d; color: #2a2f8f; font-weight: 700; cursor: pointer; }
+  button.gray { background: rgba(255,255,255,.25); color: #fff; }
+  button:disabled { opacity: .5; }
+  #history { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 600px; }
+  #history span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 4px 12px; font-size: 18px; }
+  #sound { font-size: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  select { font-size: 20px; padding: 6px 10px; border: 0; border-radius: 10px; }
+  button.small { font-size: 16px; padding: 8px 14px; }
+  #saved { font-size: 14px; opacity: .75; }
+</style>
+</head>
+<body>
+  <h1>오늘의 발표자</h1>
+  <div class="row">
+    <label>학급 <select id="cls"></select></label>
+    <button id="addCls" class="gray small">+ 학급 추가</button>
+    <label>학생 수 <input id="total" type="number" min="1" max="60" value="25"> 명</label>
+  </div>
+  <div id="newBox" class="row" hidden>
+    <input id="newName" placeholder="예: 2학년 3반" style="width:160px">
+    <button id="saveCls" class="small">추가</button>
+  </div>
+  <div class="stage" id="stage"><div id="number">?</div></div>
+  <div id="info">뽑기를 눌러 보세요</div>
+  <div class="buttons">
+    <button id="pick">뽑기</button>
+    <button id="reset" class="gray">초기화</button>
+  </div>
+  <label id="sound"><input type="checkbox" id="soundOn" checked style="width:auto"> 소리 켜기</label>
+  <div id="history"></div>
+  <div id="saved"></div>
+  <script>
+    // 5단계: 학급마다 학생 수와 뽑힌 기록을 브라우저에 저장해요(localStorage).
+    // 창을 닫았다 열어도 그대로 남아요. 같은 컴퓨터, 같은 브라우저에서만 보여요.
+    let audio = null;
+    const KEY = 'picker-classes-v1';
+    let data = load();
+    let current = data.current;
+    let picked = data.classes[current].picked;
+
+    function load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY));
+        if (d && d.classes && d.classes[d.current]) return d;
+      } catch (e) {}
+      return { current: '1반', classes: { '1반': { total: 25, picked: [] }, '2반': { total: 27, picked: [] } } };
+    }
+    function save() {
+      data.current = current;
+      data.classes[current].picked = picked;
+      data.classes[current].total = parseInt(document.getElementById('total').value, 10) || 0;
+      try { localStorage.setItem(KEY, JSON.stringify(data)); document.getElementById('saved').textContent = '저장됨 · ' + new Date().toLocaleTimeString('ko-KR'); }
+      catch (e) { document.getElementById('saved').textContent = '이 화면에서는 저장이 막혀 있어요. 파일로 열면 저장돼요.'; }
+    }
+    function fillClasses() {
+      const sel = document.getElementById('cls');
+      sel.innerHTML = '';
+      Object.keys(data.classes).forEach(function (name) {
+        const o = document.createElement('option');
+        o.value = name; o.textContent = name; o.selected = name === current;
+        sel.appendChild(o);
+      });
+    }
+    function openClass(name) {
+      current = name;
+      picked = data.classes[name].picked;
+      document.getElementById('total').value = data.classes[name].total;
+      stage.classList.remove('win');
+      numberBox.textContent = picked.length ? picked[picked.length - 1] + '번' : '?';
+      show();
+      save();
+    }
+    const stage = document.getElementById('stage');
+    const numberBox = document.getElementById('number');
+    const info = document.getElementById('info');
+    const history = document.getElementById('history');
+    const pickBtn = document.getElementById('pick');
+
+    function beep(freq, time) {
+      if (!document.getElementById('soundOn').checked) return;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.15, audio.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + time);
+        o.connect(g); g.connect(audio.destination);
+        o.start(); o.stop(audio.currentTime + time);
+      } catch (e) {}
+    }
+
+    function show() {
+      const total = parseInt(document.getElementById('total').value, 10) || 0;
+      info.textContent = picked.length + '명 뽑힘 · 남은 학생 ' + Math.max(total - picked.length, 0) + '명';
+      history.innerHTML = picked.map(function (n) { return '<span>' + n + '번</span>'; }).join('');
+    }
+
+    pickBtn.addEventListener('click', function () {
+      const total = parseInt(document.getElementById('total').value, 10);
+      if (!total || total < 1) { info.textContent = '학생 수를 1 이상으로 입력해 주세요.'; return; }
+      const left = [];
+      for (let i = 1; i <= total; i++) { if (picked.indexOf(i) === -1) left.push(i); }
+      if (left.length === 0) { numberBox.textContent = '끝!'; info.textContent = '모두 뽑혔어요. 초기화를 눌러 주세요.'; return; }
+      const winner = left[Math.floor(Math.random() * left.length)];
+      pickBtn.disabled = true;
+      stage.classList.remove('win');
+      stage.classList.add('spin');
+      let count = 0;
+      const steps = 22;
+      function tick() {
+        numberBox.textContent = left[Math.floor(Math.random() * left.length)];
+        beep(600, 0.05);
+        count++;
+        if (count < steps) {
+          setTimeout(tick, 40 + count * 9); // 점점 느려지게
+        } else {
+          stage.classList.remove('spin');
+          void stage.offsetWidth;
+          stage.classList.add('win');
+          numberBox.textContent = winner + '번';
+          beep(880, 0.25); setTimeout(function () { beep(1320, 0.4); }, 160);
+          picked.push(winner);
+          show();
+          save();
+          pickBtn.disabled = false;
+        }
+      }
+      tick();
+    });
+
+    document.getElementById('reset').addEventListener('click', function () {
+      picked = [];
+      stage.classList.remove('win');
+      numberBox.textContent = '?';
+      info.textContent = '처음부터 다시 뽑아요';
+      history.innerHTML = '';
+      save();
+    });
+
+    document.getElementById('cls').addEventListener('change', function (e) { openClass(e.target.value); });
+    document.getElementById('total').addEventListener('change', function () { save(); show(); });
+    document.getElementById('addCls').addEventListener('click', function () {
+      const box = document.getElementById('newBox'); box.hidden = !box.hidden;
+      if (!box.hidden) document.getElementById('newName').focus();
+    });
+    document.getElementById('saveCls').addEventListener('click', function () {
+      const name = document.getElementById('newName').value.trim();
+      if (!name) return;
+      if (!data.classes[name]) data.classes[name] = { total: 25, picked: [] };
+      document.getElementById('newName').value = '';
+      document.getElementById('newBox').hidden = true;
+      current = name;
+      fillClasses();
+      openClass(name);
+    });
+
+    fillClasses();
+    openClass(current);
+  </script>
+</body>
+</html>

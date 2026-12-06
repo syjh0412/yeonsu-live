@@ -3,693 +3,641 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>웹앱 만들기 연수 · 함께 가기</title>
-<script>
-/* ============================================================
-   설정은 여기 한 곳에서만 바꿉니다.
-   FIREBASE 가 null 이면 '체험 모드'로 동작합니다.
-   (체험 모드: 같은 컴퓨터·같은 브라우저의 탭끼리만 연결돼요. 리허설용)
-   ============================================================ */
-window.LIVE_CONFIG = {
-  SCHOOL: '덕장중학교',              // 연수하러 가는 학교 이름. 다른 학교에 가면 여기만 바꾸세요.
-  TITLE: '웹앱 만들기 연수',
-  ROOM: 'deokjang-2026',            // 연수 회차 이름. 다음 연수 때 바꾸면 새 방이 됩니다.
-  SEATS: 30,                         // 참가자 번호 1번 ~ 30번
-  SITE_URL: 'https://claude.ai/artifact/VtkqDVgna2ubJWfvDMDYdZ', // 연수 홈페이지 주소
-  // 강사 계정은 Firebase 규칙(콘솔의 Realtime Database → 규칙)에 적은 이메일로 정해집니다.
-  // Firebase 설정값. null 로 바꾸면 체험 모드가 됩니다.
-  FIREBASE: {
-    apiKey: "AIzaSyBUrU4kyzrZkwLGYzBC38qgFE5RUypBy5Y",
-    authDomain: "yeonsu-live.firebaseapp.com",
-    databaseURL: "https://yeonsu-live-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "yeonsu-live",
-    storageBucket: "yeonsu-live.firebasestorage.app",
-    messagingSenderId: "56797456961",
-    appId: "1:56797456961:web:1b1ce32f8af5f70be6f4c0"
-  }
-};
-</script>
+<title>웹앱 만들기 연수</title>
+<link rel="stylesheet" href="live.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f6f5f1;--card:#fff;--ink:#1f2328;--sub:#6b6f76;--line:#e4e2dc;
-  --pri:#2f6fed;--pri-soft:#e8efff;--done:#1f9d55;--done-soft:#e3f5ea;
-  --doing:#e0a100;--doing-soft:#fff5d6;--lost:#d64545;--lost-soft:#fde6e6;
-  --radius:14px;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px}
-input{font:inherit}
-.hidden{display:none!important}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 120px}
-.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:16px}
-.top h1{font-size:20px;margin:0}
-.badge{font-size:12px;padding:3px 9px;border-radius:99px;background:#eee;color:#555;white-space:nowrap}
-.badge.live{background:var(--done-soft);color:var(--done)}
-.badge.demo{background:var(--doing-soft);color:#8a6400}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.muted{color:var(--sub);font-size:14px}
-.btn{padding:12px 18px;font-weight:700;background:var(--pri);color:#fff}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn.small{padding:7px 12px;font-size:14px}
-.btn:disabled{opacity:.4;cursor:default}
-
-/* ---------- 참가자: 입장 ---------- */
-.seatgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
-.seatbtn{aspect-ratio:1;background:#fff;border:2px solid var(--line);font-size:20px;font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
-.seatbtn small{font-size:10px;font-weight:500;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seatbtn.taken{background:#efeee9;color:#aaa}
-.seatbtn.pick{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
-.namerow{display:flex;gap:8px}
-.namerow input{flex:1;padding:12px;border:1px solid var(--line);border-radius:10px}
-
-/* ---------- 참가자: 진행 ---------- */
-.me{display:flex;align-items:center;gap:12px}
-.me .num{width:52px;height:52px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}
-.bar{height:10px;background:#ecebe6;border-radius:99px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:var(--pri);transition:width .4s}
-.now{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--pri-soft);color:#1b4fb8;font-weight:700;font-size:15px}
-.steps{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.step{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.step .ck{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;color:#fff}
-.step.done .ck{background:var(--done);border-color:var(--done)}
-.step.cur{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
-.step.cur .ck{border-color:var(--pri)}
-.step .tx{flex:1;min-width:0}
-.step .tx b{display:block;font-size:15px}
-.step .tx span{font-size:13px;color:var(--sub)}
-.step .sec{font-size:11px;font-weight:800;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:1px 6px;margin-right:6px}
-.step.group{background:transparent;border:0;padding:10px 4px 0;font-weight:800;color:var(--sub);font-size:13px}
-.helpfab{position:fixed;right:16px;bottom:16px;padding:14px 20px;border-radius:99px;font-weight:800;background:#fff;border:2px solid var(--lost);color:var(--lost);box-shadow:0 6px 20px rgba(0,0,0,.12)}
-.helpfab.on{background:var(--lost);color:#fff}
-
-/* ---------- 덮개: 앞을 봐 주세요 / 이해도 체크 ---------- */
-.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
-.look{background:#141821;color:#fff;flex-direction:column;text-align:center}
-.look .eyes{font-size:84px;animation:bob 1.6s ease-in-out infinite}
-.look h2{font-size:clamp(30px,6vw,56px);margin:10px 0 6px}
-.look p{color:#aab;margin:0}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.check{background:rgba(20,24,33,.55);z-index:40}
-.check .card{max-width:440px;width:100%;text-align:center;padding:26px 22px}
-.check h2{margin:4px 0 18px;font-size:22px}
-.ans{display:flex;flex-direction:column;gap:10px}
-.ans button{padding:16px;font-size:18px;font-weight:800;border:2px solid transparent}
-.a-done{background:var(--done-soft);color:var(--done)}
-.a-doing{background:var(--doing-soft);color:#8a6400}
-.a-lost{background:var(--lost-soft);color:var(--lost)}
-.ans button.sel{border-color:currentColor}
-
-/* ---------- 강사 화면 ---------- */
-body.host .wrap{max-width:1280px}
-.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.ctrl .card{display:flex;flex-direction:column;gap:10px}
-.ctrl h3,.panel h3{margin:0;font-size:16px}
-.ctrl input,.ctrl select{padding:10px;border:1px solid var(--line);border-radius:10px;width:100%}
-.lookbtn{padding:16px;font-size:18px;font-weight:800;background:#141821;color:#fff}
-.lookbtn.on{background:var(--lost)}
-.presets{display:flex;flex-wrap:wrap;gap:6px}
-.presets button{background:#f1f0ec;padding:5px 10px;font-size:13px}
-.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
-.tally div{border-radius:10px;padding:10px 4px;font-size:13px;font-weight:700}
-.tally b{display:block;font-size:28px}
-.t-none{background:#f1f0ec;color:var(--sub)}
-.dist{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.dist .row{display:grid;grid-template-columns:190px 1fr 30px;gap:8px;align-items:center;font-size:13px}
-.dist .row i{display:block;height:14px;border-radius:4px;background:var(--pri)}
-.dist .row.cur span{font-weight:800;color:var(--pri)}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.seat{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;min-height:104px;position:relative;cursor:pointer}
-.seat.empty{background:transparent;border-style:dashed;color:#bbb;cursor:default}
-.seat.off{opacity:.5}
-.seat .n{font-size:20px;font-weight:800}
-.seat .nm{font-size:13px;color:var(--sub);margin-left:4px}
-.seat .st{font-size:12px;margin-top:4px;min-height:18px}
-.seat .bar{height:6px;margin-top:6px}
-.seat .hand{position:absolute;top:6px;right:8px;font-size:22px;animation:bob 1s infinite}
-.seat.done{border-color:var(--done);background:var(--done-soft)}
-.seat.doing{border-color:var(--doing);background:var(--doing-soft)}
-.seat.lost{border-color:var(--lost);background:var(--lost-soft)}
-.seat.help{box-shadow:0 0 0 3px var(--lost)}
-.panel{margin-bottom:12px}
-.joinurl{font-size:15px;word-break:break-all}
-.menu{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:160px}
-.menu button{background:none;text-align:left;padding:9px 12px}
-.menu button:hover{background:#f1f0ec}
-@media(max-width:900px){.ctrl{grid-template-columns:1fr}.grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:480px){.seatgrid{grid-template-columns:repeat(5,1fr)}}
+/* VOICE everyday: 연수장 화면에 띄우고, 선생님이 혼자 다시 보는 실습 교재
+   IDEA 교실 전자칠판 + 분필로 적은 판서. 한 장의 판서가 오늘의 흐름을 다 보여 준다
+   PICTURE 칠판 위 분필 흐름도: 세 AI → index.html → GitHub Pages → 나만의 주소
+   COLOUR 칠판 남색 #16233f 밴드, 흰 바탕, 분필 노랑 #ffd23f, 강조 산호 #ff6247
+   TYPE Do Hyeon 제목 + Noto Sans KR 본문
+   LAYOUT 첫 화면: 위 칠판 밴드(제목+흐름도), 아래 120분 시간표; 휴대폰은 세로로 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#18202f,#e8ecf4);--soft:light-dark(#5a6578,#a3adc2);--panel:light-dark(#f2f4f8,#172038);--line:light-dark(#dde2ea,#2a3552);--board:#16233f;--chalk:#ffd23f;--coral:#ff6247;--blue:light-dark(#2459d6,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:24px}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.board{background:var(--board);color:#f4f1e8}
+.board a{color:var(--chalk)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--board);border-bottom:1px solid #2c3d63}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(2vw,10px);scrollbar-width:none}
+nav.top a{flex:none;color:#d9dcea;text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav.top a:hover,nav.top a:focus-visible{background:#24365e;color:#fff}
+nav.top b{color:var(--chalk);font-weight:600;margin-right:4px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kicker{color:var(--chalk);font-size:17px;font-weight:600}
+.hero h1{font-size:clamp(40px,6vw,68px);margin:10px 0 14px}
+.hero p{margin:0;color:#cfd4e3;font-size:17px;max-width:34em}
+.goals{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.goals li{padding-left:28px;position:relative;color:#eef0f6}
+.goals li::before{content:"";position:absolute;left:2px;top:.55em;width:14px;height:8px;border-left:3px solid var(--chalk);border-bottom:3px solid var(--chalk);transform:rotate(-45deg)}
+.flow{position:relative;min-height:340px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%}
+.flow text{font-family:"Do Hyeon",sans-serif}
+.sched{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 28px;margin-top:22px}
+.sched div{display:grid;grid-template-columns:5.2em 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sched time{font-family:"Do Hyeon",sans-serif;font-size:22px;color:var(--coral);white-space:nowrap}
+.sched small{display:block;color:var(--soft);font-size:14px}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.menu a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.menu a:hover,.menu a:focus-visible{border-color:var(--coral)}
+.menu .n{font-family:"Do Hyeon",sans-serif;color:var(--coral);font-size:22px}
+.menu strong{display:block;font-size:18px;margin-top:2px}
+.menu span{color:var(--soft);font-size:14px}
+section.sec{border-top:1px solid var(--line)}
+.sec-head{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}
+.sec-head .n{font-family:"Do Hyeon",sans-serif;font-size:40px;color:var(--coral);line-height:1}
+.lead{font-size:18px;max-width:46em;margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin-bottom:6px}
+.card p{margin:0 0 8px}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.frame iframe{display:block;width:100%;height:500px;border:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button,.btn{font:600 15px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--board);color:#fff;border-color:var(--board)}
+.btn.main{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.prompt{position:relative;background:var(--board);color:#f4f1e8;border-radius:14px;padding:18px 18px 16px;margin:10px 0}
+.prompt pre{margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:15px/1.7 "Noto Sans KR",sans-serif}
+.prompt .tag{display:block;color:var(--chalk);font-weight:600;margin-bottom:6px}
+.prompt .copy{position:absolute;top:10px;right:10px;background:var(--chalk);color:#16233f;border:0;font-weight:800}
+.prompt .tag{padding-right:86px}
+.hl{color:var(--chalk)}
+.steps-list{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps-list li{counter-increment:s;position:relative;padding:12px 14px 12px 54px;background:var(--panel);border-radius:12px;border:1px solid var(--line)}
+.steps-list li::before{content:counter(s);position:absolute;left:14px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+.ladder button{text-align:left;font:15px "Noto Sans KR",sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
+.ladder button b{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:20px;color:var(--coral)}
+.ladder button[aria-selected=true]{background:var(--board);color:#fff;border-color:var(--board)}
+.ladder button[aria-selected=true] b{color:var(--chalk)}
+.stepview{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+code{background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.92em;overflow-wrap:anywhere}
+.addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+input[type=text]{font:16px "Noto Sans KR",sans-serif;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,230px)}
+.url{font:600 18px "Noto Sans KR",sans-serif;color:var(--blue);overflow-wrap:anywhere}
+#qr{background:#fff;padding:10px;border-radius:10px;width:fit-content}
+#qr img,#qr canvas{display:block;width:150px;height:150px}
+.tree{font:15px/1.9 "Noto Sans KR",sans-serif;background:var(--panel);border-radius:12px;padding:14px 18px;border:1px solid var(--line)}
+.tree div{padding-left:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{font:15px "Noto Sans KR",sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lib .prompt{margin:0}
+.lib .sub{color:#aeb6cc;font-size:14px;display:block;margin-bottom:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.easy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.easy .card{border-left:6px solid var(--chalk)}
+.easy .q{font-family:"Do Hyeon",sans-serif;font-size:21px;line-height:1.2;margin:0 0 6px}
+.easy .say{font-weight:600;margin:0 0 6px}
+.easy .why{color:var(--soft);margin:0;font-size:15px}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.cmp td.gh{background:color-mix(in srgb,var(--chalk) 22%,transparent)}
+.verdict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.verdict .card h3{font-size:21px}
+@media(max-width:900px){.easy{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.easy,.verdict{grid-template-columns:minmax(0,1fr)}.cmp td:first-child{white-space:normal}}
+.route{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;counter-reset:r}
+.route li{counter-increment:r;background:var(--board);color:#f4f1e8;border-radius:14px;padding:14px 12px 14px;position:relative}
+.route li::before{content:counter(r);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--chalk);color:#16233f;font-weight:800;font-size:15px;margin-bottom:8px}
+.route b{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:20px;line-height:1.15;color:var(--chalk)}
+.route small{display:block;color:#aeb6cc;font-size:13px;margin:2px 0 6px}
+.route span{display:block;font-size:15px;line-height:1.5}
+.gallery-note{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);max-width:60em}
+.meta{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.meta::before{content:"비유  ";color:var(--coral);font-weight:700}
+@media(max-width:1000px){.route{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--board);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{color:#b9c0d4;font-size:14px}
+@media(max-width:900px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.stepview,.hero{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid2,.grid3,.lib{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{min-height:300px}.frame iframe{height:380px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chalkline{animation:none!important}}
 </style>
 </head>
 <body>
+<nav class="top" aria-label="연수 메뉴"><div class="wrap">
+  <a href="#top"><b>처음</b></a>
+  <a href="#s1"><b>01</b>웹앱 체험</a><a href="#s2"><b>02</b>웹앱의 기초</a><a href="#s3"><b>03</b>첫 웹앱</a><a href="#s4"><b>04</b>업그레이드</a><a href="#s5"><b>05</b>배포하기</a><a href="#s6"><b>06</b>나만의 홈페이지</a><a href="#s7"><b>07</b>프롬프트 자료실</a><a href="#s8"><b>08</b>오류 해결</a><a href="#more">더 배우기</a>
+</div></nav>
 
-<!-- ===================== 참가자: 입장 화면 ===================== -->
-<section id="join" class="wrap hidden">
-  <div class="top"><h1 id="joinTitle"></h1><span class="badge" id="modeBadge1"></span></div>
-  <div class="card">
-    <p id="welcome" style="margin:0 0 6px;font-weight:700;color:var(--pri)"></p>
-    <h2 style="margin:0 0 4px;font-size:22px">내 번호를 눌러 주세요</h2>
-    <p class="muted" style="margin:0">자리에 붙은 번호(1~30번)를 고르면 됩니다. 회색 번호는 이미 다른 선생님이 들어온 자리예요.</p>
-    <div class="seatgrid" id="seatPick"></div>
-    <div class="namerow">
-      <input id="nameIn" maxlength="10" placeholder="이름 (선택, 예: 김선생)">
-      <button class="btn" id="joinBtn" disabled>입장하기</button>
+<header class="band board" id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="kicker">VIBE CODING FOR TEACHERS</div>
+      <h1>교사의 상상,<br>웹앱이 되다</h1>
+      <p>코딩 경험 없이 시작하는 120분의 도전. 기초부터 제작·수정·배포까지, 오늘 내 웹앱 주소를 가지고 돌아갑니다.</p>
+      <ul class="goals">
+        <li>AI로 내가 원하는 웹앱을 직접 만든다</li>
+        <li>웹앱의 디자인과 기능을 말로 고친다</li>
+        <li>GitHub로 배포해 다른 사람과 공유한다</li>
+      </ul>
     </div>
-    <p class="muted" id="joinMsg" style="margin:10px 0 0"></p>
+    <div class="flow" id="flow" role="img" aria-label="Claude, Gemini, ChatGPT 중 무엇을 써도 결과물은 index.html 하나이고, GitHub Pages에 올리면 나만의 웹앱 주소가 생긴다"><svg id="flowsvg"></svg></div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="todayh">
+  <div class="wrap">
+    <h2 id="todayh">오늘의 120분</h2>
+    <div class="sched" id="sched"></div>
+    <div class="menu" id="menu"></div>
   </div>
 </section>
 
-<!-- ===================== 참가자: 진행 화면 ===================== -->
-<section id="play" class="wrap hidden">
-  <div class="top"><h1 id="playTitle" style="font-size:16px;color:var(--sub)"></h1><span class="badge" id="modeBadge2"></span></div>
-  <div class="card">
-    <div class="me">
-      <div class="num" id="myNum"></div>
-      <div style="flex:1">
-        <b id="myName" style="font-size:18px"></b>
-        <div class="muted" id="myProg"></div>
-      </div>
-      <button class="btn ghost small" id="leaveBtn">번호 바꾸기</button>
-    </div>
-    <div class="bar"><i id="myBar" style="width:0"></i></div>
+<section class="band sec" id="s1">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">01</span><h2>웹앱 체험하기</h2></div>
+    <p class="lead">아래 앱은 모두 AI에게 우리말로 부탁해서 만든 파일 하나짜리 웹앱입니다. 직접 눌러 보세요. 오늘 만들 것도 이 정도 크기입니다.</p>
+    <div class="tabs" role="tablist" id="demoTabs"></div>
+    <div class="frame"><iframe id="demoFrame" title="예제 웹앱 미리보기" src="examples/1-random-picker.html"></iframe></div>
+    <p class="note" id="demoNote"></p>
   </div>
-  <div class="now" id="nowBox"></div>
-  <p class="muted" style="margin:4px 2px">한 단계를 마치면 <b>다 했어요</b>를 눌러 주세요. 강사 화면에 바로 보입니다. 자세한 방법은 <a id="siteLink" target="_blank" rel="noopener">연수 홈페이지</a>에 있어요.</p>
-  <ul class="steps" id="stepList"></ul>
-  <button class="helpfab" id="helpBtn">🙋 도와주세요</button>
 </section>
 
-<!-- ===================== 강사 화면 ===================== -->
-<section id="host" class="wrap hidden">
-  <div class="top">
-    <h1>강사 화면 <span class="muted" id="hostRoom" style="font-weight:400;font-size:14px"></span></h1>
-    <div style="display:flex;gap:8px;align-items:center">
-      <span class="badge" id="countBadge"></span>
-      <span class="badge" id="modeBadge3"></span>
+<section class="band sec" id="s2">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">02</span><h2>웹앱의 기초</h2></div>
+    <p class="lead">웹앱은 브라우저에서 열리는 프로그램입니다. 오늘 만드는 웹앱은 <b>index.html 파일 하나</b> 안에 세 가지가 함께 들어 있습니다.</p>
+    <div class="grid3">
+      <div class="card"><h3>HTML · 뼈대</h3><p>제목, 버튼, 입력 칸처럼 화면에 무엇이 있는지 적습니다.</p><code>&lt;button&gt;뽑기&lt;/button&gt;</code></div>
+      <div class="card"><h3>CSS · 옷</h3><p>색, 글씨 크기, 배치처럼 어떻게 보이는지 정합니다.</p><code>button { color: white; }</code></div>
+      <div class="card"><h3>JavaScript · 두뇌</h3><p>버튼을 누르면 무슨 일이 일어나는지 생각하고 움직입니다.</p><code>Math.random()</code></div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><h3>바이브 코딩이란</h3><p>코드를 직접 쓰지 않고, 만들고 싶은 것을 AI에게 말로 설명하고, 결과를 보며 다시 말로 고치는 방식입니다. 선생님이 하는 일은 세 가지뿐입니다.</p><p><b>부탁하기 → 확인하기 → 고쳐 달라고 하기</b></p></div>
+      <div class="card"><h3>복잡한 앱도 같은 원리</h3><p>출결 관리, 퀴즈 대회, 시뮬레이션도 결국 작은 기능을 하나씩 덧붙인 결과입니다. 오늘은 발표자 뽑기 하나를 6단계로 키우면서 그 과정을 직접 겪어 봅니다.</p></div>
+    </div>
+    <h3 style="margin:26px 0 4px">한 장으로 보는 비유: 그림을 그려 전시회 열기</h3>
+    <p class="note" style="margin:0">오늘 하는 일은 모두 이 한 가지 비유로 설명됩니다. <b>index.html은 그림, 배포 서비스는 누구나 볼 수 있는 전시장 벽, 주소는 그 전시장의 위치</b>입니다.</p>
+    <ol class="route">
+      <li><b>주문하기</b><small>프롬프트 보내기</small><span>화가(AI)에게 주문서를 건넵니다. 무엇을, 누구를 위해, 어떻게.</span></li>
+      <li><b>덧칠 부탁</b><small>말로 고치기</small><span>"하늘만 더 파랗게." 처음부터 다시 그리지 않고 지금 그림에 덧칠합니다.</span></li>
+      <li><b>액자에 넣기</b><small>index.html로 저장</small><span>완성된 그림을 액자에 넣어 내 손에 듭니다. 이제 화가 작업실 밖으로 가져갈 수 있습니다.</span></li>
+      <li><b>보관함에 맡기기</b><small>GitHub에 올리기</small><span>전시장 보관함에 그림을 맡기고, 언제 맡겼는지 일지에 서명합니다(Commit).</span></li>
+      <li><b>벽에 걸기</b><small>Pages 켜기 = 배포</small><span>보관한 그림을 전시장 벽에 겁니다. 누구나 와서 볼 수 있게 됩니다.</span></li>
+      <li><b>위치 알리기</b><small>주소·QR 공유</small><span>전시장 위치와 약도를 학생에게 나눠 줍니다.</span></li>
+      <li><b>그림 바꿔 걸기</b><small>고쳐서 다시 올리기</small><span>같은 액자 자리에 새 그림을 끼웁니다. 위치(주소)는 그대로입니다.</span></li>
+    </ol>
+    <p class="gallery-note"><b>배포는 그림을 그려 주는 일이 아니라, 이미 그린 그림을 걸어 주는 일입니다.</b> 그래서 그림(index.html)을 먼저 완성해 손에 들고 있어야 합니다. GitHub는 보관함과 전시장이 한곳에 있는 곳이고, Netlify·Vercel은 전시만 전문으로 하는 갤러리입니다. 어느 전시장에 걸든 그림은 같은 index.html입니다.</p>
+    <h3 style="margin:26px 0 4px">쉽게 말하면</h3>
+    <p class="note" style="margin:0">낯선 말 하나하나를 일상에 빗대어 봅니다.</p>
+    <div class="easy">
+      <div class="card"><p class="q">웹앱이 뭐예요?</p><p class="say">설치 없이 주소만 알면 열리는 앱입니다.</p><p class="why">앱스토어에서 내려받는 앱이 '교구를 사서 교실에 들여놓는 것'이라면, 웹앱은 '칠판에 주소를 적어 두면 누구나 와서 쓰는 교구'입니다.</p></div>
+      <div class="card"><p class="q">HTML · CSS · JS가 뭐예요?</p><p class="say">사람으로 치면 뼈대, 옷, 두뇌입니다.</p><p class="why">뼈대(HTML)만 있으면 서 있기만 하고, 옷(CSS)을 입히면 보기 좋아지고, 두뇌(JS)가 있어야 버튼을 누를 때 반응합니다. 세 가지를 index.html 한 파일에 같이 담습니다.</p></div>
+      <div class="card"><p class="q">왜 이름이 꼭 index.html이에요?</p><p class="say">전시장에 들어서면 정면 벽에 걸리는 대표 그림이라서입니다.</p><p class="why">주소만 치고 들어온 손님에게 인터넷은 자동으로 index.html을 먼저 보여 줍니다. 이름이 다르면 정면 벽이 비어 있어 404(그림 없음)가 납니다.</p></div>
+      <div class="card"><p class="q">바이브 코딩이 뭐예요?</p><p class="say">붓을 들지 않고, 화가에게 말로 주문하는 의뢰인이 되는 것입니다.</p><p class="why">"하늘을 더 파랗게"처럼 보고 말하면 AI가 고칩니다. 물감(코드)을 몰라도 됩니다. 다만 다 그린 그림이 맞는지 확인하는 건 의뢰인 몫입니다.</p></div>
+      <div class="card"><p class="q">[개발 조건]은 왜 붙여요?</p><p class="say">주문서의 '캔버스 한 장에, 바로 걸 수 있게 그려 주세요'입니다.</p><p class="why">이 말이 없으면 화가(AI)마다 그림을 여러 조각으로 나누거나(여러 파일), 조립식(React)으로 보내서 전시장 벽에 바로 걸 수 없습니다.</p></div>
+      <div class="card"><p class="q">학급별 저장은 어디에 돼요?</p><p class="say">그 컴퓨터의 서랍(localStorage)입니다.</p><p class="why">교실 컴퓨터 서랍에 넣은 건 그 컴퓨터에서만 꺼낼 수 있습니다. 다른 컴퓨터나 학생 휴대폰과 나누려면 '더 배우기'의 구글 시트 연동이 필요합니다.</p></div>
+    </div>
+    <h3 style="margin:26px 0 10px">AI는 달라도 결과물은 같습니다</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>구분</th><th>Claude</th><th>Gemini</th><th>ChatGPT</th></tr></thead>
+      <tbody>
+        <tr><td>만드는 곳</td><td>아티팩트(오른쪽 미리보기 창)</td><td>캔버스(입력창 + 또는 '도구' 메뉴에서 켜기)</td><td>채팅 코드 블록, 캔버스로 열리기도 함</td></tr>
+        <tr><td>말로 고치기</td><td>가능</td><td>가능</td><td>가능</td></tr>
+        <tr><td>무료 계정 실습</td><td>가능(사용량 한도 있음)</td><td>가능(사용량 한도 있음)</td><td>가능(사용량 한도 있음)</td></tr>
+        <tr><td>오늘의 쓰임</td><td>강사 시연</td><td>참가자 실습</td><td>참가자 실습</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">세 AI 모두 마지막에는 <b>index.html</b> 파일 하나를 받아 GitHub Pages에 올립니다. 그래서 AI 사용법을 따로 배울 필요가 없습니다.</p>
+  </div>
+</section>
+
+<section class="band sec" id="s3">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">03</span><h2>첫 웹앱 만들기</h2></div>
+    <p class="lead">아래 공통 프롬프트를 복사해 내가 쓰는 AI에 그대로 붙여 넣습니다. 가장 중요한 부분은 <span style="color:var(--coral);font-weight:800">[개발 조건]</span>입니다. 이 조건이 있어야 어느 AI든 같은 형태의 파일이 나옵니다.<span class="meta">화가가 셋(Claude·Gemini·ChatGPT)이어도 주문서가 같으면, 모두 같은 크기의 캔버스 한 장(index.html)을 받습니다.</span></p>
+    <div class="prompt"><span class="tag">실습 1. 나의 첫 웹앱 · 공통 프롬프트</span><button class="btn copy" data-copy="p-first">복사</button><pre id="p-first"></pre></div>
+    <h3 style="margin:24px 0 10px">내가 쓰는 AI에서는</h3>
+    <div class="tabs" role="tablist" id="aiTabs"></div>
+    <ol class="steps-list" id="aiSteps"></ol>
+    <h3 style="margin:30px 0 4px">하나의 웹앱이 자라는 6단계</h3>
+    <p class="note" style="margin-bottom:6px">단계를 누르면 그 단계의 완성본이 열립니다. 앞 단계에서 막혀도 완성본을 받아 다음 단계부터 함께하면 됩니다.</p>
+    <div class="ladder" role="tablist" id="ladder"></div>
+    <div class="stepview">
+      <div>
+        <h3 id="stTitle"></h3>
+        <p id="stLearn" class="note" style="margin:4px 0 10px"></p>
+        <div class="prompt"><span class="tag" id="stTag">이 단계로 만드는 말</span><button class="btn copy" data-copy="stPrompt">복사</button><pre id="stPrompt"></pre></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn main" id="stCode">완성 코드 복사</button>
+          <button class="btn" id="stDown">index.html 내려받기</button>
+        </div>
+        <p class="note" id="stHint"></p>
+      </div>
+      <div class="frame"><iframe id="stFrame" title="단계별 완성본 미리보기" src="steps/step1.html"></iframe></div>
     </div>
   </div>
+</section>
 
-  <div id="hostLogin" class="card hidden" style="max-width:440px;margin:40px auto;text-align:center">
-    <h2 style="margin-top:0">강사 로그인</h2>
-    <p class="muted">설정에 적은 강사 구글 계정으로 로그인해야 현황판이 열립니다.</p>
-    <button class="btn" id="googleBtn">구글 계정으로 로그인</button>
-    <p class="muted" id="loginMsg"></p>
+<section class="band sec" id="s4">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">04</span><h2>웹앱 업그레이드</h2></div>
+    <p class="lead">같은 대화창에 이어서 말하면 됩니다. 쉽게 말하면 <b>화가에게 "하늘만 조금 더 파랗게"라고 덧칠을 부탁하는 것</b>이라서, 처음부터 다시 주문하지 않고 지금 그림에서 하나씩 고칩니다. 한 번에 한두 개씩, "예쁘게" 대신 "글씨를 두 배로"처럼 구체적으로 말할수록 잘 됩니다. 매번 끝에 <b>"전체 코드를 생략 없이 줘"</b>를 붙이면 저장할 때 편합니다.</p>
+    <div class="grid2">
+      <div><h3 style="margin-bottom:6px">디자인 바꾸기</h3><div id="designP"></div></div>
+      <div><h3 style="margin-bottom:6px">기능 더하기</h3><div id="featP"></div></div>
+    </div>
   </div>
+</section>
 
-  <div id="hostMain" class="hidden">
-    <div class="ctrl">
-      <div class="card">
-        <h3>👀 앞을 봐 주세요</h3>
-        <input id="lookText" value="앞을 봐 주세요">
-        <button class="lookbtn" id="lookBtn">참가자 화면 가리기</button>
-        <div class="presets" id="lookPresets"></div>
+<section class="band sec" id="s5">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">05</span><h2>인터넷에 배포하기</h2></div>
+    <p class="lead">GitHub Pages는 무료 계정의 공개 저장소로 웹사이트를 열어 주는 서비스입니다. 파일 하나를 올리면 <b>https://아이디.github.io/저장소이름/</b> 주소가 생깁니다.</p>
+    <h3 style="margin:8px 0 4px">왜 굳이 GitHub에 올릴까요?</h3>
+    <p style="margin:0 0 12px;max-width:46em">AI에도 공유 링크가 있습니다. 동료 선생님께 "이런 거 만들었어요" 하고 빨리 보여 줄 때는 그걸로 충분합니다. 하지만 <b>AI 공유 링크는 그림을 화가 작업실에 둔 채 손님을 작업실로 부르는 것</b>이고, <b>GitHub Pages는 그림을 액자에 넣어 내 전시장 벽에 거는 것</b>입니다. 작업실 주인(AI 회사)이 규칙을 바꾸거나 내가 대화를 지우면 그림을 볼 수 없게 되지만, 내 전시장에 건 그림은 내가 떼지 않는 한 그대로입니다.</p>
+    <div class="scroll"><table class="cmp stack">
+      <thead><tr><th>비교</th><th>ChatGPT 공유 링크</th><th>Gemini 캔버스 공유</th><th>Claude 공유</th><th>GitHub Pages</th></tr></thead>
+      <tbody>
+        <tr><td data-l="비교">고친 뒤 반영</td><td data-l="ChatGPT">공유한 순간의 대화를 찍은 사진. 이어서 고친 내용은 '링크 업데이트'를 다시 눌러야 들어감</td><td data-l="Gemini">공식 도움말에 자동 반영 안내가 없음. 고친 뒤 다시 공유해 확인하는 게 안전</td><td data-l="Claude">공식 도움말에 자동 반영 안내가 없음</td><td class="gh" data-l="GitHub">같은 이름으로 다시 올리면 같은 주소에 1~2분 뒤 반영</td></tr>
+        <tr><td data-l="비교">열리는 화면</td><td data-l="ChatGPT">ChatGPT 대화 화면 안</td><td data-l="Gemini">gemini.google.com 화면 안. Gemini 모바일 앱에서는 안 열림</td><td data-l="Claude">claude.ai 화면 안</td><td class="gh" data-l="GitHub">내 앱만 화면 가득</td></tr>
+        <tr><td data-l="비교">누가 열 수 있나</td><td data-l="ChatGPT">링크를 가진 누구나(개인 계정)</td><td data-l="Gemini">링크를 가진 누구나. 학교·회사 계정은 관리자가 링크 공유를 꺼 둘 수 있음</td><td data-l="Claude">무료 플랜은 공유 방법이 제한적. 학교·회사 계정은 관리자 설정에 따름</td><td class="gh" data-l="GitHub">누구나, 로그인 없이</td></tr>
+        <tr><td data-l="비교">조심할 점</td><td data-l="ChatGPT">대화를 지우면 링크도 사라짐</td><td data-l="Gemini">링크를 가진 사람은 앱 데이터를 보고 고칠 수도 있음. 활동 기록이 자동 삭제되면 링크도 사라짐</td><td data-l="Claude">2026년 9월에 공유 방식이 한 번 바뀜</td><td class="gh" data-l="GitHub">공개 저장소라 코드가 공개됨. 학생 정보는 넣지 않기</td></tr>
+        <tr><td data-l="비교">여러 앱 모으기</td><td data-l="ChatGPT">대화마다 따로</td><td data-l="Gemini">대화마다 따로</td><td data-l="Claude">앱마다 따로</td><td class="gh" data-l="GitHub">저장소 하나에 모아 메뉴판으로(06)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">2026년 12월 6일, 각 서비스 공식 도움말 기준입니다. AI 서비스의 공유 정책은 올해에도 여러 번 바뀌었습니다(ChatGPT 캔버스는 2026년 5월부터 이전 모델에서만 제공).</p>
+    <div class="verdict">
+      <div class="card"><h3>동료에게 빨리 보여 줄 때</h3><p style="margin:0">AI 공유 링크로 충분합니다. 만든 그 자리에서 바로 보낼 수 있습니다.</p></div>
+      <div class="card" style="border-color:var(--coral)"><h3>학생이 계속 쓸 수업 도구</h3><p style="margin:0">GitHub Pages에 올립니다. 학생은 AI 계정이 없어도, 나이 제한과 상관없이, 어떤 기기에서든 주소 하나로 엽니다. 학기 내내 같은 주소입니다.</p></div>
+    </div>
+    <h3 style="margin:30px 0 4px">쉽게 말하면</h3>
+    <div class="easy" style="margin-bottom:24px">
+      <div class="card"><p class="q">GitHub가 뭐예요?</p><p class="say">그림 보관함과 전시장이 한곳에 있는 건물입니다.</p><p class="why">그림을 맡기면 언제 무엇을 바꿨는지 보관 일지(Commit 기록)까지 남습니다. 저장소(repository)는 보관함 안의 내 칸 하나입니다.</p></div>
+      <div class="card"><p class="q">GitHub Pages는요?</p><p class="say">보관함의 그림을 벽에 거는 일입니다.</p><p class="why">Settings → Pages가 "이 그림을 걸어 주세요" 버튼입니다. 걸고 나면 위치(주소)를 아는 누구나 볼 수 있습니다.</p></div>
+      <div class="card"><p class="q">왜 Public이어야 해요?</p><p class="say">무료 전시장은 문이 열린 전시장이라서입니다.</p><p class="why">무료 계정은 누구나 들어오는 전시장만 쓸 수 있고, 그림 뒷면(코드)까지 보입니다. 그래서 학생 실명이나 성적은 넣지 않습니다.</p></div>
+      <div class="card"><p class="q">Commit changes는요?</p><p class="say">보관 일지에 서명하기입니다.</p><p class="why">"이 그림을 오늘 맡깁니다"라고 적는 단계입니다. 서명해야 실제로 보관되고, 나중에 예전 그림으로 되돌릴 수도 있습니다.</p></div>
+      <div class="card"><p class="q">Netlify·Vercel은요?</p><p class="say">전시만 전문으로 하는 갤러리입니다.</p><p class="why">보관함 없이 그림을 바로 벽에 걸어 줍니다. GitHub가 막힐 때 비상구로 씁니다. 그림은 똑같이 index.html입니다.</p></div>
+      <div class="card"><p class="q">주소와 QR은요?</p><p class="say">전시장 위치와 약도입니다.</p><p class="why">학생은 그림을 받아 가는 게 아니라 위치를 알고 찾아와서 봅니다. 그래서 그림을 바꿔 걸어도 학생은 같은 주소로 새 그림을 봅니다.</p></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-bottom:10px">① index.html 파일로 저장하기</h3>
+        <ol class="steps-list">
+          <li>AI 화면에서 코드를 전부 복사합니다. Claude는 아티팩트 오른쪽 위 복사·다운로드, Gemini는 캔버스 오른쪽 위 '코드'에서 Ctrl+A → Ctrl+C, ChatGPT는 코드 블록의 '복사'.<span class="meta">화가 작업실에서 그림을 통째로 받아 듭니다.</span></li>
+          <li>메모장을 열어 붙여 넣습니다.<span class="meta">빈 액자에 그림을 넣습니다.</span></li>
+          <li>파일 → 다른 이름으로 저장. 파일 형식은 <b>모든 파일</b>, 이름은 <code>index.html</code>, 인코딩은 <b>UTF-8</b>.<span class="meta">액자 뒤에 '대표 그림(index.html)'이라고 이름표를 붙입니다.</span></li>
+          <li>저장한 파일을 더블클릭해 크롬에서 열리는지 확인합니다.<span class="meta">걸기 전에 내 책상에 세워 보고 잘 보이는지 확인합니다.</span></li>
+        </ol>
+        <h3 style="margin:22px 0 10px">② GitHub에 올리기</h3>
+        <ol class="steps-list">
+          <li>github.com 로그인 → 오른쪽 위 <b>+</b> → <b>New repository</b>.<span class="meta">전시장 보관함에 내 칸을 하나 만듭니다.</span></li>
+          <li>Repository name에 영어 소문자로 이름(예: <code>picker</code>), <b>Public</b> 선택 → <b>Create repository</b>.<span class="meta">칸 이름을 정하고, 누구나 들어올 수 있는 열린 전시장으로 정합니다.</span></li>
+          <li>화면의 <b>uploading an existing file</b> 링크 → index.html을 끌어다 놓기 → <b>Commit changes</b>.<span class="meta">그림을 보관함에 맡기고, 보관 일지에 서명합니다(Commit).</span></li>
+          <li><b>Settings</b> → 왼쪽 <b>Pages</b> → Branch를 <b>main</b>, 폴더 <b>/(root)</b> → <b>Save</b>.<span class="meta">보관한 그림을 전시장 벽에 겁니다. 이것이 배포입니다.</span></li>
+          <li>1~2분 뒤 Pages 화면 위에 뜨는 주소를 눌러 확인합니다. 고칠 때는 Add file → Upload files로 같은 이름 파일을 다시 올리면 덮어써집니다.<span class="meta">전시장 위치(주소)가 생겼습니다. 고칠 때는 같은 액자에 새 그림을 바꿔 끼웁니다.</span></li>
+        </ol>
       </div>
-      <div class="card">
-        <h3>✋ 이해도 체크</h3>
-        <input id="checkText" placeholder="질문">
-        <div class="presets" id="checkPresets"></div>
-        <div style="display:flex;gap:8px">
-          <button class="btn" id="checkBtn" style="flex:1">참가자에게 보내기</button>
-          <button class="btn ghost" id="checkClose">닫기</button>
+      <div>
+        <div class="card">
+          <h3>내 주소 만들기</h3>
+          <p>GitHub 아이디와 저장소 이름을 넣으면 주소와 QR코드가 나옵니다. 학생들에게 이 QR을 보여 주면 됩니다.<span class="meta">주소는 전시장 위치, QR은 그 위치를 찍어 주는 약도입니다.</span></p>
+          <div class="addr"><input type="text" id="ghId" placeholder="GitHub 아이디" autocomplete="off"><input type="text" id="ghRepo" placeholder="저장소 이름" value="picker" autocomplete="off"></div>
+          <div class="url" id="ghUrl">https://아이디.github.io/picker/</div>
+          <div class="row" style="margin:12px 0"><button class="btn" id="ghCopy">주소 복사</button></div>
+          <div id="qr" hidden></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>자주 막히는 곳</h3>
+          <p><b>404가 나와요</b> → 1~2분 더 기다린 뒤 새로고침. 파일 이름이 정확히 소문자 index.html인지 확인.</p>
+          <p><b>예전 화면이 나와요</b> → Ctrl+F5로 새로고침.</p>
+          <p style="margin:0"><b>Pages 메뉴에 주소가 없어요</b> → 저장소가 Public인지 확인.</p>
+        </div>
+        <div class="card" style="margin-top:14px;border-color:var(--coral)">
+          <h3>GitHub가 정말 막힐 때만: Netlify Drop</h3>
+          <p>오늘 배포는 GitHub로 합니다. GitHub 가입이 끝내 안 되거나 학교망에서 막힐 때만 이 비상구를 씁니다.<span class="meta">보관함 없이 그림만 바로 걸어 주는 전시 전문 갤러리입니다.</span></p>
+          <ol class="steps-list">
+            <li><a href="https://app.netlify.com/drop">app.netlify.com/drop</a>을 열고 <b>Drop files to deploy</b> 상자에 끌어다 놓습니다. 이미지 같은 다른 파일이 있으면 index.html만이 아니라 <b>폴더째</b> 올립니다(GitHub에 있던 것은 Code → Download ZIP으로 받아 풀어서).</li>
+            <li>화면 위에 이메일 인증 안내 띠가 보이면 무료 가입과 이메일 인증을 끝냅니다.</li>
+            <li>새 사이트는 처음엔 비공개입니다. 공유 창에서 <b>Public</b>을 골라야 학생이 열 수 있습니다(무료 계정 기준. 유료 Pro는 비밀번호 공개 선택지가 따로 있음).</li>
+            <li>netlify.app으로 끝나는 주소를 확인합니다. 고칠 때는 그 사이트 화면에 폴더를 다시 끌어다 놓으면 같은 주소에 반영됩니다.</li>
+          </ol>
         </div>
       </div>
     </div>
+    <p class="note">공개 저장소와 Pages 주소는 누구나 볼 수 있습니다. 학생 실명이나 성적은 코드에 넣지 않습니다.</p>
+  </div>
+</section>
 
-    <div class="card panel hidden" id="tallyPanel">
-      <h3 id="tallyQ"></h3>
-      <div class="tally" style="margin-top:10px">
-        <div class="a-done">다 만들었어요<b id="tDone">0</b></div>
-        <div class="a-doing">하는 중이에요<b id="tDoing">0</b></div>
-        <div class="a-lost">모르겠어요<b id="tLost">0</b></div>
-        <div class="t-none">아직 답 안 함<b id="tNone">0</b></div>
-      </div>
-    </div>
-
-    <div class="ctrl">
-      <div class="card">
-        <h3>📍 지금 함께 하는 단계</h3>
-        <select id="stageSel"></select>
-        <p class="muted" style="margin:0">고르면 참가자 화면 위쪽 파란 띠에 보입니다.</p>
-      </div>
-      <div class="card">
-        <h3>📊 단계별 인원</h3>
-        <div class="dist" id="dist"></div>
-      </div>
-    </div>
-
-    <div class="card panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-        <h3>참가자 현황 <span class="muted" style="font-weight:400">카드를 누르면 도움 처리·자리 비우기</span></h3>
-        <div style="display:flex;gap:6px">
-          <button class="btn ghost small hidden" id="fakeBtn">가짜 참가자 채우기</button>
-          <button class="btn ghost small" id="resetBtn">새로 시작(모두 비우기)</button>
+<section class="band sec" id="s6">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">06</span><h2>나만의 홈페이지</h2></div>
+    <p class="lead">웹앱이 여러 개가 되면 저장소 하나에 모으고, 첫 화면(index.html)을 메뉴판으로 만듭니다. 쉽게 말하면 <b>전시실 하나에 그림 여러 점을 걸고, 입구에 작품 안내도(index.html)를 붙여 두는 것</b>입니다. 학생에게는 전시실 위치 하나만 알려 주면 됩니다.</p>
+    <div class="grid2">
+      <div>
+        <div class="tree" aria-label="저장소 폴더 구성 예시"><b>내 저장소 (예: class-tools)</b>
+          <div>index.html ← 메뉴판(새로 만듦)</div>
+          <div>picker.html ← 발표자 뽑기 (예전 index.html 이름 바꾸기)</div>
+          <div>timer.html ← 수업 타이머</div>
+          <div>quiz.html ← 복습 퀴즈</div>
         </div>
+        <p class="note">각 앱은 https://아이디.github.io/class-tools/timer.html 처럼 열리고, 메뉴판은 주소 끝에 파일 이름이 없어도 열립니다.</p>
       </div>
-      <div class="grid" id="seatGrid"></div>
-    </div>
-
-    <div class="card panel">
-      <h3>참가자 입장 주소</h3>
-      <p class="joinurl" id="joinUrl"></p>
+      <div class="prompt" style="margin:0"><span class="tag">메뉴판 만들기</span><button class="btn copy" data-copy="p-home">복사</button><pre id="p-home"></pre></div>
     </div>
   </div>
 </section>
 
-<!-- ===================== 덮개 ===================== -->
-<div class="overlay look hidden" id="lookOv">
-  <div class="eyes">👀</div>
-  <h2 id="lookMsg">앞을 봐 주세요</h2>
-  <p>강사 선생님이 화면을 열어 주면 다시 이어서 할 수 있어요.</p>
-</div>
-<div class="overlay check hidden" id="checkOv">
-  <div class="card">
-    <div class="muted">강사 선생님의 질문</div>
-    <h2 id="checkQ"></h2>
-    <div class="ans">
-      <button class="a-done" data-a="done">✅ 다 만들었어요</button>
-      <button class="a-doing" data-a="doing">⏳ 하는 중이에요</button>
-      <button class="a-lost" data-a="lost">❓ 모르겠어요</button>
-    </div>
-    <p class="muted" style="margin:12px 0 0">답을 바꾸고 싶으면 다른 버튼을 누르면 됩니다.</p>
+<section class="band sec" id="s7">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">07</span><h2>프롬프트 자료실</h2></div>
+    <p class="lead">복사 버튼을 누르면 [개발 조건]이 자동으로 붙습니다. 내 학년과 단원으로 고쳐서 쓰세요.</p>
+    <div class="chips" id="libChips"></div>
+    <div class="lib" id="lib"></div>
   </div>
-</div>
+</section>
 
+<section class="band sec" id="s8">
+  <div class="wrap">
+    <div class="sec-head"><span class="n">08</span><h2>오류 해결 센터</h2></div>
+    <p class="lead">코드를 직접 고치지 마세요. 무엇이 어떻게 안 되는지 그대로 말하면 AI가 고칩니다. 오류 문구가 보이면 그대로 복사해 붙여 넣습니다.</p>
+    <div class="scroll"><table class="stack" id="errTable"><thead><tr><th>이럴 때</th><th>이렇게 하세요</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band sec" id="more">
+  <div class="wrap">
+    <div class="sec-head"><h2>더 배우기</h2></div>
+    <p class="lead">연수에서는 다루지 않지만, 같은 원리로 이어지는 다음 단계입니다.</p>
+    <details><summary>구글 스프레드시트로 학생 응답 받기 (심화)</summary><p>퀴즈 결과를 내 구글 시트에 한 줄씩 쌓을 수 있습니다. 개인 구글 계정으로 시트를 만들고, 확장 프로그램 → Apps Script에 AI가 준 doPost 코드를 붙여 '웹 앱'으로 배포(액세스: 모든 사용자)한 뒤, 그 주소로 결과를 보내도록 웹앱을 고칩니다. AI 미리보기 창 안에서는 외부 전송이 막혀 있으므로 GitHub Pages에 올린 뒤에 확인합니다.</p><div class="prompt"><span class="tag">시작하는 말</span><button class="btn copy" data-copy="p-sheet">복사</button><pre id="p-sheet">내 퀴즈 웹앱에서 학생이 다 풀면 번호, 점수, 제출 시간이 구글 시트에 한 줄씩 쌓이게 하고 싶어.
+1. 구글 시트 Apps Script에 붙여넣을 코드(doPost)를 줘.
+2. 웹 앱으로 배포하는 방법을 순서대로 쉽게 알려 줘.
+3. 배포 주소를 알려 주면 퀴즈 코드를 어떻게 고칠지도 알려 줘.</pre></div></details>
+    <details><summary>교과별 시뮬레이션 만들기</summary><p>물체의 운동, 확률 실험, 생태계 먹이사슬처럼 값을 바꾸며 관찰하는 앱도 같은 방식으로 만듭니다. "슬라이더로 ○○을 바꾸면 그림이 바로 바뀌게"를 넣어 부탁해 보세요.</p></details>
+    <details><summary>후속 연수: Firebase·Supabase, API 연동</summary><p>여러 학생의 데이터를 실시간으로 모으거나 로그인이 필요한 앱은 데이터베이스 서비스와 API가 필요합니다. 오늘 배운 index.html 구조 위에 그대로 덧붙이는 방식입니다.</p></details>
+    <details><summary>연수 전 준비물</summary><p>개인 노트북과 크롬 브라우저, 생성형 AI 계정 1개(Claude·Gemini·ChatGPT 중 아무거나, 유료 구독 필요 없음), GitHub 무료 계정(가입과 이메일 인증까지 미리 완료).</p></details>
+  </div>
+</section>
+
+<footer class="band board"><div class="wrap">AI가 만든 내용과 정답은 꼭 확인하고 쓰세요. 학생 실명·성적·연락처는 AI 대화창과 공개 저장소에 넣지 않습니다. AI 서비스는 연령 제한이 있으므로 학생은 선생님이 만든 웹앱을 주소로 씁니다.</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-/* ============================================================
-   연수 단계 (연수 홈페이지 01~06과 같은 순서)
-   sec: 홈페이지 메뉴 번호, t: 이름, d: 짧은 설명
-   ============================================================ */
-const STEPS = [
-  {sec:'01', t:'웹앱 체험하기',        d:'예시 앱을 눌러 보고, 오늘 만들 크기 느껴 보기'},
-  {sec:'03', t:'① 번호 뽑기',          d:'AI에게 첫 주문서를 보내 버튼 하나짜리 뽑기 만들기'},
-  {sec:'03', t:'② 학생 수 입력',       d:'우리 반 학생 수만큼만 뽑히게 덧칠하기'},
-  {sec:'03', t:'③ 중복 방지·초기화',   d:'한 번 뽑힌 번호는 다시 안 나오게'},
-  {sec:'03', t:'④ 룰렛과 소리',        d:'두근두근 돌아가는 효과 더하기'},
-  {sec:'03', t:'⑤ 학급별 저장',        d:'반마다 따로 기억하게 하기'},
-  {sec:'04', t:'디자인·기능 고치기',   d:'색·글꼴·내가 원하는 기능 한 가지 더하기'},
-  {sec:'05', t:'index.html로 저장',    d:'완성한 그림을 액자에 넣기'},
-  {sec:'05', t:'GitHub에 올리기',      d:'보관함에 맡기고 일지에 서명(Commit)'},
-  {sec:'05', t:'Pages 켜기',           d:'전시장 벽에 걸기'},
-  {sec:'05', t:'내 주소 열어 보기',    d:'아이디.github.io/저장소이름/ 이 열리면 성공!'},
-  {sec:'06', t:'나만의 홈페이지 (선택)', d:'여러 앱을 한 홈페이지로 묶기'}
+{
+const COND = `[개발 조건]
+- HTML, CSS, JavaScript를 하나의 index.html 파일에 작성해 줘.
+- React, npm, 외부 API, 서버를 사용하지 마.
+- 별도의 프로그램 설치 없이 브라우저에서 실행되게 해 줘.
+- GitHub Pages에 바로 배포할 수 있도록 만들어 줘.
+- 생략 없이 전체 코드를 제공해 줘.`;
+const FIRST = `나는 코딩을 전혀 모르는 학교 교사야.
+
+수업 시간에 사용할 랜덤 발표자 뽑기 웹앱을 만들어 줘.
+
+[기능]
+- 학생 수를 입력할 수 있게 해 줘.
+- 버튼을 누르면 학생 번호를 무작위로 뽑아 줘.
+- 이미 뽑힌 번호는 제외해 줘.
+- 초기화 버튼을 만들어 줘.
+
+[디자인]
+- 전자칠판에서 잘 보이도록 글씨를 크게 해 줘.
+- 깔끔하고 세련된 디자인으로 만들어 줘.
+
+` + COND;
+
+const SCHED = [
+  ['0–10', '내가 만든 교육용 웹앱 소개', '시연'],
+  ['10–20', '웹앱의 원리와 바이브 코딩', '설명'],
+  ['20–40', '첫 번째 웹앱 만들기', '공통 실습'],
+  ['40–55', '디자인과 기능 더하기', '개별 실습'],
+  ['55–60', '휴식', ''],
+  ['60–85', 'GitHub Pages 배포', '공통 실습'],
+  ['85–105', '나만의 교과 웹앱', '선택 실습'],
+  ['105–115', '여러 웹앱을 홈페이지로', '강사 시연'],
+  ['115–120', '결과물 공유와 정리', '발표']
 ];
-const GROUPS = {'01':'01 웹앱 체험','03':'03 첫 웹앱 · 발표자 뽑기','04':'04 업그레이드','05':'05 인터넷에 배포하기','06':'06 나만의 홈페이지'};
-const LOOK_PRESETS = ['앞을 봐 주세요','잠깐 손 떼고 화면 봐 주세요','쉬는 시간이에요 ☕ 5분 뒤에 만나요'];
-const ANS_LABEL = {done:'다 만들었어요', doing:'하는 중이에요', lost:'모르겠어요'};
+const MENU = [
+  ['s1','01','웹앱 체험하기','실제 수업 활용 사례'],
+  ['s2','02','웹앱의 기초','HTML · CSS · JS'],
+  ['s3','03','첫 웹앱 만들기','공통 프롬프트 실습'],
+  ['s4','04','웹앱 업그레이드','디자인과 기능 추가'],
+  ['s5','05','인터넷에 배포하기','GitHub 단계별 안내'],
+  ['s6','06','나만의 홈페이지','여러 웹앱 연결하기'],
+  ['s7','07','프롬프트 자료실','교과별 · 기능별 예제'],
+  ['s8','08','오류 해결 센터','막혔을 때 해결 방법']
+];
+const DEMOS = [
+  ['examples/1-random-picker.html','발표자 뽑기','이름을 넣고 뽑기. 한 번 뽑힌 학생 제외, 뽑힌 순서 기록.'],
+  ['examples/2-class-timer.html','수업 타이머','1·3·5·10분 버튼, 10초 남으면 빨간색, 끝나면 소리.'],
+  ['examples/3-group-maker.html','모둠 편성기','모둠 수나 인원으로 나누고, 결과를 복사해 메신저에 붙이기.'],
+  ['examples/4-quiz.html','우리 반 퀴즈','문제를 한 줄씩 넣으면 4지선다 퀴즈가 되고 점수가 나옴.']
+];
+const AIS = {
+  Claude: ['claude.ai에서 새 채팅을 엽니다.','공통 프롬프트를 붙여 넣고 보냅니다.','오른쪽 아티팩트 창에서 바로 실행됩니다. 안 열리면 "아티팩트로 보여 줘"를 덧붙입니다.','아티팩트 오른쪽 위에서 복사하거나 다운로드합니다. 무료 사용량 한도에 걸리면 코드를 복사해 Gemini에서 "이 코드에서 이어서 고칠 거야"로 계속합니다.'],
+  Gemini: ['gemini.google.com에서 새 채팅을 엽니다.','입력창의 + (또는 \'도구\') 메뉴에서 캔버스를 켭니다. 켜지 않으면 코드가 글로만 나옵니다.','공통 프롬프트를 붙여 넣고 보내면 오른쪽 캔버스에 앱이 실행됩니다. 코드만 보이면 \'미리보기\'를 누릅니다.','캔버스 오른쪽 위 \'코드\'를 누르고 Ctrl+A → Ctrl+C로 전부 복사합니다.'],
+  ChatGPT: ['chatgpt.com에서 새 채팅을 엽니다.','공통 프롬프트를 붙여 넣고 보냅니다.','코드가 캔버스로 열리면 \'미리 보기\'로 실행해 봅니다. 채팅 안 코드 블록으로만 나오면 바로 저장해서 크롬으로 엽니다.','코드 블록 오른쪽 위 \'복사\'를 누릅니다. 코드가 중간에 끊기면 "이어서 계속 써 줘"라고 말합니다.']
+};
+const STEPS = [
+  {t:'번호 뽑기',l:'기본 기능 구현',p:'30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 만들어 줘. 번호는 화면 가운데에 아주 크게 보여 줘.',h:'가장 작은 앱입니다. 버튼 하나, 숫자 하나.'},
+  {t:'학생 수 입력',l:'사용자 입력',p:'학생 수를 입력하는 칸을 넣고, 입력한 숫자 안에서만 뽑게 해 줘.',h:'입력 칸 하나로 우리 반 어디서나 쓰는 앱이 됩니다.'},
+  {t:'중복 방지',l:'조건 설정',p:'이미 뽑힌 번호는 다시 안 나오게 하고, 뽑힌 번호를 아래에 순서대로 보여 줘. 처음부터 다시 하는 초기화 버튼도 넣어 줘.',h:'공통 프롬프트로 만들면 여기까지 한 번에 나옵니다.'},
+  {t:'룰렛과 소리',l:'디자인과 애니메이션',p:'뽑기를 누르면 숫자가 룰렛처럼 빠르게 바뀌다가 점점 느려지며 멈추게 해 줘. 바뀔 때 똑딱 소리, 멈출 때 딩동 소리가 나게 하고, 소리 켜기 체크박스를 넣어 줘.',h:'소리가 안 나면 화면을 한 번 클릭한 뒤 다시 눌러 보세요.'},
+  {t:'학급별 저장',l:'데이터 저장',p:'학급을 여러 개 만들 수 있게 해 줘. 학급마다 학생 수와 뽑힌 번호를 브라우저(localStorage)에 저장해서, 창을 닫았다 열어도 그대로 남게 해 줘.',h:'저장은 그 컴퓨터의 그 브라우저에만 남습니다. 미리보기 창에서는 저장이 막힐 수 있어요.'},
+  {t:'인터넷 배포',l:'GitHub Pages',p:'',h:'완성된 그림(5단계 파일)을 index.html 액자에 넣어 전시장 벽에 거는 단계입니다. 05 배포하기 순서대로 올립니다.'}
+];
+const DESIGN = [
+  ['색 바꾸기','배경은 진한 남색, 버튼은 노란색으로 바꿔 줘.'],
+  ['글씨 크게','뽑힌 번호를 지금보다 두 배 크게 해서 교실 뒤에서도 보이게 해 줘.'],
+  ['전체 화면','\'전체 화면\' 버튼을 넣어서 누르면 화면 가득 보이게 해 줘.'],
+  ['축하 효과','번호가 뽑히면 색종이 폭죽이 터지게 해 줘.'],
+  ['모바일','휴대폰에서도 버튼이 크고 화면이 잘 맞게 해 줘.']
+];
+const FEAT = [
+  ['여러 명 뽑기','한 번에 뽑을 인원 수를 고르는 칸을 넣어 줘.'],
+  ['이름으로','번호 대신 학생 이름을 줄마다 붙여 넣으면 이름으로 뽑게 해 줘.'],
+  ['제외 번호','결석한 번호를 쉼표로 적으면 그 번호는 빼고 뽑게 해 줘.'],
+  ['모둠 뽑기','번호 대신 1모둠~6모둠 중에서 뽑는 모드를 추가해 줘.'],
+  ['기록 복사','뽑힌 순서를 한 줄로 복사하는 버튼을 넣어 줘.']
+];
+const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 만들어 줘.
 
-const C = window.LIVE_CONFIG;
-const FULL_TITLE = [C.SCHOOL, C.TITLE].filter(Boolean).join(' ');
-document.title = FULL_TITLE;
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const now = () => Date.now();
+[링크할 웹앱]
+- picker.html : 발표자 뽑기
+- timer.html : 수업 타이머
+- quiz.html : 복습 퀴즈
 
-/* ============================================================
-   저장 장치(Store): Firebase 또는 체험 모드
-   모든 화면은 이 네 가지만 씁니다: on / set / update / remove
-   ============================================================ */
-function makeDemoStore(){
-  const KEY = 'live-demo-' + C.ROOM;
-  const subs = [];
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } };
-  const get = (o, path) => path.split('/').filter(Boolean).reduce((a,k)=> a == null ? undefined : a[k], o);
-  function put(path, val){
-    const root = read(); const ks = path.split('/').filter(Boolean); let o = root;
-    for (let i=0;i<ks.length-1;i++){ if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
-    if (val === null || val === undefined) delete o[ks[ks.length-1]]; else o[ks[ks.length-1]] = val;
-    localStorage.setItem(KEY, JSON.stringify(root)); fire();
+[디자인]
+- 큰 카드 모양 버튼으로, 누르면 그 웹앱이 열리게 해 줘.
+- 맨 위에 '○○○ 선생님의 수업 도구' 제목.
+- 전자칠판과 휴대폰 모두에서 보기 좋게.
+
+` + COND;
+const LIB = [
+  ['국어','맞춤법 OX 퀴즈','중학교 1학년이 자주 틀리는 맞춤법 10개로 O/X 퀴즈 웹앱을 만들어 줘. 고르면 바로 정답과 짧은 설명을 보여 주고 마지막에 점수를 보여 줘.'],
+  ['국어','오늘의 낱말 카드','낱말과 뜻을 줄마다 \'낱말 | 뜻\'으로 입력하면, 카드를 눌러 뒤집으며 뜻을 확인하는 웹앱을 만들어 줘. 섞기 버튼도 넣어 줘.'],
+  ['수학','연산 연습 생성기','정수의 덧셈과 뺄셈 문제를 무작위로 10개 만들어 주는 웹앱을 만들어 줘. 난이도(숫자 범위)를 고를 수 있고, 답을 입력하면 채점해 줘.'],
+  ['수학','확률 실험실','동전 던지기와 주사위 던지기를 10번, 100번, 1000번 해 보고 결과를 막대그래프로 보여 주는 웹앱을 만들어 줘. 횟수가 늘수록 확률에 가까워지는 걸 볼 수 있게.'],
+  ['영어','단어 플래시카드','영어 단어와 뜻을 줄마다 \'단어 | 뜻\'으로 입력하면 플래시카드로 연습하는 웹앱을 만들어 줘. 스피커 버튼을 누르면 브라우저 음성으로 단어를 읽어 줘.'],
+  ['사회','연표 순서 맞추기','사건과 연도를 줄마다 입력하면, 사건 카드를 섞어 보여 주고 학생이 순서대로 끌어다 놓아 맞추는 웹앱을 만들어 줘.'],
+  ['과학','상태 변화 시뮬레이션','온도 슬라이더를 움직이면 물 입자 그림이 얼음, 물, 수증기 상태로 움직임이 바뀌는 웹앱을 만들어 줘. 입자 사이 거리와 속도가 달라지게.'],
+  ['예체능','메트로놈과 박자 연습','BPM을 고르면 박자에 맞춰 소리와 불빛이 깜빡이는 메트로놈 웹앱을 만들어 줘. 2/4, 3/4, 4/4 박자를 고를 수 있게.'],
+  ['담임','자리 배치표','학생 번호를 넣고 줄 수와 칸 수를 고르면 자리를 무작위로 배치해 교탁 기준 그림으로 보여 주는 웹앱을 만들어 줘. 인쇄 버튼도 넣어 줘.'],
+  ['담임','모둠 편성기','학생 수와 모둠 수를 입력하면 번호를 무작위로 모둠에 나눠 색깔 카드로 보여 주는 웹앱을 만들어 줘. 모둠 사이 인원 차이는 1명 이하로.'],
+  ['기능','저장 기능 더하기','지금 웹앱에 입력한 내용이 브라우저(localStorage)에 저장되어 창을 닫았다 열어도 남게 해 줘.'],
+  ['기능','타이머 더하기','지금 웹앱 위쪽에 1분, 3분, 5분 타이머를 작게 넣어 줘. 끝나면 소리가 나게.'],
+  ['기능','인쇄 모드','\'인쇄\' 버튼을 넣고, 인쇄할 때는 버튼과 입력 칸은 빼고 결과만 나오게 해 줘.'],
+  ['기능','엑셀에서 붙여넣기','엑셀에서 복사한 표를 붙여 넣으면 줄과 칸을 알아서 나눠 읽게 해 줘.']
+];
+const ERR = [
+  ['AI가 React나 여러 파일로 만들었어요','"React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서 다시 만들어 줘."'],
+  ['코드가 중간에 끊겼어요','"이어서 계속 써 줘." 그래도 끊기면 "생략 없이 전체 코드를 다시 줘."'],
+  ['버튼을 눌러도 아무 일이 없어요','"\'뽑기\' 버튼을 눌러도 아무 변화가 없어. 고쳐 줘." 화면에 빨간 오류 문구가 있으면 그대로 붙여 넣기.'],
+  ['화면이 하얗게만 나와요','"미리보기가 하얗게 나와. index.html 하나로 다시 만들어 줘."'],
+  ['저장한 파일의 한글이 깨져요','메모장 저장 때 인코딩을 UTF-8로. 그래도 깨지면 "meta charset UTF-8을 넣어 줘."'],
+  ['파일이 메모장으로 열려요','파일 형식을 \'모든 파일\'로 하고 이름 끝이 .html인지 확인. index.html.txt가 되면 안 됩니다.'],
+  ['고치다가 더 나빠졌어요','"방금 수정 전으로 되돌려 줘." Claude는 아티팩트 위 버전 화살표로도 되돌립니다.'],
+  ['사용량 한도에 걸렸어요','지금까지의 코드를 복사해 다른 AI에 붙여 넣고 "이 코드에서 이어서 고칠 거야." 또는 03의 단계별 완성 코드를 받아 이어서 하기.'],
+  ['GitHub에서 404가 나와요','1~2분 기다린 뒤 새로고침. 파일 이름이 소문자 index.html인지, Settings → Pages에서 main이 저장됐는지 확인.'],
+  ['바꾼 내용이 주소에 안 보여요','같은 이름으로 다시 올렸는지 확인하고 Ctrl+F5. 반영까지 1~2분 걸립니다.'],
+  ['GitHub 가입이 끝내 안 되거나 학교망에서 막혀요','그때만 비상구로 Netlify Drop. app.netlify.com/drop의 Drop files to deploy 상자에 폴더째 끌어다 놓고, 이메일 인증을 끝낸 뒤, 공유 창에서 Public 선택. 05 배포하기 참고.'],
+  ['말로 설명하기 어려워요','화면을 캡처해 첨부하고 "빨간 동그라미 부분을 이렇게 고쳐 줘."']
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600);}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);toast('복사했어요');}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();toast(ok?'복사했어요':'복사가 막혔어요. 글을 직접 드래그해 복사해 주세요');}
+}
+function promptBox(tag, text, sub){
+  const id='p'+Math.random().toString(36).slice(2,8);
+  return `<div class="prompt"><span class="tag">${esc(tag)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:''}<button class="btn copy" data-copy="${id}">복사</button><pre id="${id}">${esc(text)}</pre></div>`;
+}
+
+$('p-first').textContent = FIRST;
+$('p-home').textContent = HOME;
+$('sched').innerHTML = SCHED.map(s=>`<div><time>${s[0]}분</time><span>${esc(s[1])}${s[2]?`<small>${esc(s[2])}</small>`:''}</span></div>`).join('');
+$('menu').innerHTML = MENU.map(m=>`<a href="#${m[0]}"><span class="n">${m[1]}</span><strong>${esc(m[2])}</strong><span>${esc(m[3])}</span></a>`).join('');
+
+$('demoTabs').innerHTML = DEMOS.map((d,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}">${esc(d[1])}</button>`).join('');
+$('demoNote').textContent = DEMOS[0][2];
+$('demoTabs').addEventListener('click', e=>{const b=e.target.closest('button');if(!b)return;const d=DEMOS[+b.dataset.i];$('demoFrame').src=d[0];$('demoNote').textContent=d[2];[...$('demoTabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));});
+
+$('aiTabs').innerHTML = Object.keys(AIS).map((k,i)=>`<button role="tab" aria-selected="${i===1}" data-k="${k}">${k}</button>`).join('');
+function showAI(k){$('aiSteps').innerHTML=AIS[k].map(s=>`<li>${esc(s)}</li>`).join('');[...$('aiTabs').children].forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k));}
+showAI('Gemini');
+$('aiTabs').addEventListener('click', e=>{const b=e.target.closest('button');if(b)showAI(b.dataset.k);});
+
+let cur=0;
+$('ladder').innerHTML = STEPS.map((s,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}"><b>${i+1}단계</b>${esc(s.t)}</button>`).join('');
+function stepFile(i){return 'steps/step'+Math.min(i+1,5)+'.html';}
+function showStep(i){
+  cur=i;const s=STEPS[i];
+  $('stTitle').textContent=(i+1)+'단계 · '+s.t;
+  $('stLearn').textContent='배우는 것: '+s.l;
+  $('stTag').textContent=i===0?'처음 보내는 말':'같은 대화에 이어서 보내는 말';
+  $('stPrompt').textContent=i===5?'이 단계는 말 대신 손으로 합니다. 05 인터넷에 배포하기를 따라 하세요.':(i===0?s.p+'\n\n'+COND:s.p+' 전체 코드를 생략 없이 줘.');
+  $('stHint').textContent=s.h;
+  $('stFrame').src=stepFile(i);
+  [...$('ladder').children].forEach((x,j)=>x.setAttribute('aria-selected',j===i));
+}
+showStep(0);
+window.siteShowStep=showStep; window.siteToast=toast;
+$('ladder').addEventListener('click', e=>{const b=e.target.closest('button');if(b)showStep(+b.dataset.i);});
+async function stepCode(){const r=await fetch(stepFile(cur));if(!r.ok)throw new Error('load');return r.text();}
+$('stCode').addEventListener('click', async()=>{try{const t=await stepCode();copyText(t);}catch(e){toast('코드를 불러오지 못했어요');}});
+$('stDown').addEventListener('click', async()=>{try{const t=await stepCode();const u=URL.createObjectURL(new Blob([t],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download='index.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){toast('내려받기가 막혔어요. 완성 코드 복사를 써 주세요');}});
+
+$('designP').innerHTML = DESIGN.map(d=>promptBox(d[0], d[1]+' 전체 코드를 생략 없이 줘.')).join('');
+$('featP').innerHTML = FEAT.map(d=>promptBox(d[0], d[1]+' 전체 코드를 생략 없이 줘.')).join('');
+
+const cats=['전체',...new Set(LIB.map(x=>x[0]))];
+let cat='전체';
+function drawLib(){
+  $('libChips').innerHTML=cats.map(c=>`<button aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  $('lib').innerHTML=LIB.filter(x=>cat==='전체'||x[0]===cat).map(x=>promptBox(x[1], x[2], x[0]==='기능'?'만든 웹앱에 이어서 보내기':x[0])).join('');
+}
+drawLib();
+$('libChips').addEventListener('click', e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;drawLib();});
+
+$('errTable').tBodies[0].innerHTML = ERR.map(r=>`<tr><td data-l="이럴 때"><b>${esc(r[0])}</b></td><td data-l="이렇게 하세요">${esc(r[1])}</td></tr>`).join('');
+
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const el=$(b.dataset.copy);if(!el)return;
+  let text=el.textContent;
+  if(el.closest('#lib')&&!text.includes('[개발 조건]'))text=text+'\n\n'+COND;
+  copyText(text);
+});
+
+let qr=null;
+function updUrl(){
+  const id=$('ghId').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+  const repo=$('ghRepo').value.trim().replace(/[^A-Za-z0-9._-]/g,'');
+  const url='https://'+(id||'아이디')+'.github.io/'+(repo?repo+'/':'');
+  $('ghUrl').textContent=url;
+  const box=$('qr');
+  if(id&&window.QRCode){box.hidden=false;box.innerHTML='';qr=new QRCode(box,{text:url,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});}
+  else box.hidden=true;
+}
+$('ghId').addEventListener('input',updUrl);$('ghRepo').addEventListener('input',updUrl);
+$('ghCopy').addEventListener('click',()=>copyText($('ghUrl').textContent));
+
+const svg=$('flowsvg');
+function drawFlow(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const narrow=W<520;
+  const chalk='#ffd23f',white='#f4f1e8',coral='#ff6247',dim='#8e9bbd';
+  const ais=[['Claude','강사 시연'],['Gemini','참가자 실습'],['ChatGPT','참가자 실습']];
+  let out='';
+  const box=(x,y,w,h,label,sub,color,big)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${big?'':'7 5'}"/><text x="${x+w/2}" y="${y+h/2+(sub?-2:7)}" text-anchor="middle" fill="${color}" font-size="${big?24:20}">${label}</text>${sub?`<text x="${x+w/2}" y="${y+h/2+20}" text-anchor="middle" fill="${dim}" font-size="14" font-family="Noto Sans KR">${sub}</text>`:''}`;
+  const arrow=(x1,y1,x2,y2)=>`<path class="chalkline" d="M${x1} ${y1} L${x2} ${y2}" stroke="${white}" stroke-width="2.5" fill="none" marker-end="url(#ah)"/>`;
+  out+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${white}"/></marker></defs>`;
+  if(!narrow){
+    const bw=Math.min(150,W*0.24),bh=62,gap=(H-3*bh)/4,colX=4;
+    const midW=Math.min(170,W*0.26),midX=W*0.5-midW/2+bw*0.25,midY=H*0.18,midH=74;
+    const endW=Math.min(170,W*0.26),endX=W-endW-4;
+    ais.forEach((a,i)=>{const y=gap+i*(bh+gap);out+=box(colX,y,bw,bh,a[0],a[1],i===0?chalk:white,false);out+=arrow(colX+bw+6,y+bh/2,midX-8,midY+midH/2);});
+    out+=box(midX,midY,midW,midH,'index.html','모두의 공통 결과물',chalk,true);
+    const ghY=H*0.5;out+=box(midX,ghY,midW,66,'GitHub Pages','무료로 올리기',white,false);
+    out+=arrow(midX+midW/2,midY+midH+6,midX+midW/2,ghY-8);
+    const enY=H*0.72;out+=box(endX,enY,endW,70,'나만의 주소','학생에게 링크 공유',coral,true);
+    out+=arrow(midX+midW+6,ghY+33,endX-8,enY+35);
+  }else{
+    const bw=(W-24)/3,bh=58;
+    ais.forEach((a,i)=>{const x=i*(bw+12);out+=box(x,4,bw,bh,a[0],a[1],i===0?chalk:white,false);out+=arrow(x+bw/2,bh+10,W/2,96);});
+    const mw=Math.min(220,W-20),mx=(W-mw)/2;
+    out+=box(mx,104,mw,60,'index.html','',chalk,true);
+    out+=arrow(W/2,170,W/2,186);
+    out+=box(mx,192,mw,48,'GitHub Pages','',white,false);
+    out+=arrow(W/2,246,W/2,258);
+    out+=box(mx,262,mw,H-266>34?H-266:34,'나만의 주소','',coral,true);
   }
-  function fire(){ const root = read(); subs.forEach(s => s.cb(get(root, s.path) ?? null)); }
-  window.addEventListener('storage', e => { if (e.key === KEY) fire(); });
-  return {
-    mode:'demo', uid: (sessionStorage.uid ||= 'u' + Math.random().toString(36).slice(2,9)),
-    ready: Promise.resolve(),
-    on(path, cb){ subs.push({path, cb}); cb(get(read(), path) ?? null); },
-    set: put,
-    update(path, obj){ Object.entries(obj).forEach(([k,v]) => put(path + '/' + k, v)); },
-    remove(path){ put(path, null); },
-    presence(){},
-    async hostLogin(){ return true; }
-  };
+  svg.innerHTML=out;
 }
-
-function makeFirebaseStore(){
-  firebase.initializeApp(C.FIREBASE);
-  const db = firebase.database(), auth = firebase.auth();
-  const base = 'training/' + C.ROOM + '/';
-  const ref = p => db.ref(base + p);
-  const st = { mode:'live', uid:null };
-  st.ready = new Promise(res => {
-    auth.onAuthStateChanged(u => { if (u){ st.uid = u.uid; st.user = u; res(); } });
-  });
-  st.startAnon = () => auth.currentUser ? null : auth.signInAnonymously();
-  st.on = (p, cb) => ref(p).on('value', s => cb(s.val()));
-  // 저장이 거절되면(권한 등) 화면 위에 빨간 띠로 알려 줍니다.
-  const warn = e => { showErr(e); throw e; };
-  st.set = (p, v) => ref(p).set(v).catch(warn);
-  st.update = (p, o) => ref(p).update(o).catch(warn);
-  st.remove = p => ref(p).remove().catch(warn);
-  st.presence = (seatPath) => {
-    db.ref('.info/connected').on('value', s => {
-      if (!s.val()) return;
-      ref(seatPath).onDisconnect().update({online:false});
-      ref(seatPath).update({online:true, at: firebase.database.ServerValue.TIMESTAMP});
-    });
-  };
-  // 강사인지 확인: 방 전체를 읽어 보고, 규칙이 허락하면 강사입니다.
-  st.isTeacher = async () => {
-    const u = auth.currentUser; if (!u || u.isAnonymous) return false;
-    try { await db.ref(base.slice(0, -1)).once('value'); return true; } catch(e){ return false; }
-  };
-  st.hostLogin = async () => {
-    if (await st.isTeacher()) return true;
-    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    return st.isTeacher();
-  };
-  st.email = () => auth.currentUser && auth.currentUser.email;
-  return st;
+const ro=new ResizeObserver(drawFlow);ro.observe($('flow'));
 }
-
-function showErr(e){
-  let b = document.getElementById('errBar');
-  if (!b){ b = document.createElement('div'); b.id = 'errBar';
-    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#d64545;color:#fff;padding:10px 16px;font-weight:700;text-align:center';
-    document.body.appendChild(b); b.onclick = () => b.remove(); }
-  const perm = /permission/i.test(e && (e.code || e.message) || '');
-  b.textContent = perm
-    ? (isHost ? '저장이 거절됐어요(권한). Firebase 규칙의 강사 이메일 두 곳이 로그인한 이메일과 똑같은지 확인해 주세요. (눌러서 닫기)'
-              : '저장이 거절됐어요. 번호를 다시 골라 주세요. (눌러서 닫기)')
-    : '저장하지 못했어요: ' + (e && e.message || e) + ' (눌러서 닫기)';
-}
-
-function loadFirebase(){
-  const parts = ['app','auth','database']; // vendor/firebase 안의 13.4.0 파일
-  return parts.reduce((p, name) => p.then(() => new Promise((ok, bad) => {
-    const s = document.createElement('script');
-    s.src = `vendor/firebase/firebase-${name}-compat.js`;
-    s.onload = ok; s.onerror = () => bad(new Error('Firebase를 불러오지 못했어요'));
-    document.head.appendChild(s);
-  })), Promise.resolve());
-}
-
-/* ============================================================
-   공통 상태
-   ============================================================ */
-let store, seats = {}, control = {}, answers = {};
-const isHost = location.hash === '#host';
-
-function badge(el){
-  el.textContent = store.mode === 'live' ? '● 실시간 연결' : '체험 모드 (이 브라우저 안에서만)';
-  el.className = 'badge ' + (store.mode === 'live' ? 'live' : 'demo');
-}
-function stepLabel(i){ return i < 0 ? '아직 시작 전' : STEPS[i] ? STEPS[i].sec + ' ' + STEPS[i].t : ''; }
-function pct(seat){ return Math.round(((seat.step ?? -1) + 1) / STEPS.length * 100); }
-
-/* ============================================================
-   참가자
-   ============================================================ */
-let myNum = null, pickNum = null;
-
-function renderPick(){
-  const g = $('seatPick'); g.innerHTML = '';
-  for (let n = 1; n <= C.SEATS; n++){
-    const s = seats[n], mine = s && s.uid === store.uid;
-    const taken = s && !mine;
-    const b = document.createElement('button');
-    b.className = 'seatbtn' + (taken ? ' taken' : '') + (pickNum === n ? ' pick' : '');
-    b.innerHTML = n + (s && s.name ? `<small>${esc(s.name)}</small>` : '');
-    b.onclick = () => {
-      if (taken && !confirmTaken(n)) return;
-      pickNum = n; $('joinBtn').disabled = false; renderPick();
-      $('joinMsg').textContent = n + '번으로 입장합니다.';
-    };
-    g.appendChild(b);
-  }
-}
-function confirmTaken(n){
-  $('joinMsg').textContent = `${n}번은 이미 입장한 자리예요. 내 번호가 맞다면 강사에게 "${n}번 자리 비워 주세요"라고 말해 주세요.`;
-  return false;
-}
-
-async function join(){
-  const n = pickNum; if (!n) return;
-  const name = $('nameIn').value.trim();
-  const prev = seats[n];
-  const seat = {uid: store.uid, name, step: prev && prev.uid === store.uid ? prev.step : -1,
-                help:false, online:true, at: now()};
-  try { await store.set('seats/' + n, seat); }
-  catch(e){ $('joinMsg').textContent = '입장하지 못했어요. 다른 번호를 고르거나 강사에게 알려 주세요.'; return; }
-  localStorage.setItem('live-me-' + C.ROOM, JSON.stringify({n, name}));
-  enterPlay(n);
-}
-
-function enterPlay(n){
-  myNum = n;
-  store.presence('seats/' + n);
-  $('join').classList.add('hidden'); $('play').classList.remove('hidden');
-  renderPlay();
-}
-
-function renderPlay(){
-  if (myNum == null) return;
-  const s = seats[myNum];
-  if (!s || s.uid !== store.uid){ // 강사가 자리를 비웠을 때
-    myNum = null; localStorage.removeItem('live-me-' + C.ROOM);
-    $('play').classList.add('hidden'); $('join').classList.remove('hidden');
-    $('joinMsg').textContent = '자리가 비워졌어요. 번호를 다시 골라 주세요.';
-    return;
-  }
-  const cur = s.step ?? -1;
-  $('myNum').textContent = myNum;
-  $('myName').textContent = (s.name || '') + (s.name ? ' 선생님' : myNum + '번 선생님');
-  $('myProg').textContent = cur < 0 ? '아직 시작 전이에요' : `${STEPS.length}단계 중 ${cur + 1}단계 완료`;
-  $('myBar').style.width = pct(s) + '%';
-  const stage = control.stage;
-  $('nowBox').textContent = stage != null && STEPS[stage] ? `📍 지금 함께 하는 단계: ${stepLabel(stage)}` : '📍 강사 선생님 안내를 기다리는 중이에요';
-  $('helpBtn').classList.toggle('on', !!s.help);
-  $('helpBtn').textContent = s.help ? '🙋 도움 요청 중 (다시 누르면 취소)' : '🙋 도와주세요';
-
-  const ul = $('stepList'); ul.innerHTML = '';
-  let lastSec = null;
-  STEPS.forEach((st, i) => {
-    if (st.sec !== lastSec){ lastSec = st.sec; const g = document.createElement('li'); g.className = 'step group'; g.textContent = GROUPS[st.sec]; ul.appendChild(g); }
-    const li = document.createElement('li');
-    const done = i <= cur, isCur = i === cur + 1;
-    li.className = 'step' + (done ? ' done' : '') + (isCur ? ' cur' : '');
-    li.innerHTML = `<div class="ck">${done ? '✓' : ''}</div>
-      <div class="tx"><b>${esc(st.t)}</b><span>${esc(st.d)}</span></div>`;
-    if (isCur){
-      const b = document.createElement('button'); b.className = 'btn small'; b.textContent = '다 했어요';
-      b.onclick = () => store.update('seats/' + myNum, {step: i, help:false, at: now()});
-      li.appendChild(b);
-    } else if (i === cur){
-      const b = document.createElement('button'); b.className = 'btn ghost small'; b.textContent = '되돌리기';
-      b.onclick = () => store.update('seats/' + myNum, {step: i - 1, at: now()});
-      li.appendChild(b);
-    }
-    ul.appendChild(li);
-  });
-}
-
-function renderOverlays(){
-  if (isHost) return;
-  const look = control.look && control.look.on;
-  $('lookOv').classList.toggle('hidden', !look);
-  if (look) $('lookMsg').textContent = control.look.text || '앞을 봐 주세요';
-  const ck = control.check;
-  const showCheck = !look && ck && ck.open && myNum != null;
-  $('checkOv').classList.toggle('hidden', !showCheck);
-  if (showCheck){
-    $('checkQ').textContent = ck.q;
-    const mine = answers[ck.id] && answers[ck.id][myNum];
-    document.querySelectorAll('#checkOv [data-a]').forEach(b => b.classList.toggle('sel', b.dataset.a === mine));
-  }
-}
-
-function startParticipant(){
-  $('joinTitle').textContent = FULL_TITLE; $('playTitle').textContent = FULL_TITLE;
-  $('welcome').textContent = (C.SCHOOL ? C.SCHOOL + ' ' : '') + '선생님들, 반갑습니다 👋';
-  badge($('modeBadge1')); badge($('modeBadge2'));
-  $('siteLink').href = C.SITE_URL;
-  $('nameIn').oninput = () => {};
-  $('joinBtn').onclick = join;
-  $('leaveBtn').onclick = () => {
-    if (myNum != null) store.update('seats/' + myNum, {online:false});
-    store.remove('seats/' + myNum);
-  };
-  $('helpBtn').onclick = () => { const s = seats[myNum]; store.update('seats/' + myNum, {help: !(s && s.help), at: now()}); };
-  document.querySelectorAll('#checkOv [data-a]').forEach(b => b.onclick = () => {
-    const ck = control.check; if (!ck || myNum == null) return;
-    store.set(`answers/${ck.id}/${myNum}`, b.dataset.a);
-  });
-
-  let first = true;
-  store.on('seats', v => {
-    seats = v || {};
-    if (first){ first = false;
-      const saved = JSON.parse(localStorage.getItem('live-me-' + C.ROOM) || 'null');
-      if (saved && seats[saved.n] && seats[saved.n].uid === store.uid){ enterPlay(saved.n); return; }
-      $('join').classList.remove('hidden');
-    }
-    if (myNum == null) renderPick(); else renderPlay();
-  });
-  store.on('control', v => { control = v || {}; renderOverlays(); if (myNum != null) renderPlay(); });
-  store.on('answers', v => { answers = v || {}; renderOverlays(); });
-}
-
-/* ============================================================
-   강사
-   ============================================================ */
-function renderHost(){
-  const list = Object.entries(seats).filter(([n]) => +n >= 1 && +n <= C.SEATS);
-  const online = list.filter(([,s]) => s.online !== false).length;
-  $('countBadge').textContent = `입장 ${online} / ${C.SEATS}`;
-
-  // 이해도 체크 집계
-  const ck = control.check, open = ck && ck.open;
-  const ans = open ? (answers[ck.id] || {}) : {};
-  $('tallyPanel').classList.toggle('hidden', !open);
-  if (open){
-    $('tallyQ').textContent = 'Q. ' + ck.q;
-    const c = {done:0, doing:0, lost:0};
-    Object.values(ans).forEach(a => c[a] != null && c[a]++);
-    $('tDone').textContent = c.done; $('tDoing').textContent = c.doing; $('tLost').textContent = c.lost;
-    $('tNone').textContent = Math.max(0, list.length - c.done - c.doing - c.lost);
-  }
-  $('checkBtn').textContent = open ? '새 질문으로 다시 보내기' : '참가자에게 보내기';
-
-  // 앞을 봐 주세요
-  const look = control.look && control.look.on;
-  $('lookBtn').classList.toggle('on', !!look);
-  $('lookBtn').textContent = look ? '화면 다시 열어 주기' : '참가자 화면 가리기';
-
-  // 단계 선택
-  $('stageSel').value = control.stage ?? '';
-
-  // 단계별 인원
-  const cnt = Array(STEPS.length + 1).fill(0);
-  list.forEach(([,s]) => cnt[(s.step ?? -1) + 1]++);
-  const max = Math.max(1, ...cnt);
-  const rows = [['시작 전', cnt[0], -1], ...STEPS.map((st, i) => [st.sec + ' ' + st.t, cnt[i + 1], i])];
-  $('dist').innerHTML = rows.map(([t, v, i]) =>
-    `<div class="row${control.stage === i ? ' cur' : ''}"><span>${esc(t)}</span><i style="width:${v / max * 100}%;${v ? '' : 'background:transparent'}"></i><b>${v || ''}</b></div>`).join('');
-
-  // 자리 카드
-  const g = $('seatGrid'); g.innerHTML = '';
-  for (let n = 1; n <= C.SEATS; n++){
-    const s = seats[n], d = document.createElement('div');
-    if (!s){ d.className = 'seat empty'; d.innerHTML = `<div class="n">${n}</div><div class="st">빈 자리</div>`; g.appendChild(d); continue; }
-    const a = ans[n];
-    d.className = 'seat' + (a ? ' ' + a : '') + (s.help ? ' help' : '') + (s.online === false ? ' off' : '');
-    d.innerHTML = `${s.help ? '<div class="hand">🙋</div>' : ''}
-      <div><span class="n">${n}</span><span class="nm">${esc(s.name || '')}</span></div>
-      <div class="st">${esc(stepLabel(s.step ?? -1))}${a ? ' · ' + ANS_LABEL[a] : ''}${s.online === false ? ' · 나감' : ''}</div>
-      <div class="bar"><i style="width:${pct(s)}%"></i></div>`;
-    d.onclick = e => seatMenu(e, n, s);
-    g.appendChild(d);
-  }
-}
-
-function seatMenu(e, n, s){
-  document.querySelectorAll('.menu').forEach(m => m.remove());
-  const m = document.createElement('div'); m.className = 'menu';
-  m.style.left = Math.min(e.clientX, innerWidth - 180) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - 130) + 'px';
-  const add = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { fn(); m.remove(); }; m.appendChild(b); };
-  if (s.help) add('✅ 도움 해결', () => store.update('seats/' + n, {help:false}));
-  add('🧹 자리 비우기', () => store.remove('seats/' + n));
-  add('닫기', () => {});
-  document.body.appendChild(m);
-  setTimeout(() => document.addEventListener('click', function f(ev){ if (!m.contains(ev.target)){ m.remove(); document.removeEventListener('click', f); } }), 0);
-}
-
-function startHostMain(){
-  $('hostLogin').classList.add('hidden'); $('hostMain').classList.remove('hidden');
-  const url = location.href.replace(/#.*$/, '');
-  $('joinUrl').textContent = url;
-
-  $('stageSel').innerHTML = '<option value="">(정하지 않음)</option>' +
-    STEPS.map((st, i) => `<option value="${i}">${st.sec} ${esc(st.t)}</option>`).join('');
-  $('stageSel').onchange = e => store.update('control', {stage: e.target.value === '' ? null : +e.target.value});
-
-  $('lookPresets').innerHTML = ''; LOOK_PRESETS.forEach(t => {
-    const b = document.createElement('button'); b.textContent = t; b.onclick = () => { $('lookText').value = t; }; $('lookPresets').appendChild(b);
-  });
-  $('lookBtn').onclick = () => {
-    const on = !(control.look && control.look.on);
-    store.set('control/look', {on, text: $('lookText').value.trim() || '앞을 봐 주세요'});
-  };
-
-  const presets = () => {
-    const st = control.stage != null ? STEPS[control.stage] : null;
-    return [st ? `'${st.t}' 다 만드셨나요?` : '지금 단계 다 만드셨나요?', '지금 설명 이해되셨나요?', '내 주소가 열렸나요?'];
-  };
-  const fillPresets = () => {
-    $('checkPresets').innerHTML = ''; presets().forEach(t => {
-      const b = document.createElement('button'); b.textContent = t; b.onclick = () => { $('checkText').value = t; }; $('checkPresets').appendChild(b);
-    });
-  };
-  $('checkBtn').onclick = () => {
-    const q = $('checkText').value.trim() || presets()[0];
-    store.set('control/check', {id: 'c' + now(), q, open:true, at: now()});
-  };
-  $('checkClose').onclick = () => store.update('control/check', {open:false});
-
-  let resetArm = 0;
-  $('resetBtn').onclick = () => {
-    if (now() - resetArm > 4000){ // 실수 방지: 4초 안에 한 번 더 눌러야 지워짐
-      resetArm = now(); $('resetBtn').textContent = '정말 모두 지울까요? 한 번 더 누르기';
-      setTimeout(() => { $('resetBtn').textContent = '새로 시작(모두 비우기)'; }, 4000); return;
-    }
-    resetArm = 0; $('resetBtn').textContent = '새로 시작(모두 비우기)';
-    store.remove('seats'); store.remove('answers'); store.set('control', {look:{on:false}});
-  };
-  if (store.mode === 'demo'){
-    $('fakeBtn').classList.remove('hidden');
-    $('fakeBtn').onclick = () => {
-      const names = ['김','이','박','최','정','강','조','윤','장','임'];
-      for (let n = 1; n <= 24; n++){
-        if (seats[n]) continue; // 진짜 참가자 자리는 건드리지 않기
-        store.set('seats/' + n, {uid:'fake' + n, name: names[n % 10] + '선생', step: Math.floor(Math.random() * 8) - 1,
-          help: Math.random() < .12, online:true, at: now()});
-      }
-    };
-  }
-
-  store.on('seats', v => { seats = v || {}; renderHost(); });
-  store.on('control', v => { control = v || {}; fillPresets(); renderHost(); });
-  store.on('answers', v => { answers = v || {}; renderHost(); });
-}
-
-async function startHost(){
-  document.body.classList.add('host');
-  $('host').classList.remove('hidden');
-  $('hostRoom').textContent = '· ' + FULL_TITLE;
-  badge($('modeBadge3'));
-  if (store.mode === 'demo'){ startHostMain(); return; }
-  if (await store.isTeacher()){ startHostMain(); return; }
-  $('hostLogin').classList.remove('hidden');
-  $('googleBtn').onclick = async () => {
-    try {
-      if (await store.hostLogin()) startHostMain();
-      else $('loginMsg').textContent = (store.email() || '이 계정') + '은(는) 강사 계정이 아니에요. Firebase 규칙에 적은 이메일로 로그인해 주세요.';
-    } catch(e){ $('loginMsg').textContent = '로그인하지 못했어요: ' + e.message; }
-  };
-}
-
-/* ============================================================
-   시작
-   ============================================================ */
-(async function boot(){
-  if (C.FIREBASE){
-    try { await loadFirebase(); store = makeFirebaseStore(); }
-    catch(e){ alert(e.message + ' 체험 모드로 엽니다.'); store = makeDemoStore(); }
-  } else store = makeDemoStore();
-
-  if (store.mode === 'live' && !isHost){ store.startAnon(); await store.ready; }
-  if (store.mode === 'live' && isHost){ await Promise.race([store.ready, new Promise(r => setTimeout(r, 1500))]); }
-
-  if (isHost) startHost(); else startParticipant();
-})();
-window.addEventListener('hashchange', () => location.reload());
 </script>
+<script src="config.js"></script>
+<script src="vendor/firebase/firebase-app-compat.js"></script>
+<script src="vendor/firebase/firebase-auth-compat.js"></script>
+<script src="vendor/firebase/firebase-database-compat.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수업 타이머</title>
+<style>
+  body { font-family: 'Malgun Gothic', sans-serif; background: #f0fff4; margin: 0; padding: 24px; text-align: center; color: #222; }
+  h1 { color: #2f855a; }
+  .time { font-size: 160px; font-weight: bold; color: #2f855a; margin: 20px 0; font-variant-numeric: tabular-nums; }
+  .time.warning { color: #e53e3e; }
+  .presets button, .controls button { font-size: 22px; padding: 12px 24px; margin: 6px; border: none; border-radius: 12px; cursor: pointer; }
+  .presets button { background: #c6f6d5; color: #22543d; }
+  .controls button { background: #38a169; color: white; }
+  .controls button.reset { background: #a0aec0; }
+  .custom { margin: 12px; font-size: 20px; }
+  .custom input { width: 70px; font-size: 20px; padding: 6px; text-align: center; }
+  .done { font-size: 40px; color: #e53e3e; min-height: 50px; }
+</style>
+</head>
+<body>
+  <h1>⏰ 수업 타이머</h1>
+  <div class="presets">
+    <button data-min="1">1분</button>
+    <button data-min="3">3분</button>
+    <button data-min="5">5분</button>
+    <button data-min="10">10분</button>
+  </div>
+  <div class="custom">직접 입력: <input type="number" id="customMin" min="1" max="99" value="7"> 분 <button id="setCustom">설정</button></div>
+  <div class="time" id="time">05:00</div>
+  <div class="done" id="done"></div>
+  <div class="controls">
+    <button id="startBtn">시작</button>
+    <button id="pauseBtn">일시정지</button>
+    <button id="resetBtn" class="reset">처음으로</button>
+  </div>
+
+<script>
+  let total = 300;      // 설정한 시간(초)
+  let left = 300;       // 남은 시간(초)
+  let timer = null;
+
+  function show() {
+    const m = String(Math.floor(left / 60)).padStart(2, '0');
+    const s = String(left % 60).padStart(2, '0');
+    const el = document.getElementById('time');
+    el.textContent = m + ':' + s;
+    el.classList.toggle('warning', left <= 10);
+  }
+  function beep() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.4, 0.8].forEach(function (t) {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = 880;
+      osc.connect(ctx.destination);
+      osc.start(ctx.currentTime + t);
+      osc.stop(ctx.currentTime + t + 0.25);
+    });
+  }
+  function setTime(min) {
+    clearInterval(timer); timer = null;
+    total = left = min * 60;
+    document.getElementById('done').textContent = '';
+    show();
+  }
+  document.querySelectorAll('.presets button').forEach(function (b) {
+    b.addEventListener('click', function () { setTime(Number(b.dataset.min)); });
+  });
+  document.getElementById('setCustom').addEventListener('click', function () {
+    setTime(Number(document.getElementById('customMin').value) || 1);
+  });
+  document.getElementById('startBtn').addEventListener('click', function () {
+    if (timer || left <= 0) return;
+    timer = setInterval(function () {
+      left--;
+      show();
+      if (left <= 0) {
+        clearInterval(timer); timer = null;
+        document.getElementById('done').textContent = '⏰ 시간 종료!';
+        beep();
+      }
+    }, 1000);
+  });
+  document.getElementById('pauseBtn').addEventListener('click', function () { clearInterval(timer); timer = null; });
+  document.getElementById('resetBtn').addEventListener('click', function () { setTime(total / 60); });
+  show();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자 뽑기 4단계</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; box-sizing: border-box; font-family: "Noto Sans KR", sans-serif; background: linear-gradient(160deg, #1f3b8f, #3a1f7a); color: #fff; }
+  h1 { margin: 0; font-size: 30px; }
+  label { font-size: 20px; }
+  input { font-size: 22px; width: 90px; padding: 6px 10px; border: 0; border-radius: 10px; text-align: center; }
+  .stage { width: min(80vw, 320px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: #2a2f8f; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 12px rgba(255,255,255,.18), 0 20px 50px rgba(0,0,0,.35); }
+  #number { font-size: clamp(70px, 18vw, 120px); font-weight: 800; }
+  .stage.spin { animation: wobble .12s linear infinite; }
+  .stage.win { animation: pop .5s ease-out; background: #ffd84d; }
+  @keyframes wobble { 50% { transform: scale(.97) rotate(2deg); } }
+  @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  #info { font-size: 18px; opacity: .9; }
+  .buttons { display: flex; gap: 12px; }
+  button { font-size: 22px; padding: 14px 32px; border: 0; border-radius: 12px; background: #ffd84d; color: #2a2f8f; font-weight: 700; cursor: pointer; }
+  button.gray { background: rgba(255,255,255,.25); color: #fff; }
+  button:disabled { opacity: .5; }
+  #history { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 600px; }
+  #history span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 4px 12px; font-size: 18px; }
+  #sound { font-size: 16px; }
+</style>
+</head>
+<body>
+  <h1>오늘의 발표자</h1>
+  <label>학생 수 <input id="total" type="number" min="1" max="60" value="25"> 명</label>
+  <div class="stage" id="stage"><div id="number">?</div></div>
+  <div id="info">뽑기를 눌러 보세요</div>
+  <div class="buttons">
+    <button id="pick">뽑기</button>
+    <button id="reset" class="gray">초기화</button>
+  </div>
+  <label id="sound"><input type="checkbox" id="soundOn" checked style="width:auto"> 소리 켜기</label>
+  <div id="history"></div>
+  <script>
+    // 4단계: 숫자가 룰렛처럼 빠르게 바뀌다가 멈추고, 소리가 나요.
+    let picked = [];
+    let audio = null;
+    const stage = document.getElementById('stage');
+    const numberBox = document.getElementById('number');
+    const info = document.getElementById('info');
+    const history = document.getElementById('history');
+    const pickBtn = document.getElementById('pick');
+
+    function beep(freq, time) {
+      if (!document.getElementById('soundOn').checked) return;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.15, audio.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + time);
+        o.connect(g); g.connect(audio.destination);
+        o.start(); o.stop(audio.currentTime + time);
+      } catch (e) {}
+    }
+
+    function show() {
+      const total = parseInt(document.getElementById('total').value, 10) || 0;
+      info.textContent = picked.length + '명 뽑힘 · 남은 학생 ' + Math.max(total - picked.length, 0) + '명';
+      history.innerHTML = picked.map(function (n) { return '<span>' + n + '번</span>'; }).join('');
+    }
+
+    pickBtn.addEventListener('click', function () {
+      const total = parseInt(document.getElementById('total').value, 10);
+      if (!total || total < 1) { info.textContent = '학생 수를 1 이상으로 입력해 주세요.'; return; }
+      const left = [];
+      for (let i = 1; i <= total; i++) { if (picked.indexOf(i) === -1) left.push(i); }
+      if (left.length === 0) { numberBox.textContent = '끝!'; info.textContent = '모두 뽑혔어요. 초기화를 눌러 주세요.'; return; }
+      const winner = left[Math.floor(Math.random() * left.length)];
+      pickBtn.disabled = true;
+      stage.classList.remove('win');
+      stage.classList.add('spin');
+      let count = 0;
+      const steps = 22;
+      function tick() {
+        numberBox.textContent = left[Math.floor(Math.random() * left.length)];
+        beep(600, 0.05);
+        count++;
+        if (count < steps) {
+          setTimeout(tick, 40 + count * 9); // 점점 느려지게
+        } else {
+          stage.classList.remove('spin');
+          void stage.offsetWidth;
+          stage.classList.add('win');
+          numberBox.textContent = winner + '번';
+          beep(880, 0.25); setTimeout(function () { beep(1320, 0.4); }, 160);
+          picked.push(winner);
+          show();
+          pickBtn.disabled = false;
+        }
+      }
+      tick();
+    });
+
+    document.getElementById('reset').addEventListener('click', function () {
+      picked = [];
+      stage.classList.remove('win');
+      numberBox.textContent = '?';
+      info.textContent = '처음부터 다시 뽑아요';
+      history.innerHTML = '';
+    });
+  </script>
+</body>
+</html>

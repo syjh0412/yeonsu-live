@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 반 퀴즈</title>
+<style>
+  body { font-family: 'Malgun Gothic', sans-serif; background: #faf5ff; margin: 0; padding: 24px; color: #222; }
+  h1 { color: #6b46c1; text-align: center; }
+  .box { max-width: 760px; margin: 0 auto; background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  textarea { width: 100%; height: 180px; font-size: 16px; padding: 10px; border: 2px solid #d6bcfa; border-radius: 10px; box-sizing: border-box; }
+  .hint { color: #666; font-size: 15px; }
+  button { font-size: 20px; padding: 12px 28px; background: #805ad5; color: white; border: none; border-radius: 12px; cursor: pointer; }
+  .progress { color: #805ad5; font-weight: bold; }
+  .question { font-size: 30px; font-weight: bold; margin: 16px 0 24px; }
+  .choice { display: block; width: 100%; text-align: left; font-size: 22px; margin: 10px 0; background: #e9d8fd; color: #322659; }
+  .choice.correct { background: #68d391; color: white; }
+  .choice.wrong { background: #fc8181; color: white; }
+  .feedback { font-size: 24px; margin: 16px 0; min-height: 32px; }
+  .score { font-size: 48px; text-align: center; color: #6b46c1; margin: 20px 0; }
+  .center { text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <h1>❓ 우리 반 퀴즈</h1>
+
+  <!-- 1) 문제 입력 화면 -->
+  <div class="box" id="setup">
+    <p class="hint">한 줄에 한 문제씩: <b>문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답 번호</b></p>
+    <textarea id="input">우리나라의 수도는? | 부산 | 서울 | 대구 | 광주 | 2
+물이 어는 온도는 몇 도일까요? | 0도 | 10도 | 50도 | 100도 | 1
+훈민정음을 만든 왕은? | 태조 | 세종대왕 | 정조 | 영조 | 2
+3 × 7 = ? | 18 | 21 | 24 | 27 | 2
+지구에서 가장 큰 대양은? | 대서양 | 인도양 | 태평양 | 북극해 | 3</textarea>
+    <p class="center"><button id="startBtn">퀴즈 시작</button></p>
+  </div>
+
+  <!-- 2) 퀴즈 화면 -->
+  <div class="box hidden" id="quiz">
+    <div class="progress" id="progress"></div>
+    <div class="question" id="question"></div>
+    <div id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <p class="center"><button id="nextBtn" class="hidden">다음 문제 ▶</button></p>
+  </div>
+
+  <!-- 3) 결과 화면 -->
+  <div class="box hidden" id="result">
+    <div class="score" id="score"></div>
+    <p class="center"><button id="againBtn">다시 하기</button></p>
+  </div>
+
+<script>
+  let questions = [], current = 0, score = 0;
+
+  function show(id) {
+    ['setup', 'quiz', 'result'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+  }
+
+  document.getElementById('startBtn').addEventListener('click', function () {
+    questions = document.getElementById('input').value.split('\n')
+      .map(line => line.split('|').map(p => p.trim()))
+      .filter(p => p.length >= 4)
+      .map(p => ({ q: p[0], choices: p.slice(1, -1), answer: Number(p[p.length - 1]) - 1 }));
+    if (questions.length === 0) { alert('문제를 형식에 맞게 입력해 주세요.'); return; }
+    current = 0; score = 0;
+    show('quiz');
+    showQuestion();
+  });
+
+  function showQuestion() {
+    const item = questions[current];
+    document.getElementById('progress').textContent = (current + 1) + ' / ' + questions.length + ' 문제';
+    document.getElementById('question').textContent = item.q;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('nextBtn').classList.add('hidden');
+    const box = document.getElementById('choices');
+    box.innerHTML = '';
+    item.choices.forEach(function (c, i) {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.textContent = (i + 1) + '. ' + c;
+      b.addEventListener('click', () => choose(i));
+      box.appendChild(b);
+    });
+  }
+
+  function choose(i) {
+    const item = questions[current];
+    const buttons = document.querySelectorAll('.choice');
+    buttons.forEach(b => b.disabled = true);
+    buttons[item.answer].classList.add('correct');
+    if (i === item.answer) {
+      score++;
+      document.getElementById('feedback').textContent = '⭕ 정답이에요!';
+    } else {
+      buttons[i].classList.add('wrong');
+      document.getElementById('feedback').textContent = '❌ 아쉬워요. 정답은 ' + (item.answer + 1) + '번!';
+    }
+    document.getElementById('nextBtn').classList.remove('hidden');
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', function () {
+    current++;
+    if (current < questions.length) { showQuestion(); }
+    else {
+      show('result');
+      document.getElementById('score').textContent = '🏆 ' + questions.length + '문제 중 ' + score + '문제 정답!';
+    }
+  });
+  document.getElementById('againBtn').addEventListener('click', () => show('setup'));
+</script>
+</body>
+</html>

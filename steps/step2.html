@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자 뽑기 2단계</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; font-family: "Noto Sans KR", sans-serif; background: #f4f7fb; color: #1d2433; }
+  h1 { margin: 0; font-size: 28px; }
+  label { font-size: 20px; }
+  input { font-size: 22px; width: 90px; padding: 6px 10px; border: 2px solid #b9c6dd; border-radius: 10px; text-align: center; }
+  #number { font-size: 140px; font-weight: 800; color: #2459d6; line-height: 1; }
+  button { font-size: 24px; padding: 14px 40px; border: 0; border-radius: 12px; background: #2459d6; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>오늘의 발표자</h1>
+  <label>학생 수 <input id="total" type="number" min="1" max="60" value="25"> 명</label>
+  <div id="number">?</div>
+  <button id="pick">뽑기</button>
+  <script>
+    // 2단계: 선생님이 학생 수를 직접 입력해요.
+    document.getElementById('pick').addEventListener('click', function () {
+      const total = parseInt(document.getElementById('total').value, 10);
+      if (!total || total < 1) { document.getElementById('number').textContent = '?'; return; }
+      const n = Math.floor(Math.random() * total) + 1;
+      document.getElementById('number').textContent = n + '번';
+    });
+  </script>
+</body>
+</html>

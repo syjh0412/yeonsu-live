@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>랜덤 발표자 뽑기</title>
+<style>
+  body { font-family: 'Malgun Gothic', sans-serif; background: #f0f7ff; margin: 0; padding: 24px; text-align: center; color: #222; }
+  h1 { color: #2b6cb0; }
+  textarea { width: 100%; max-width: 500px; height: 120px; font-size: 18px; padding: 10px; border: 2px solid #90cdf4; border-radius: 10px; box-sizing: border-box; }
+  .result { font-size: 72px; font-weight: bold; color: #2b6cb0; margin: 30px 0; min-height: 90px; }
+  button { font-size: 24px; padding: 14px 40px; background: #3182ce; color: white; border: none; border-radius: 12px; cursor: pointer; }
+  button:hover { background: #2b6cb0; }
+  label { display: block; margin: 14px; font-size: 18px; }
+  .picked { margin-top: 20px; font-size: 18px; color: #555; }
+</style>
+</head>
+<body>
+  <h1>🎤 오늘의 발표자는?</h1>
+  <p>학생 이름을 쉼표(,)나 줄바꿈으로 입력하세요.</p>
+  <textarea id="names">김민준, 이서연, 박지호, 최수아, 정도윤, 강하은, 조시우, 윤지유</textarea>
+  <label><input type="checkbox" id="noRepeat" checked> 이미 뽑힌 학생은 다시 뽑지 않기</label>
+  <button id="pickBtn">뽑기!</button>
+  <div class="result" id="result">?</div>
+  <div class="picked" id="picked"></div>
+
+<script>
+  const picked = [];
+  document.getElementById('pickBtn').addEventListener('click', function () {
+    let names = document.getElementById('names').value
+      .split(/[,\n]/).map(n => n.trim()).filter(n => n !== '');
+    if (document.getElementById('noRepeat').checked) {
+      names = names.filter(n => !picked.includes(n));
+    }
+    if (names.length === 0) {
+      document.getElementById('result').textContent = '모두 뽑혔어요!';
+      return;
+    }
+    const result = document.getElementById('result');
+    let count = 0;
+    const spin = setInterval(function () {
+      result.textContent = names[Math.floor(Math.random() * names.length)];
+      count++;
+      if (count > 15) {
+        clearInterval(spin);
+        const winner = names[Math.floor(Math.random() * names.length)];
+        result.textContent = '🎉 ' + winner + ' 🎉';
+        picked.push(winner);
+        document.getElementById('picked').textContent = '뽑힌 순서: ' + picked.join(' → ');
+      }
+    }, 80);
+  });
+</script>
+</body>
+</html>

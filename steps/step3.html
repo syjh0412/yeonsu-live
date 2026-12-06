@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자 뽑기 3단계</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 20px; box-sizing: border-box; font-family: "Noto Sans KR", sans-serif; background: #f4f7fb; color: #1d2433; }
+  h1 { margin: 0; font-size: 28px; }
+  label { font-size: 20px; }
+  input { font-size: 22px; width: 90px; padding: 6px 10px; border: 2px solid #b9c6dd; border-radius: 10px; text-align: center; }
+  #number { font-size: clamp(90px, 20vw, 150px); font-weight: 800; color: #2459d6; line-height: 1; }
+  #info { font-size: 18px; color: #5b6578; }
+  .buttons { display: flex; gap: 12px; }
+  button { font-size: 22px; padding: 14px 32px; border: 0; border-radius: 12px; background: #2459d6; color: #fff; cursor: pointer; }
+  button.gray { background: #8a94a6; }
+  #history { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 600px; }
+  #history span { background: #dfe7f6; border-radius: 999px; padding: 4px 12px; font-size: 18px; }
+</style>
+</head>
+<body>
+  <h1>오늘의 발표자</h1>
+  <label>학생 수 <input id="total" type="number" min="1" max="60" value="25"> 명</label>
+  <div id="number">?</div>
+  <div id="info">아직 아무도 뽑히지 않았어요</div>
+  <div class="buttons">
+    <button id="pick">뽑기</button>
+    <button id="reset" class="gray">초기화</button>
+  </div>
+  <div id="history"></div>
+  <script>
+    // 3단계: 이미 뽑힌 번호는 다시 나오지 않아요. 초기화 버튼으로 처음부터.
+    let picked = [];
+    const numberBox = document.getElementById('number');
+    const info = document.getElementById('info');
+    const history = document.getElementById('history');
+
+    function show() {
+      const total = parseInt(document.getElementById('total').value, 10) || 0;
+      info.textContent = picked.length + '명 뽑힘 · 남은 학생 ' + Math.max(total - picked.length, 0) + '명';
+      history.innerHTML = picked.map(function (n) { return '<span>' + n + '번</span>'; }).join('');
+    }
+
+    document.getElementById('pick').addEventListener('click', function () {
+      const total = parseInt(document.getElementById('total').value, 10);
+      if (!total || total < 1) { info.textContent = '학생 수를 1 이상으로 입력해 주세요.'; return; }
+      const left = [];
+      for (let i = 1; i <= total; i++) { if (picked.indexOf(i) === -1) left.push(i); }
+      if (left.length === 0) { numberBox.textContent = '끝!'; info.textContent = '모두 뽑혔어요. 초기화를 눌러 주세요.'; return; }
+      const n = left[Math.floor(Math.random() * left.length)];
+      picked.push(n);
+      numberBox.textContent = n + '번';
+      show();
+    });
+
+    document.getElementById('reset').addEventListener('click', function () {
+      picked = [];
+      numberBox.textContent = '?';
+      info.textContent = '처음부터 다시 뽑아요';
+      history.innerHTML = '';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모둠 편성기</title>
+<style>
+  body { font-family: 'Malgun Gothic', sans-serif; background: #fffaf0; margin: 0; padding: 24px; color: #222; }
+  h1 { color: #c05621; text-align: center; }
+  .panel { max-width: 700px; margin: 0 auto; text-align: center; }
+  textarea { width: 100%; height: 130px; font-size: 17px; padding: 10px; border: 2px solid #fbd38d; border-radius: 10px; box-sizing: border-box; }
+  .options { margin: 14px 0; font-size: 18px; }
+  .options select, .options input { font-size: 18px; padding: 4px; }
+  .options input { width: 60px; text-align: center; }
+  button { font-size: 20px; padding: 12px 28px; margin: 4px; background: #dd6b20; color: white; border: none; border-radius: 12px; cursor: pointer; }
+  button.sub { background: #a0aec0; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; max-width: 1000px; margin: 24px auto; }
+  .group { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-top: 6px solid #dd6b20; }
+  .group h3 { margin: 0 0 8px; color: #c05621; }
+  .group div { font-size: 19px; padding: 3px 0; }
+  .count { color: #666; }
+</style>
+</head>
+<body>
+  <h1>👥 모둠 편성기</h1>
+  <div class="panel">
+    <p>학생 이름을 쉼표(,)나 줄바꿈으로 입력하세요. <span class="count" id="count"></span></p>
+    <textarea id="names">김민준, 이서연, 박지호, 최수아, 정도윤, 강하은, 조시우, 윤지유, 장서준, 임하린, 한지우, 오예준, 서채원, 신유준, 권소율, 황시윤, 안지안, 송은우, 전하윤, 홍도현, 고서아, 문준서, 양지민, 배수빈</textarea>
+    <div class="options">
+      <select id="mode">
+        <option value="groups">모둠 수로 나누기</option>
+        <option value="size">모둠당 인원으로 나누기</option>
+      </select>
+      <input type="number" id="num" min="1" value="6"> <span id="unit">개 모둠</span>
+    </div>
+    <button id="makeBtn">모둠 만들기</button>
+    <button id="copyBtn" class="sub">결과 복사</button>
+  </div>
+  <div class="groups" id="groups"></div>
+
+<script>
+  function getNames() {
+    return document.getElementById('names').value.split(/[,\n]/).map(n => n.trim()).filter(n => n !== '');
+  }
+  function updateCount() { document.getElementById('count').textContent = '(현재 ' + getNames().length + '명)'; }
+  document.getElementById('names').addEventListener('input', updateCount);
+  document.getElementById('mode').addEventListener('change', function () {
+    document.getElementById('unit').textContent = this.value === 'groups' ? '개 모둠' : '명씩';
+  });
+
+  let lastGroups = [];
+  document.getElementById('makeBtn').addEventListener('click', function () {
+    const names = getNames();
+    // 섞기 (피셔-예이츠)
+    for (let i = names.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [names[i], names[j]] = [names[j], names[i]];
+    }
+    const num = Math.max(1, Number(document.getElementById('num').value) || 1);
+    const groupCount = document.getElementById('mode').value === 'groups'
+      ? Math.min(num, names.length) : Math.ceil(names.length / num);
+    lastGroups = Array.from({ length: groupCount }, () => []);
+    names.forEach((n, i) => lastGroups[i % groupCount].push(n));  // 인원이 고르게 나뉘도록 차례로 배치
+
+    const box = document.getElementById('groups');
+    box.innerHTML = '';
+    lastGroups.forEach(function (g, i) {
+      const card = document.createElement('div');
+      card.className = 'group';
+      card.innerHTML = '<h3>' + (i + 1) + '모둠 (' + g.length + '명)</h3>' + g.map(n => '<div>' + n + '</div>').join('');
+      box.appendChild(card);
+    });
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (lastGroups.length === 0) return;
+    const text = lastGroups.map((g, i) => (i + 1) + '모둠: ' + g.join(', ')).join('\n');
+    navigator.clipboard.writeText(text).then(() => alert('복사했어요! 메신저나 한글 문서에 붙여 넣으세요.'));
+  });
+  updateCount();
+</script>
+</body>
+</html>
