@@ -306,10 +306,9 @@ function participant(){
     try { await store.set('seats/' + pick, {uid: store.uid, name, step: prev && prev.uid === store.uid ? (prev.step ?? -1) : -1, help:false, online:true, at: now()}); }
     catch(e){ $('lvJoinMsg').textContent = '입장하지 못했어요. 다른 번호를 고르거나 강사에게 알려 주세요.'; return; }
     try { localStorage.setItem(SAVE, JSON.stringify({n: pick})); } catch(e){}
-    sheetLog('입장', {num: pick, name});
     enter(pick);
   };
-  function enter(n){ myNum = n; store.presence('seats/' + n); $('lvJoin').classList.add('lv-hidden'); renderBar(); renderOverlays(); }
+  function enter(n){ myNum = n; sheetLog('입장', {num: n, name: (seats[n] && seats[n].name) || $('lvName').value.trim()}); store.presence('seats/' + n); $('lvJoin').classList.add('lv-hidden'); renderBar(); renderOverlays(); }
 
   const openSteps = () => { renderSteps(); $('lvSteps').classList.remove('lv-hidden'); };
   $('lvWhoBox').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
@@ -439,7 +438,7 @@ function hostUI(){
   </div></div>`);
   mount(`<div class="lv-dash lv-hidden" id="lvDash">
     <div class="lv-dhead"><div><h2>참가자 현황</h2><span class="lv-note" id="lvCount"></span></div>
-      <div class="lv-row"><button class="lv-b" id="lvFake">가짜 참가자 채우기</button><button class="lv-b" id="lvReset">새로 시작(모두 비우기)</button><button class="lv-b y" id="lvDashX">슬라이드로 돌아가기</button></div></div>
+      <div class="lv-row"><button class="lv-b" id="lvSheetTest">🧪 시트 연결 시험</button><button class="lv-b" id="lvFake">가짜 참가자 채우기</button><button class="lv-b" id="lvReset">새로 시작(모두 비우기)</button><button class="lv-b y" id="lvDashX">슬라이드로 돌아가기</button></div></div>
     <div class="lv-panel lv-hidden" id="lvTallyP" style="margin-bottom:20px"><h3 id="lvTallyQ"></h3><div class="lv-tally" id="lvTally2"></div></div>
     <div class="lv-dgrid">
       <div class="lv-panel"><h3>자리 <span class="lv-note" style="font-size:19px">카드를 누르면 도움 해결·자리 비우기</span></h3><div class="lv-grid" id="lvGrid"></div></div>
@@ -489,6 +488,11 @@ function hostStart(){
   $('lvCkClose').onclick = () => store.update('control/check', {open:false});
   $('lvCkX').onclick = () => $('lvCk').classList.add('lv-hidden');
 
+  $('lvSheetTest').onclick = () => {
+    if (!C.SHEET_URL){ D.toast('config.js에 SHEET_URL이 비어 있어요'); return; }
+    sheetLog('시험', {name: '강사', step: '연결 시험 ' + new Date().toLocaleTimeString()});
+    D.toast("보냈어요. 시트에 '시험' 탭이 생기면 연결 성공!");
+  };
   $('lvDashBtn').onclick = () => $('lvDash').classList.toggle('lv-hidden');
   $('lvDashX').onclick = () => $('lvDash').classList.add('lv-hidden');
   let arm = 0;
