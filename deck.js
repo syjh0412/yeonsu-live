@@ -11,7 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const CH = [['00','입장'],['01','체험'],['02','기초'],['03','첫 웹앱'],['04','덧칠'],['05','전시'],['06','나만의 전시관'],['07','마무리']];
 const MAGIC = 'HTML 파일 하나로 만들어 줘.';
 const magic = t => t.includes('웹앱을 만들어 줘') ? t.replace('웹앱을 만들어 줘', '웹앱을 HTML 파일 하나로 만들어 줘') : t + ' ' + MAGIC;
-const FIRST = '30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 HTML 파일 하나로 만들어 줘. 번호는 화면 가운데에 아주 크게 보여 줘.';
+const FIRST = '30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 HTML 파일 하나로 만들어 줘.';
 const FIX = 'React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서, 생략 없이 전체 코드를 다시 줘.';
 const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 HTML 파일 하나로 만들어 줘.
 picker.html(발표자 뽑기), timer.html(수업 타이머), quiz.html(복습 퀴즈)로 가는 큰 카드 버튼을 넣고, 맨 위에 '○○○ 선생님의 수업 도구'라고 써 줘.`;
