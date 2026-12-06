@@ -105,6 +105,12 @@ function fbStore(){
   return st;
 }
 
+/* 구글 시트 기록 (config.js SHEET_URL 이 있을 때만). 실패해도 수업 흐름은 멈추지 않아요. */
+function sheetLog(kind, o){
+  if (!C.SHEET_URL || !/^https:\/\/script\.google\.com\//.test(C.SHEET_URL)) return;
+  try { fetch(C.SHEET_URL, {method:'POST', mode:'no-cors', body: JSON.stringify({kind, room: C.ROOM, ...o})}).catch(() => {}); } catch(e){}
+}
+
 let store, seats = {}, control = {}, answers = {}, gallery = {};
 const mount = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); const el = d.firstChild; D.stage.appendChild(el); return el; };
 const badge = () => { const b = document.createElement('span'); b.className = 'lv-badge' + (store.mode === 'live' ? ' live' : ''); b.textContent = store.mode === 'live' ? '● 실시간' : '체험 모드'; D.topr.appendChild(b);
@@ -166,6 +172,7 @@ function galleryInit(){
     if (k < 0){ msg(`한 사람은 ${GAL_MAX}점까지 걸 수 있어요. 내 작품의 ✕로 하나를 떼어 주세요.`, 'bad'); return; }
     try { await store.set(`gallery/${myNum}/a${k}`, {title, url, name: s.name || '', at: now()}); }
     catch(e){ msg('걸지 못했어요. 새로 고침 뒤 다시 해 주세요.', 'bad'); return; }
+    sheetLog('전시회', {num: myNum, name: s.name || '', title, url});
     $('galTitle').value = ''; $('galUrl').value = '';
     msg('전시회에 걸렸어요! 🎉', 'ok');
     const cur = s.step ?? -1;
@@ -299,6 +306,7 @@ function participant(){
     try { await store.set('seats/' + pick, {uid: store.uid, name, step: prev && prev.uid === store.uid ? (prev.step ?? -1) : -1, help:false, online:true, at: now()}); }
     catch(e){ $('lvJoinMsg').textContent = '입장하지 못했어요. 다른 번호를 고르거나 강사에게 알려 주세요.'; return; }
     try { localStorage.setItem(SAVE, JSON.stringify({n: pick})); } catch(e){}
+    sheetLog('입장', {num: pick, name});
     enter(pick);
   };
   function enter(n){ myNum = n; store.presence('seats/' + n); $('lvJoin').classList.add('lv-hidden'); renderBar(); renderOverlays(); }
@@ -306,7 +314,7 @@ function participant(){
   const openSteps = () => { renderSteps(); $('lvSteps').classList.remove('lv-hidden'); };
   $('lvWhoBox').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
   $('lvStepsX').onclick = () => $('lvSteps').classList.add('lv-hidden');
-  $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); } };
+  $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); sheetLog('진행', {num: myNum, name: s.name || '', step: STEPS[i].t}); } };
   $('lvHelp').onclick = () => { const s = seats[myNum]; if (s) store.update('seats/' + myNum, {help: !s.help, at: now()}); };
   const setFollow = on => {
     follow = on; tgl($('lvFollow'), on, '강사 따라가는 중', '누르면 혼자 보기', '🔗 강사 따라가기');
@@ -354,7 +362,7 @@ function participant(){
       li.className = (i <= cur ? 'done' : '') + (i === cur + 1 ? ' cur' : '');
       li.innerHTML = `<div class="ck">${i <= cur ? '✓' : ''}</div><div class="tx">${esc(st.t)}<span>${esc(st.d)}</span></div>`;
       li.querySelector('.tx').onclick = () => { $('lvSteps').classList.add('lv-hidden'); const k = D.slideOfLive(i); if (k >= 0) D.go(k); };
-      if (s && i === cur + 1){ const b = document.createElement('button'); b.className = 'lv-b y'; b.textContent = '다 했어요'; b.onclick = () => { store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); }; li.appendChild(b); }
+      if (s && i === cur + 1){ const b = document.createElement('button'); b.className = 'lv-b y'; b.textContent = '다 했어요'; b.onclick = () => { store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); sheetLog('진행', {num: myNum, name: (seats[myNum] && seats[myNum].name) || '', step: STEPS[i].t}); }; li.appendChild(b); }
       else if (s && i === cur){ const b = document.createElement('button'); b.className = 'lv-b'; b.textContent = '되돌리기'; b.onclick = () => store.update('seats/' + myNum, {step:i - 1, at: now()}); li.appendChild(b); }
       ul.appendChild(li);
     });
@@ -506,6 +514,8 @@ function hostStart(){
   });
   store.on('answers', v => { answers = v || {}; renderHost(); });
   galleryInit();
+  // 강사 시연: 출구 카드 예시가 강사 시트로 실제 전송
+  if (C.SHEET_URL) document.querySelectorAll('iframe[src="examples/exit-card.html"]').forEach(f => f.src = 'examples/exit-card.html?sheet=' + encodeURIComponent(C.SHEET_URL));
 }
 
 function tally(ck, list){
