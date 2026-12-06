@@ -9,36 +9,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 /* ---------------- 내용 ---------------- */
 const CH = [['00','입장'],['01','체험'],['02','기초'],['03','첫 웹앱'],['04','덧칠'],['05','전시'],['06','나만의 전시관'],['07','마무리']];
-const COND = `[개발 조건]
-- HTML, CSS, JavaScript를 하나의 index.html 파일에 작성해 줘.
-- React, npm, 외부 API, 서버를 사용하지 마.
-- 별도의 프로그램 설치 없이 브라우저에서 실행되게 해 줘.
-- GitHub Pages에 바로 배포할 수 있도록 만들어 줘.
-- 생략 없이 전체 코드를 제공해 줘.`;
-const FIRST = `나는 코딩을 전혀 모르는 학교 교사야.
-
-수업 시간에 사용할 랜덤 발표자 뽑기 웹앱을 만들어 줘.
-
-[기능]
-- 학생 수를 입력할 수 있게 해 줘.
-- 버튼을 누르면 학생 번호를 무작위로 뽑아 줘.
-- 이미 뽑힌 번호는 제외해 줘.
-- 초기화 버튼을 만들어 줘.
-
-[디자인]
-- 전자칠판에서 잘 보이도록 글씨를 크게 해 줘.
-- 깔끔하고 세련된 디자인으로 만들어 줘.`;
-const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 만들어 줘.
-
-[링크할 웹앱]
-- picker.html : 발표자 뽑기
-- timer.html : 수업 타이머
-- quiz.html : 복습 퀴즈
-
-[디자인]
-- 큰 카드 모양 버튼으로, 누르면 그 웹앱이 열리게 해 줘.
-- 맨 위에 '○○○ 선생님의 수업 도구' 제목.
-- 전자칠판과 휴대폰 모두에서 보기 좋게.`;
+const MAGIC = 'HTML 파일 하나로 만들어 줘.';
+const magic = t => t.includes('웹앱을 만들어 줘') ? t.replace('웹앱을 만들어 줘', '웹앱을 HTML 파일 하나로 만들어 줘') : t + ' ' + MAGIC;
+const FIRST = '수업 시간에 쓸 발표자 뽑기 웹앱을 HTML 파일 하나로 만들어 줘.';
+const FIX = 'React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서, 생략 없이 전체 코드를 다시 줘.';
+const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 HTML 파일 하나로 만들어 줘.
+picker.html(발표자 뽑기), timer.html(수업 타이머), quiz.html(복습 퀴즈)로 가는 큰 카드 버튼을 넣고, 맨 위에 '○○○ 선생님의 수업 도구'라고 써 줘.`;
 const PLAN = [
   ['0–10', '내가 만든 웹앱 구경', '00 입장 · 01 체험'],
   ['10–20', '웹앱의 원리와 바이브 코딩', '02 기초'],
@@ -61,30 +37,30 @@ const MAP = [
   ['🗄️','보관함에 맡기기','GitHub에 올리기'],['🧱','벽에 걸기','Pages 켜기 = 배포'],['🗺️','위치 알리기','주소·QR 나누기'],['🔄','바꿔 걸기','고쳐서 다시 올리기']
 ];
 const AIS = {
-  Claude: ['claude.ai에서 새 채팅','공통 주문서 붙여 넣고 보내기','오른쪽 아티팩트 창에서 바로 실행','오른쪽 위에서 복사·다운로드','한도에 걸리면 코드를 복사해 Gemini에서 "이 코드에서 이어서 고칠 거야"'],
-  Gemini: ['gemini.google.com에서 새 채팅','입력창 + (또는 도구)에서 <b>캔버스 켜기</b>','주문서 붙여 넣고 보내면 오른쪽에 앱 실행','캔버스 오른쪽 위 <b>코드</b> → Ctrl+A → Ctrl+C'],
-  ChatGPT: ['chatgpt.com에서 새 채팅','공통 주문서 붙여 넣고 보내기','캔버스로 열리면 미리 보기로 실행','코드 블록 오른쪽 위 복사','끊기면 "이어서 계속 써 줘"']
+  Claude: ['claude.ai에서 새 채팅','첫 주문 한 줄 보내기','오른쪽 아티팩트 창에서 바로 실행','오른쪽 위에서 복사·다운로드','한도에 걸리면 코드를 복사해 Gemini에서 "이 코드에서 이어서 고칠 거야"'],
+  Gemini: ['gemini.google.com에서 새 채팅','입력창 + (또는 도구)에서 <b>캔버스 켜기</b>','첫 주문 보내면 오른쪽에 앱 실행','캔버스 오른쪽 위 <b>코드</b> → Ctrl+A → Ctrl+C'],
+  ChatGPT: ['chatgpt.com에서 새 채팅','첫 주문 한 줄 보내기','캔버스로 열리면 미리 보기로 실행','코드 블록 오른쪽 위 복사','끊기면 "이어서 계속 써 줘"']
 };
 const LAB = [
-  {t:'번호 뽑기', h:'가장 작은 그림', p:'30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 만들어 줘. 번호는 화면 가운데에 아주 크게 보여 줘.', tip:'<b>첫 주문이에요.</b> 버튼 하나, 숫자 하나면 충분해요.', first:true},
-  {t:'학생 수 입력', h:'우리 반 어디서나', p:'학생 수를 입력하는 칸을 넣고, 입력한 숫자 안에서만 뽑게 해 줘.', tip:'<b>덧칠이에요.</b> 입력 칸 하나로 어느 반에서나 쓰는 앱이 돼요.'},
-  {t:'중복 방지', h:'뽑힌 번호는 다시 안 나오게', p:'이미 뽑힌 번호는 다시 안 나오게 하고, 뽑힌 번호를 아래에 순서대로 보여 줘. 처음부터 다시 하는 초기화 버튼도 넣어 줘.', tip:'<b>공통 주문서로 만들었다면</b> 여기까지 이미 되어 있어요.'},
-  {t:'룰렛과 소리', h:'두근두근 돌아가게', p:'뽑기를 누르면 숫자가 룰렛처럼 빠르게 바뀌다가 점점 느려지며 멈추게 해 줘. 바뀔 때 똑딱 소리, 멈출 때 딩동 소리가 나게 하고, 소리 켜기 체크박스를 넣어 줘.', tip:'<b>소리가 안 나면</b> 화면을 한 번 클릭한 뒤 다시 눌러 보세요.'},
-  {t:'학급별 저장', h:'반마다 따로 기억하게', p:'학급을 여러 개 만들 수 있게 해 줘. 학급마다 학생 수와 뽑힌 번호를 브라우저(localStorage)에 저장해서, 창을 닫았다 열어도 그대로 남게 해 줘.', tip:'<b>저장은 그 컴퓨터의 서랍에만</b> 남아요. 다른 기기와 나누려면 구글 시트 연동(심화).'}
+  {t:'번호 뽑기', h:'가장 작은 그림부터', p:FIRST, tip:'<b>첫 주문이에요.</b> 버튼 하나, 숫자 하나면 충분해요. 화면이 나오면 눌러 보세요.', first:true},
+  {t:'학생 수 입력', h:'우리 반 학생 수만큼', p:'학생 수를 넣을 수 있게 해 줘.', tip:'<b>덧칠이에요.</b> 처음부터 다시 주문하지 않고 같은 대화창에 이어서 말해요.'},
+  {t:'중복 방지', h:'뽑힌 번호는 다시 안 나오게', p:'한 번 뽑힌 번호는 빼고 뽑아 줘. 처음부터 다시 하는 버튼도 넣어 줘.', tip:'<b>AI가 벌써 해 놓았다면</b> 이 단계는 건너뛰어도 돼요.'},
+  {t:'룰렛과 소리', h:'두근두근 돌아가게', p:'뽑을 때 숫자가 룰렛처럼 돌다가 멈추고, 소리도 나게 해 줘.', tip:'<b>소리가 안 나면</b> 화면을 한 번 클릭한 뒤 다시 눌러 보세요.'},
+  {t:'학급별 저장', h:'반마다 따로 기억하게', p:'학급을 여러 개 만들고, 창을 닫았다 열어도 기억하게 해 줘.', tip:'<b>저장은 그 컴퓨터의 서랍에만</b> 남아요. 다른 기기와 나누려면 구글 시트 연동(심화).'}
 ];
 const DESIGN = [
-  ['색 바꾸기','배경은 진한 남색, 버튼은 노란색으로 바꿔 줘.'],
-  ['글씨 크게','뽑힌 번호를 지금보다 두 배 크게 해서 교실 뒤에서도 보이게 해 줘.'],
-  ['전체 화면',"'전체 화면' 버튼을 넣어서 누르면 화면 가득 보이게 해 줘."],
-  ['축하 효과','번호가 뽑히면 색종이 폭죽이 터지게 해 줘.'],
-  ['휴대폰에서도','휴대폰에서도 버튼이 크고 화면이 잘 맞게 해 줘.']
+  ['색 바꾸기','배경은 남색, 버튼은 노란색으로 바꿔 줘.'],
+  ['글씨 크게','뽑힌 번호를 두 배로 크게 해 줘.'],
+  ['전체 화면','전체 화면 버튼을 넣어 줘.'],
+  ['축하 효과','번호가 뽑히면 폭죽이 터지게 해 줘.'],
+  ['휴대폰에서도','휴대폰에서도 잘 보이게 해 줘.']
 ];
 const FEAT = [
-  ['여러 명 뽑기','한 번에 뽑을 인원 수를 고르는 칸을 넣어 줘.'],
-  ['이름으로','번호 대신 학생 이름을 줄마다 붙여 넣으면 이름으로 뽑게 해 줘.'],
-  ['제외 번호','결석한 번호를 쉼표로 적으면 그 번호는 빼고 뽑게 해 줘.'],
-  ['모둠 뽑기','번호 대신 1모둠~6모둠 중에서 뽑는 모드를 추가해 줘.'],
-  ['기록 복사','뽑힌 순서를 한 줄로 복사하는 버튼을 넣어 줘.']
+  ['여러 명 뽑기','한 번에 여러 명을 뽑을 수 있게 해 줘.'],
+  ['이름으로','번호 대신 학생 이름으로 뽑게 해 줘.'],
+  ['결석 빼기','결석한 번호는 빼고 뽑게 해 줘.'],
+  ['모둠 뽑기','모둠을 뽑는 모드도 넣어 줘.'],
+  ['기록 복사','뽑힌 순서를 복사하는 버튼을 넣어 줘.']
 ];
 const LIB = [
   ['국어','맞춤법 OX 퀴즈','중학교 1학년이 자주 틀리는 맞춤법 10개로 O/X 퀴즈 웹앱을 만들어 줘. 고르면 바로 정답과 짧은 설명을 보여 주고 마지막에 점수를 보여 줘.'],
@@ -105,7 +81,7 @@ const LIB = [
 ];
 const SUBJ = [0, 2, 4, 5, 6, 8]; // 06 장에 보여 줄 교과 주문서
 const ERR = [
-  ['AI가 React나 여러 파일로 만들었어요','"React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서 다시 만들어 줘."'],
+  ['AI가 React나 여러 파일로 만들었어요','"React 없이 HTML, CSS, JavaScript를 index.html 하나에 넣어서, 생략 없이 전체 코드를 다시 줘." (05 걸기 전 점검표와 같은 말)'],
   ['코드가 중간에 끊겼어요','"이어서 계속 써 줘." 그래도 끊기면 "생략 없이 전체 코드를 다시 줘."'],
   ['버튼을 눌러도 아무 일이 없어요',"\"'뽑기' 버튼을 눌러도 아무 변화가 없어. 고쳐 줘.\" 빨간 오류 문구가 있으면 그대로 붙여 넣기."],
   ['화면이 하얗게만 나와요','"미리보기가 하얗게 나와. index.html 하나로 다시 만들어 줘."'],
@@ -120,14 +96,13 @@ const ERR = [
 ];
 
 /* ---------------- 복사·알림 ---------------- */
-const TEXTS = {first: FIRST + '\n\n' + COND, home: HOME + '\n\n' + COND};
+const TEXTS = {first: FIRST, home: HOME, fix: FIX};
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); toast('복사했어요. AI 대화창에 붙여 넣으세요'); }
   catch(e){ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_){} ta.remove(); toast(ok ? '복사했어요. AI 대화창에 붙여 넣으세요' : '복사가 막혔어요. 글을 드래그해 복사해 주세요'); }
 }
-const withEnd = t => t + ' 전체 코드를 생략 없이 줘.';
 const card = (key, title, text, sub) => { TEXTS[key] = text; return `<button class="pc" data-copy="${key}">${sub ? `<small>${esc(sub)}</small>` : ''}<b>${esc(title)}</b><p>${esc(text.split('\n')[0])}</p><span class="cp">복사</span></button>`; };
 
 /* ---------------- 장 채우기 ---------------- */
@@ -137,17 +112,17 @@ document.title = (C.SCHOOL ? C.SCHOOL + ' ' : '') + (C.TITLE || '웹앱 만들�
 $('plan').innerHTML = PLAN.map(p => `<div class="${p[3] || ''}"><span class="t">${p[0]}</span><span class="w">${esc(p[1])}<small>${esc(p[2])}</small></span></div>`).join('');
 $('demoWall').innerHTML = DEMOS.map((d, i) => `<button data-demo="${i}"><div class="frame"><iframe src="${d[0]}" tabindex="-1" loading="lazy" title="${esc(d[1])}"></iframe></div><b>${esc(d[1])}</b><span>${esc(d[2])}</span></button>`).join('');
 $('metaMap').innerHTML = MAP.map(m => `<div class="m"><div class="frame">${m[0]}</div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('');
-$('firstTxt').innerHTML = esc(FIRST) + '\n\n<span class="cond">' + esc(COND) + '</span>';
-$('homeTxt').innerHTML = esc(HOME) + '\n\n<span class="cond">' + esc(COND) + '</span>';
+$('fixTxt').textContent = FIX;
+$('homeTxt').textContent = HOME;
 $('aiCols').innerHTML = Object.entries(AIS).map(([k, v], i) => `<div class="col${i === 0 ? ' me' : ''}"><h3>${k}</h3><div class="who">${i === 0 ? '강사 시연' : '선생님 실습'}</div><ol>${v.map(s => `<li>${s}</li>`).join('')}</ol></div>`).join('');
-$('designCards').innerHTML = DESIGN.map((d, i) => card('d' + i, d[0], withEnd(d[1]))).join('');
-$('featCards').innerHTML = FEAT.map((d, i) => card('f' + i, d[0], withEnd(d[1]))).join('');
-$('subjCards').innerHTML = SUBJ.map(i => card('s' + i, LIB[i][1], LIB[i][2] + '\n\n' + COND, LIB[i][0])).join('');
+$('designCards').innerHTML = DESIGN.map((d, i) => card('d' + i, d[0], d[1])).join('');
+$('featCards').innerHTML = FEAT.map((d, i) => card('f' + i, d[0], d[1])).join('');
+$('subjCards').innerHTML = SUBJ.map(i => card('s' + i, LIB[i][1], magic(LIB[i][2]), LIB[i][0])).join('');
 
 document.querySelectorAll('.slide.lab').forEach(sec => {
   const i = +sec.dataset.lab, L = LAB[i];
-  TEXTS['lab' + i] = L.first ? L.p + '\n\n' + COND : withEnd(L.p);
-  sec.dataset.meta = L.first ? '<b>비유</b> 첫 주문서 = 무엇을, 누구를 위해, 어떻게' : '<b>비유</b> 덧칠 = 처음부터 다시 그리지 않고 지금 그림에 더하기';
+  TEXTS['lab' + i] = L.p;
+  sec.dataset.meta = L.first ? '<b>마법 주문</b> "HTML 파일 하나로"를 꼭 붙여요' : '<b>비유</b> 덧칠 = 처음부터 다시 그리지 않고 지금 그림에 더하기';
   sec.innerHTML = `<div class="labg"><div>
     <div class="kick">03 첫 웹앱 · 발표자 뽑기</div>
     <div class="steps6">${['① 번호 뽑기','② 학생 수','③ 중복 방지','④ 룰렛','⑤ 저장','⑥ 전시'].map((s, j) => `<span class="${j < i ? 'done' : j === i ? 'on' : ''}">${s}</span>`).join('')}</div>
@@ -164,10 +139,10 @@ function openDrawer(kind){
   drawer = kind; $('drawer').classList.remove('hidden'); $('dBody').scrollTop = 0;
   document.querySelectorAll('[data-drawer]').forEach(b => b.classList.toggle('on', b.dataset.drawer === kind));
   if (kind === 'lib'){
-    $('dTitle').textContent = '📚 주문서 자료실 · 복사하면 [개발 조건]이 함께 붙어요';
+    $('dTitle').textContent = '📚 주문서 자료실 · 복사하면 주문서엔 "HTML 파일 하나로"가 들어 있어요';
     const cats = ['전체', ...new Set(LIB.map(x => x[0]))];
     $('dChips').innerHTML = cats.map(c => `<button data-cat="${esc(c)}" class="${c === libCat ? 'on' : ''}">${esc(c)}</button>`).join('');
-    $('dBody').innerHTML = LIB.map((x, i) => [x, i]).filter(([x]) => libCat === '전체' || x[0] === libCat).map(([x, i]) => card('L' + i, x[1], x[2] + (x[0] === '기능' || x[0] === '심화' ? '' : '\n\n' + COND), x[0])).join('');
+    $('dBody').innerHTML = LIB.map((x, i) => [x, i]).filter(([x]) => libCat === '전체' || x[0] === libCat).map(([x, i]) => card('L' + i, x[1], (x[0] === '기능' || x[0] === '심화' ? x[2] : magic(x[2])), x[0])).join('');
   } else {
     $('dTitle').textContent = '🛟 막혔을 때 · 코드를 고치지 말고 그대로 말하세요';
     $('dChips').innerHTML = '';

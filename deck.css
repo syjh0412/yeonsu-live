@@ -160,7 +160,8 @@ em{font-style:normal;color:var(--tomato);font-weight:900}
 .pc p{margin:0;font-size:23px;line-height:1.45;color:var(--soft);flex:1 0 auto}
 .pc .cp{align-self:flex-start;font-size:20px;font-weight:900;background:var(--light);border:2px solid var(--ink);border-radius:10px;padding:4px 14px}
 .cards5 .pc{min-height:420px}
-.cards6 .pc{min-height:236px}
+.cards6 .pc{min-height:0}
+.cards6 .pc p{flex:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* 비교 */
 .vs{display:grid;grid-template-columns:1fr 120px 1fr;gap:20px;align-items:center;margin-top:40px}
@@ -226,3 +227,14 @@ em{font-style:normal;color:var(--tomato);font-weight:900}
 .dbody .err p{margin:0;font-size:23px;line-height:1.5;color:var(--soft)}
 .toast{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:26px;padding:14px 26px;border-radius:14px;opacity:0;transition:.2s;z-index:90;pointer-events:none}
 .toast.on{opacity:1}
+/* 첫 주문 한 줄 · 마법 주문 · 점검표 */
+.order.oneline{margin-top:60px;padding:46px 50px}
+.order.oneline p{font-size:54px;line-height:1.4;font-family:Jua,"Noto Sans KR";font-weight:400}
+.order mark{background:var(--light);color:var(--ink);padding:0 10px;border-radius:10px;box-shadow:0 0 0 3px var(--tomato) inset}
+.magic{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:46px}
+.mg{background:#fff;border-radius:22px;padding:28px 32px;box-shadow:0 6px 0 rgba(29,35,64,.08)}
+.mg b{display:block;font-family:Jua,"Noto Sans KR";font-weight:400;font-size:36px;margin-bottom:10px}
+.mg p{font-size:29px;line-height:1.5;margin:0;color:var(--soft)}
+.checks{list-style:none;padding:0;margin:40px 0 0;display:flex;flex-direction:column;gap:22px}
+.checks li{font-size:36px;background:#fff;border-radius:18px;padding:20px 28px 20px 84px;position:relative;line-height:1.35}
+.checks li::before{content:"✔";position:absolute;left:26px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:var(--light);display:grid;place-items:center;font-size:26px}
