@@ -400,3 +400,8 @@ a.pill{text-decoration:none}
 .look2.svy .sheetmini{margin-top:26px}
 .look2.svy .shot.live{height:660px}
 .look2.svy .shot.live iframe{width:120.5%;height:796px;transform:scale(.83)}
+
+/* 09 플러그인 장 */
+.recap.plug3{margin-top:30px}.recap.plug3 .frame{padding:20px 28px;height:auto;min-height:0}.plug3 b{font-size:34px}.plug3 .frame p{font-size:25px}
+.plugcmp{margin-top:30px}.plugcmp th,.plugcmp td{padding:12px 22px;font-size:25px}.plugcmp tr:first-child th{font-size:32px}.plugcmp tr th:first-child{width:170px;font-size:25px}
+.plugcmp td b{font-weight:900}
