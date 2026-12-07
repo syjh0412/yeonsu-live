@@ -436,3 +436,4 @@ a.pill{text-decoration:none}
 .tool ol{margin:10px 0 0;padding-left:26px;font-size:21px;line-height:1.5}
 .tool .tp{margin:10px 0 14px;font-size:18px;line-height:1.45;color:var(--soft);background:#faf5ea;border-radius:12px;padding:10px 14px}
 .tool .pill{margin-top:auto;align-self:flex-start;font-size:21px;text-decoration:none}
+.tool ol small{font-size:17px;color:var(--soft)}
