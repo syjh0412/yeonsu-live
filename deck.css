@@ -440,3 +440,4 @@ a.pill{text-decoration:none}
 .tool .dl{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tool .dl .pill{margin-top:0}.tool .dl .mini{margin-left:0}
 .tools3{grid-template-columns:repeat(4,1fr);gap:20px}.tool{padding:18px 20px}.tool>b{font-size:32px}.tool .an{font-size:18px}.tool .why,.tool ol{font-size:18.5px}.tool .tp{font-size:16px}.tool .pill{font-size:18px}.tool .mini{font-size:16px}
 .tool .why,.tool ol{font-size:20px}.tool .an{font-size:19px}.tool .tp{font-size:17px}.tool>b{font-size:34px}
+.card .say mark{background:var(--light);color:var(--ink);padding:0 8px;border-radius:10px;box-shadow:0 0 0 3px var(--tomato) inset}
