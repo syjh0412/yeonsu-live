@@ -271,6 +271,8 @@ document.addEventListener('click', async e => {
   const t = e.target;
   const cp = t.closest('[data-copy]'); if (cp){ copyText(TEXTS[cp.dataset.copy] || ''); return; }
   if (t.closest('[data-go-next]')){ go(cur + 1); return; }
+  if (t.closest('[data-go-tools]')){ const k = slides.findIndex(x => x.id === 'toolsSlide'); if (k >= 0){ toolsBack = cur; go(k); } return; }
+  if (t.closest('[data-go-back]')){ go(toolsBack != null ? toolsBack : cur - 1); toolsBack = null; return; }
   const df = t.closest('[data-demo-file]'); if (df){ $('vTitle').textContent = df.dataset.title || '완성 예시'; $('vFrame').src = df.dataset.demoFile; $('viewer').classList.remove('hidden'); return; }
   const dm = t.closest('[data-demo]'); if (dm){ const d = DEMOS[+dm.dataset.demo]; $('vTitle').textContent = d[1] + ' · "' + d[2] + '"'; $('vFrame').src = d[3]; $('viewer').classList.remove('hidden'); return; }
   const dr = t.closest('[data-drawer]'); if (dr){ drawer === dr.dataset.drawer ? closeDrawer() : openDrawer(dr.dataset.drawer); return; }
@@ -311,6 +313,7 @@ function go(i, remote){
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) go(slides.findIndex(s => +s.dataset.ch === +b.dataset.chip)); });
 $('dots').addEventListener('click', e => { const b = e.target.closest('[data-dot]'); if (b) go(+b.dataset.dot); });
 $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+let toolsBack = null;
 /* ---------------- 어디서나 큰 QR: 연수 웹앱 주소 + 이 장의 링크 + 직접 넣은 주소 ---------------- */
 const absUrl = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : null; } catch(e){ return null; } };
 function qrTargets(){
