@@ -416,3 +416,8 @@ a.pill{text-decoration:none}
 .qlist .pill.on{background:var(--yellow,#ffd84d)}
 .qmake{display:flex;gap:10px;margin:8px 0 18px}
 .qmake input{flex:1;font:inherit;font-size:22px;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;min-width:0}
+
+/* 05 파일 주기 vs 벽에 걸기 */
+.give2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
+.give2>div{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:16px 24px}
+.give2 b{font:400 30px Jua}.give2 p{margin:6px 0 0;font-size:23px;color:var(--soft);line-height:1.45}.give2 p b{font:inherit;font-weight:900;color:var(--ink)}
