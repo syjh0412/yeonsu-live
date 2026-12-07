@@ -441,3 +441,4 @@ a.pill{text-decoration:none}
 .tools3{grid-template-columns:repeat(4,1fr);gap:20px}.tool{padding:18px 20px}.tool>b{font-size:32px}.tool .an{font-size:18px}.tool .why,.tool ol{font-size:18.5px}.tool .tp{font-size:16px}.tool .pill{font-size:18px}.tool .mini{font-size:16px}
 .tool .why,.tool ol{font-size:20px}.tool .an{font-size:19px}.tool .tp{font-size:17px}.tool>b{font-size:34px}
 .card .say mark{background:var(--light);color:var(--ink);padding:0 8px;border-radius:10px;box-shadow:0 0 0 3px var(--tomato) inset}
+.copyr{position:absolute;right:40px;top:96px;font-size:15px;color:var(--soft);opacity:.6;z-index:5;pointer-events:none}
