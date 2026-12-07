@@ -311,9 +311,41 @@ function go(i, remote){
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) go(slides.findIndex(s => +s.dataset.ch === +b.dataset.chip)); });
 $('dots').addEventListener('click', e => { const b = e.target.closest('[data-dot]'); if (b) go(+b.dataset.dot); });
 $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+/* ---------------- 어디서나 큰 QR: 연수 웹앱 주소 + 이 장의 링크 + 직접 넣은 주소 ---------------- */
+const absUrl = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : null; } catch(e){ return null; } };
+function qrTargets(){
+  const home = location.origin + location.pathname, list = [['연수 웹앱 (참가자 입장)', home]];
+  const sl = slides[cur], add = (t, u) => { u = absUrl(u); if (u && !list.some(x => x[1] === u)) list.push([String(t || '').trim().slice(0, 30) || u.replace(/^https?:\/\//, ''), u]); };
+  sl.querySelectorAll('[data-demo]').forEach(b => { const x = DEMOS[+b.dataset.demo]; if (x) add(x[1] + ' (공유 링크)', x[0]); });
+  sl.querySelectorAll('a[href]').forEach(a => { if (!a.href.startsWith('javascript')) add(a.textContent, a.getAttribute('href')); });
+  sl.querySelectorAll('[data-demo-file]').forEach(b => add(b.dataset.title || '완성 예시', b.dataset.demoFile));
+  sl.querySelectorAll('[data-file]:not([data-fmode])').forEach(b => { if (/\.html?$/.test(b.dataset.file)) add(b.textContent.replace(/받기|index\.html/g, '').trim() || '예시 앱', b.dataset.file); });
+  sl.querySelectorAll('iframe[src]').forEach(f => f.closest('[data-demo]') || add(f.title || '예시 앱', f.getAttribute('src').split('?')[0]));
+  const gh = sl.querySelector('#ghUrl'); if (gh && $('ghId') && $('ghId').value.trim()) add('내 웹앱 주소', gh.textContent.trim());
+  return list;
+}
+function showQr(t, u){
+  $('qrBigT').textContent = t; $('qrBigU').textContent = u.replace(/^https?:\/\//, ''); $('qrGo').href = u;
+  const box = $('qrBigCode'); box.innerHTML = '';
+  if (window.QRCode) new QRCode(box, {text:u, width:520, height:520, correctLevel: QRCode.CorrectLevel.M}); else box.textContent = u;
+  document.querySelectorAll('#qrList button').forEach(b => b.classList.toggle('on', b.dataset.u === u));
+}
+function openQr(){
+  const list = qrTargets();
+  $('qrList').innerHTML = list.length > 1 ? list.map(([t, u]) => `<button class="pill w" data-u="${esc(u)}" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
+  showQr(...list[0]);
+  $('qrBig').classList.remove('hidden');
+}
+$('qrOpen').onclick = openQr;
+$('qrList').onclick = e => { const b = e.target.closest('[data-u]'); if (b) showQr(b.dataset.t, b.dataset.u); };
+$('qrMake').onclick = () => { let v = $('qrIn').value.trim(); if (!v) return; if (!/^https?:\/\//.test(v)) v = 'https://' + v; const u = absUrl(v); if (u){ showQr('내가 넣은 주소', u); } };
+$('qrIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('qrMake').click(); });
+$('qrX').onclick = () => $('qrBig').classList.add('hidden');
+$('qrBig').onclick = e => { if (e.target === $('qrBig')) $('qrBig').classList.add('hidden'); };
+
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea,select')) return;
-  if (e.key === 'Escape'){ $('vClose').click(); closeDrawer(); return; }
+  if (e.key === 'Escape'){ $('vClose').click(); closeDrawer(); $('qrBig').classList.add('hidden'); return; }
   if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); go(cur + 1); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(cur - 1); }
 });

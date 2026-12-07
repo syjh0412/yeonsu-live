@@ -405,3 +405,14 @@ a.pill{text-decoration:none}
 .recap.plug3{margin-top:30px}.recap.plug3 .frame{padding:20px 28px;height:auto;min-height:0}.plug3 b{font-size:34px}.plug3 .frame p{font-size:25px}
 .plugcmp{margin-top:30px}.plugcmp th,.plugcmp td{padding:12px 22px;font-size:25px}.plugcmp tr:first-child th{font-size:32px}.plugcmp tr th:first-child{width:170px;font-size:25px}
 .plugcmp td b{font-weight:900}
+
+/* 어디서나 큰 QR */
+.qbig{max-width:1700px;align-items:flex-start}
+.qbig #qrBigCode{background:#fff;padding:22px;line-height:0;flex:none}
+.qbig .qside{min-width:0;flex:1}
+.qbig h2{font-size:56px}
+.qlist{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.qlist .pill{font-size:21px;padding:8px 16px}
+.qlist .pill.on{background:var(--yellow,#ffd84d)}
+.qmake{display:flex;gap:10px;margin:8px 0 18px}
+.qmake input{flex:1;font:inherit;font-size:22px;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;min-width:0}

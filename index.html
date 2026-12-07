@@ -6,8 +6,8 @@
 <title>웹앱 갤러리 연수</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1207d">
-<link rel="stylesheet" href="live.css?v=1207d">
+<link rel="stylesheet" href="deck.css?v=1207e">
+<link rel="stylesheet" href="live.css?v=1207e">
 </head>
 <body>
 <!--
@@ -20,6 +20,7 @@
     <div class="brand" id="brand">웹앱 갤러리</div>
     <div class="chips" id="chips"></div>
     <div class="topr" id="topr">
+      <button class="tbtn" id="qrOpen" title="이 장의 주소를 큰 QR로">▦ QR</button>
       <button class="tbtn" data-drawer="lib">📚 자료실</button>
       <button class="tbtn" data-drawer="err">🛟 막혔어요</button>
     </div>
@@ -527,16 +528,17 @@
   <div class="layer hidden" id="viewer"><div class="vbox"><div class="vhead"><b id="vTitle"></b><button class="pill" id="vClose">닫기 ✕</button></div><iframe id="vFrame" title="예시 앱"></iframe></div></div>
   <!-- 서랍: 자료실 / 막혔어요 -->
   <div class="layer hidden" id="drawer"><div class="dbox"><div class="vhead"><b id="dTitle"></b><button class="pill" id="dClose">닫기 ✕</button></div><div class="dchips" id="dChips"></div><div class="dbody" id="dBody"></div></div></div>
+  <div class="layer hidden" id="qrBig"><div class="gbig qbig"><div id="qrBigCode"></div><div class="qside"><div class="kick">휴대폰 카메라로 찍어요</div><h2 id="qrBigT"></h2><p class="burl2" id="qrBigU"></p><div class="qlist" id="qrList"></div><div class="qmake"><input id="qrIn" placeholder="다른 주소 붙여 넣기 (예: 아이디.github.io/picker/)" maxlength="300"><button class="pill w" id="qrMake">QR 만들기</button></div><div class="row2"><a class="pill" id="qrGo" target="_blank" rel="noopener">새 탭으로 열기</a><button class="pill w" id="qrX">닫기 ✕</button></div></div></div></div>
   <div class="layer hidden" id="galBig"><div class="gbig"><div id="galBigQr"></div><div><div class="kick" id="galBigWho"></div><h2 id="galBigT"></h2><p class="burl2" id="galBigU"></p><div class="row2"><a class="pill" id="galBigOpen" target="_blank" rel="noopener">새 탭으로 열기</a><button class="pill w" id="galBigX">닫기 ✕</button></div><div class="row2"><button class="pill w" id="galBigPrev">◀</button><button class="pill w" id="galBigPlay">▶ 차례로</button><button class="pill w" id="galBigNext">▶</button></div></div></div></div>
   <div class="toast" id="toast"></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1207d"></script>
-<script src="deck.js?v=1207d"></script>
+<script src="config.js?v=1207e"></script>
+<script src="deck.js?v=1207e"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1207d"></script>
+<script src="live.js?v=1207e"></script>
 </body>
 </html>
