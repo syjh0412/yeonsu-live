@@ -6,8 +6,8 @@
 <title>웹앱 갤러리 연수</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1207o">
-<link rel="stylesheet" href="live.css?v=1207o">
+<link rel="stylesheet" href="deck.css?v=1207p">
+<link rel="stylesheet" href="live.css?v=1207p">
 </head>
 <body>
 <!--
@@ -48,6 +48,20 @@
     <div class="kick">00 입장 · 오늘의 120분</div>
     <h2>오늘 우리가 걸어갈 전시회 길</h2>
     <div class="plan" id="plan"></div>
+  </section>
+
+  <!-- 00 입장 · 시작 전에 GitHub 계정 만들기 -->
+  <section class="slide" data-ch="0" id="ghSignup" data-meta="<b>비유</b> GitHub 가입 = 전시장 회원 가입. 내 이름(아이디)이 붙은 벽을 하나 받아요">
+    <div class="kick">00 입장 · 시작 전에 전시장 회원 가입</div>
+    <div class="thead"><h2>GitHub 계정부터 만들어요</h2><button class="pill w" data-go-back>← 보던 장으로</button></div>
+    <div class="hang">
+      <div class="card"><div class="n">1</div><div class="where">크롬 주소창에</div><div class="btnlike">github.com/signup</div> <button class="mini y" data-copy="ghsign">복사</button><div class="small">또는 아래 노란 버튼</div></div>
+      <div class="card"><div class="n">2</div><div class="where">맨 위 버튼</div><div class="say big">Continue with Google</div><div class="small">평소 쓰는 구글 계정 고르기<br>인증 코드 없이 바로</div></div>
+      <div class="card"><div class="n">3</div><div class="where">Username</div><div class="say big">내 아이디 정하기</div><div class="small">영어 소문자·숫자·하이픈(-)<br>예: kim-science · <b>내 주소가 돼요</b></div></div>
+      <div class="card"><div class="n">4</div><div class="where">마무리</div><div class="say big">Create account</div><div class="small">요금제는 <b>Free</b> (무료)<br>설문은 건너뛰어도 OK</div></div>
+    </div>
+    <div class="order oneline" style="margin-top:30px;text-align:center;padding:16px"><span class="tag">아이디가 곧 내 전시장 주소</span><p style="margin:6px 0 0"><mark>아이디</mark>.github.io/picker/</p></div>
+    <div class="row2" style="margin-top:22px"><a class="pill" href="https://github.com/signup" target="_blank" rel="noopener">🐙 GitHub 가입하러 가기</a><span class="tip">이미 계정이 있으면 로그인만 해 두세요 · 짧고 기억하기 쉬운 아이디가 좋아요</span></div>
   </section>
 
   <!-- ===================== 01 체험 ===================== -->
@@ -244,7 +258,7 @@
       <div class="card"><div class="n">3</div><div class="where">파란 글씨 링크</div><div class="btnlike sm">uploading an existing file</div><div class="small">index.html 끌어다 놓기</div></div>
       <div class="card"><div class="n">4</div><div class="where">맨 아래</div><div class="btnlike g">Commit changes</div><div class="small">보관 일지에 서명</div></div>
     </div>
-    <p class="note">아직 계정이 없다면 github.com → Sign up → <b>Continue with Google</b> (구글 계정이면 인증 코드 없이 바로)<br>⚠️ 공개 전시장이에요. 학생 실명·성적은 넣지 않아요.</p>
+    <p class="note">아직 계정이 없다면 → <b>Continue with Google</b>로 1분 가입 <button class="mini y" data-go-id="ghSignup">🐙 가입 장 보기</button><br>⚠️ 공개 전시장이에요. 학생 실명·성적은 넣지 않아요.</p>
   </section>
 
   <section class="slide" data-ch="5" data-live="8" data-meta="<b>비유</b> Pages 켜기 = 보관한 그림을 벽에 걸기 = 배포">
@@ -575,11 +589,11 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1207o"></script>
-<script src="deck.js?v=1207o"></script>
+<script src="config.js?v=1207p"></script>
+<script src="deck.js?v=1207p"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1207o"></script>
+<script src="live.js?v=1207p"></script>
 </body>
 </html>
