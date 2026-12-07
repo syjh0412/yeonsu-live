@@ -6,8 +6,8 @@
 <title>웹앱 갤러리 연수</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1207l">
-<link rel="stylesheet" href="live.css?v=1207l">
+<link rel="stylesheet" href="deck.css?v=1207n">
+<link rel="stylesheet" href="live.css?v=1207n">
 </head>
 <body>
 <!--
@@ -305,6 +305,7 @@
           <li><b>내 수업 내용</b>은 내가 건네기</li>
           <li><b>정답 공개·타이머</b>로 수업답게 덧칠</li>
         </ol>
+        <p class="note">👆 TV에 띄우고 화면에 펜·돋보기로 짚고 싶다면 → <b>kjs_point</b> <button class="mini y" data-go-tools>🧰 자세히</button></p>
       </div>
       <div>
         <div class="bwin"><div class="burl"><i></i><i></i><i></i><span>예시 · 과학 라이브 슬라이드 (눌러 보세요)</span></div>
@@ -522,34 +523,40 @@
   </section>
 
   <!-- 부록 · 화실 도구 상자 (필요할 때 버튼으로 와서 보고 돌아가기) -->
-  <section class="slide" data-ch="9" id="toolsSlide" data-meta="<b>비유</b> 화실 도구 상자: 그림 찾기 조수 · 포스트잇 사진 · 앨범 압축기">
-    <div class="kick">부록 · 화실 도구 상자 (모두 무료)</div>
-    <div class="thead"><h2>작업이 편해지는 도구 세 가지</h2><button class="pill w" data-go-back>← 보던 장으로 돌아가기</button></div>
+  <section class="slide" data-ch="9" id="toolsSlide" data-meta="<b>비유</b> 화실 도구 상자: 그림 찾기 조수 · 포스트잇 사진 · 앨범 압축기 · 지시봉과 돋보기">
+    <div class="kick">부록 · 화실 도구 상자 (모두 무료 · 학교 PC에 설치가 막히면 zip판이나 정보 담당 선생님께)</div>
+    <div class="thead"><h2>작업이 편해지는 도구 네 가지</h2><button class="pill w" data-go-back>← 보던 장으로 돌아가기</button></div>
     <div class="tools3">
       <div class="tool">
         <b>🔍 Everything</b><p class="an">비유: 이름만 대면 화실 어디에 둔 그림이든 찾아 주는 <b>조수</b></p>
-        <p class="why">저장한 <b>index.html</b>이 어디 있는지 모를 때. 컴퓨터 전체를 1초 만에 찾아요. (윈도우)</p>
-        <ol><li>아래 <b>바로 받기</b> → 받은 파일 실행 → 설치<br><small>설치가 막히면 <b>휴대용 zip</b> → 압축 풀고 Everything.exe</small></li><li>위쪽 칸에 <b>index.html</b> 입력</li><li>찾은 줄 <b>더블클릭</b>으로 열기 · 오른쪽 클릭 → <b>경로 열기</b></li></ol>
-        <p class="tp">바로가기(.lnk)가 너무 많으면: <b>Ctrl+P</b> → Indexes › Exclude → 맨 아래 <b>Exclude files</b>에 <b>*.lnk</b> → OK. 이번만 빼려면 검색어 뒤에 <b>!*.lnk</b>. 메뉴 줄이 안 보이면 <b>Alt</b>.</p>
+        <p class="why">저장한 <b>index.html</b>을 못 찾을 때. 1초 만에 찾아요.</p>
+        <ol><li><b>바로 받기</b> → 실행 → 설치</li><li>위쪽 칸에 <b>index.html</b> 입력</li><li>찾은 줄 <b>더블클릭</b>으로 열기</li></ol>
+        <p class="tp">바로가기(.lnk)가 많으면 검색어 뒤에 <b>!*.lnk</b>. 늘 빼려면 Ctrl+P → Indexes › Exclude → Exclude files에 *.lnk</p>
         <div class="dl"><a class="pill" href="https://www.voidtools.com/Everything-1.4.1.1032.x64-Setup.exe" download>⬇ 바로 받기 (설치파일)</a><a class="mini" href="https://www.voidtools.com/Everything-1.4.1.1032.x64.zip" download>휴대용 zip</a><a class="mini" href="https://www.voidtools.com/ko-kr/downloads/" target="_blank" rel="noopener">페이지</a></div>
       </div>
       <div class="tool">
         <b>✂️ Snipaste</b><p class="an">비유: 화면을 오려 모니터에 붙여 두는 <b>포스트잇 사진</b></p>
-        <p class="why">오류 화면을 잘라 AI에게 보여 줄 때, 참고 화면을 옆에 띄워 두고 작업할 때. (개인 무료)</p>
-        <ol><li>아래 <b>바로 받기</b> → 압축 풀고 <b>Snipaste.exe</b></li><li><b>F1</b> → 원하는 곳 드래그 → <b>Ctrl+C</b> → AI 창에 <b>Ctrl+V</b></li><li><b>F3</b> → 방금 오린 화면이 맨 위에 붙어 떠요</li></ol>
-        <p class="tp">AI에게: 캡처를 붙이고 "빨간 동그라미 부분을 이렇게 고쳐 줘." 화면에 빨간 펜으로 표시도 할 수 있어요.</p>
+        <p class="why">오류 화면을 잘라 AI에게 보여 줄 때. (개인 무료)</p>
+        <ol><li><b>바로 받기</b> → 압축 풀고 실행</li><li><b>F1</b> → 드래그 → <b>Ctrl+C</b> → AI 창에 <b>Ctrl+V</b></li><li><b>F3</b> → 오린 화면이 맨 위에 떠요</li></ol>
+        <p class="tp">캡처에 빨간 펜으로 표시하고 "이 부분을 이렇게 고쳐 줘."</p>
         <div class="dl"><a class="pill" href="https://dl.snipaste.com/win-x64" download>⬇ 바로 받기 (zip)</a><a class="mini" href="https://apps.microsoft.com/detail/9p1wxpkb68kx" target="_blank" rel="noopener">MS 스토어</a><a class="mini" href="https://www.snipaste.com/download.html" target="_blank" rel="noopener">페이지</a></div>
       </div>
       <div class="tool">
         <b>📄 PDF 용량 줄이기</b><p class="an">비유: 두꺼운 앨범을 가방에 들어가게 줄이는 <b>압축기</b></p>
-        <p class="why">교과서·학습지 PDF가 커서 AI에 안 올라갈 때. 설치 없이 웹에서 써요.</p>
-        <ol><li>아래 버튼으로 웹 도구 열기</li><li>내 PDF 넣고 줄이기</li><li>줄어든 PDF를 AI에 올리기</li></ol>
-        <p class="tp">필요한 쪽만 남기면 더 가볍고 AI도 더 정확해요. 학생 개인정보가 든 파일은 넣지 않아요.</p>
+        <p class="why">교과서·학습지 PDF가 커서 AI에 안 올라갈 때. 설치 없이 웹에서.</p>
+        <ol><li><b>웹 도구 열기</b></li><li>PDF 넣고 줄이기</li><li>줄어든 PDF를 AI에</li></ol>
+        <p class="tp">필요한 쪽만 남기면 더 가볍고 정확해요. 학생 개인정보 파일 ✗</p>
         <a class="pill" href="https://sciencej1.cafe24.com/html5/pdf/kjspdf.html" target="_blank" rel="noopener">🌐 웹 도구 열기</a>
       </div>
+      <div class="tool">
+        <b>👆 kjs_point</b><p class="an">비유: 화면 위에 대는 <b>지시봉과 돋보기</b></p>
+        <p class="why">TV 수업 때 화면에 손가락·펜·돋보기·스포트라이트.</p>
+        <ol><li><b>바로 받기</b> → 압축 풀기</li><li>실행 (경고 뜨면 <b>추가 정보 → 실행</b>)</li><li>펜·돋보기 골라 표시</li></ol>
+        <p class="tp">과학사랑 블로그가 나눠 준 교사용 도구. 처음엔 백신 검사.</p>
+        <div class="dl"><a class="pill" href="https://www.dropbox.com/scl/fi/uv81qjc6ulpz8xmn2s3i0/kjs_point3_4.zip?rlkey=abtqgbvy91hoy0xpsv90a3we9&amp;st=9fo1fgh6&amp;dl=1" download>⬇ 바로 받기 (zip)</a><a class="mini" href="https://sciencelove.com/483257" target="_blank" rel="noopener">소개 글</a></div>
+      </div>
     </div>
-    <p class="note">🏫 학교 컴퓨터에 설치 권한이 없으면 → Portable(압축만 풀면 되는 판)을 쓰거나 정보 담당 선생님께 여쭤요.</p>
-  </section>
+      </section>
 
   <div class="bot">
     <div class="botl" id="botl"></div>
@@ -568,11 +575,11 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1207l"></script>
-<script src="deck.js?v=1207l"></script>
+<script src="config.js?v=1207n"></script>
+<script src="deck.js?v=1207n"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1207l"></script>
+<script src="live.js?v=1207n"></script>
 </body>
 </html>
