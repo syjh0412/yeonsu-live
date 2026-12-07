@@ -322,7 +322,11 @@ function qrTargets(){
   const home = location.origin + location.pathname, list = [['연수 웹앱 (참가자 입장)', home]];
   const sl = slides[cur], add = (t, u) => { u = absUrl(u); if (u && !list.some(x => x[1] === u)) list.push([String(t || '').trim().slice(0, 30) || u.replace(/^https?:\/\//, ''), u]); };
   sl.querySelectorAll('[data-demo]').forEach(b => { const x = DEMOS[+b.dataset.demo]; if (x) add(x[1] + ' (공유 링크)', x[0]); });
-  sl.querySelectorAll('a[href]').forEach(a => { if (!a.href.startsWith('javascript')) add(a.textContent, a.getAttribute('href')); });
+  sl.querySelectorAll('a[href]:not([download])').forEach(a => {
+    if (a.href.startsWith('javascript')) return;
+    const tool = a.closest('.tool'), nm = tool && tool.querySelector(':scope > b') ? tool.querySelector(':scope > b').textContent.replace(/^\S+\s/, '') : '';
+    add(a.dataset.qr || (nm ? nm + ' · ' + a.textContent.replace(/[⬇🌐]/g, '').trim() : a.textContent), a.getAttribute('href'));
+  });
   sl.querySelectorAll('[data-demo-file]').forEach(b => add(b.dataset.title || '완성 예시', b.dataset.demoFile));
   sl.querySelectorAll('[data-file]:not([data-fmode])').forEach(b => { if (/\.html?$/.test(b.dataset.file)) add(b.textContent.replace(/받기|index\.html/g, '').trim() || '예시 앱', b.dataset.file); });
   sl.querySelectorAll('iframe[src]').forEach(f => f.closest('[data-demo]') || add(f.title || '예시 앱', f.getAttribute('src').split('?')[0]));
