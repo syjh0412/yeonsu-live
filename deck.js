@@ -125,15 +125,21 @@ const MAP = [
   ['📝','주문하기','프롬프트 보내기'],['🖌️','덧칠하기','말로 고치기'],['🖼️','액자에 넣기','index.html로 저장'],
   ['🗄️','보관함에 맡기기','GitHub에 올리기'],['🧱','벽에 걸기','Pages 켜기 = 배포'],['🗺️','위치 알리기','주소·QR 나누기'],['🔄','바꿔 걸기','고쳐서 다시 올리기']
 ];
-const CMP = { // 2026-12 기준, 무료 계정. 바뀔 수 있어요.
-  head: ['', 'Claude', 'Gemini', 'ChatGPT'],
-  rows: [
-    ['🖼️ 앱 바로 보기', '✅ 오른쪽 아티팩트 창', '✅ <b>캔버스</b> 켜고 주문', '△ 코드 블록의 미리 보기'],
-    ['📋 코드 가져가기', '오른쪽 위 <b>내보내기</b> → 파일 저장', "캔버스 오른쪽 위 <b>코드</b> → 전체 복사", '코드 블록 <b>복사</b> 버튼'],
-    ['🔗 무료 공유 링크', '❌ 링크 공유는 유료부터', '✅ 생겨요 (위아래 Gemini 간판)', '△ 읽기 전용 정도'],
-    ['👍 이럴 때', '디자인·완성도 · 강사 시연', '학교 구글 계정 · 바로 링크', '평소 쓰던 AI · 설명 듣기']
-  ]
-};
+const CMP = [ // 2026-12 기준, 무료 계정. 바뀔 수 있어요. [이름, 색, 강사 시연?, [[항목, 상태(o/s/x), 설명]...], 이럴 때]
+  ['Claude', '#d97757', true, [
+    ['앱 바로 보기', 'o', '오른쪽 아티팩트 창'],
+    ['코드 가져가기', 'o', '오른쪽 위 <b>내보내기</b> → 파일'],
+    ['무료 공유 링크', 'x', '링크 공유는 유료부터']], '디자인·완성도, 강사 시연'],
+  ['Gemini', '#4f8cff', false, [
+    ['앱 바로 보기', 'o', '<b>캔버스</b> 켜고 주문'],
+    ['코드 가져가기', 'o', '캔버스 위 <b>코드</b> → 전체 복사'],
+    ['무료 공유 링크', 'o', '생겨요 (위아래 Gemini 간판)']], '학교 구글 계정, 바로 링크'],
+  ['ChatGPT', '#10a37f', false, [
+    ['앱 바로 보기', 's', '코드 블록의 미리 보기'],
+    ['코드 가져가기', 'o', '코드 블록 <b>복사</b> 버튼'],
+    ['무료 공유 링크', 's', '읽기 전용 정도']], '평소 쓰던 AI, 설명 듣기']
+];
+const ST = {o:['돼요','ok'], s:['일부','so'], x:['유료','no']};
 const CLASS = [
   ['우리 반 제목','제목을 "3학년 2반 발표자 뽑기"로 바꿔 줘.'],
   ['우리 반 인원','우리 반은 27명이야. 처음부터 27명으로 해 줘.'],
@@ -230,7 +236,10 @@ $('kitOrder').textContent = KITORDER;
 $('kitCards').innerHTML = KIT.map((k, i) => `<button class="kc" data-copy="k${i}"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span class="cp">자료+주문 복사</span></button>`).join('');
 $('qfillTxt').textContent = QFILL;
 $('showCards').innerHTML = SHOW.map((d, i) => card('q' + i, d[0], d[1])).join('');
-$('aiCmp').innerHTML = `<tr>${CMP.head.map((h, i) => `<th class="${i === 1 ? 'me' : ''}">${h}${i === 1 ? '<small>강사 시연</small>' : ''}</th>`).join('')}</tr>` + CMP.rows.map(r => `<tr>${r.map((c, i) => i ? `<td class="${i === 1 ? 'me' : ''}">${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
+$('aiCmp').innerHTML = CMP.map(([n, c, me, rows, when]) => `<div class="aic${me ? ' me' : ''}">
+  <div class="aih"><i style="background:${c}"></i>${n}${me ? '<small>강사 시연</small>' : ''}</div>
+  ${rows.map(([k, st, t]) => `<div class="air"><span class="aik">${k}</span><span class="aist ${ST[st][1]}">${ST[st][0]}</span><p>${t}</p></div>`).join('')}
+  <div class="aiw">👍 ${when}</div></div>`).join('');
 $('classCards').innerHTML = CLASS.map((d, i) => card('c' + i, d[0], d[1])).join('');
 $('designCards').innerHTML = DESIGN.map((d, i) => card('d' + i, d[0], d[1])).join('');
 $('featCards').innerHTML = FEAT.map((d, i) => card('f' + i, d[0], d[1])).join('');
