@@ -442,3 +442,33 @@ a.pill{text-decoration:none}
 .tool .why,.tool ol{font-size:20px}.tool .an{font-size:19px}.tool .tp{font-size:17px}.tool>b{font-size:34px}
 .card .say mark{background:var(--light);color:var(--ink);padding:0 8px;border-radius:10px;box-shadow:0 0 0 3px var(--tomato) inset}
 .copyr{position:absolute;right:40px;top:96px;font-size:15px;color:var(--soft);opacity:.6;z-index:5;pointer-events:none}
+
+/* 06 세 화가 비교 갤러리: 과목 탭 + 액자 3개(살아 있는 미리보기) + 누르면 크게 */
+.cord{display:flex;align-items:center;gap:14px;font-size:24px;color:var(--soft);margin-top:-2px}
+.cord span{white-space:nowrap}
+.cord i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tomato);color:#fff;font-weight:900;margin-left:6px}
+.cord b{background:#fff;border:3px dashed var(--tomato);border-radius:12px;padding:6px 16px;color:var(--ink);font-size:25px}
+.crow{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.ctabs{display:flex;gap:14px}
+.ctab{font:400 30px Jua;padding:10px 26px;border-radius:99px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.ctab small{font:700 20px "Noto Sans KR";color:var(--soft);margin-left:8px}
+.ctab.on{background:var(--ink);color:#fff}
+.ctab.on small{color:var(--light)}
+.cgal{display:grid;grid-template-columns:repeat(3,1fr);gap:58px;margin-top:62px}
+.cfr{cursor:pointer;display:flex;flex-direction:column;gap:14px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.cfr .frame{border-width:18px;overflow:hidden;padding:0;transition:transform .2s}
+.cfr .frame::after{top:-64px;height:44px}
+.cfr:hover .frame{transform:translateY(-6px) rotate(-.4deg)}
+.cth{position:relative;aspect-ratio:16/9;overflow:hidden;background:#fff}
+.cth iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+.cth .zoom{position:absolute;right:10px;bottom:10px;background:rgba(29,35,64,.82);color:#fff;font-size:19px;font-weight:900;padding:5px 12px;border-radius:99px}
+.clab{display:flex;align-items:baseline;gap:12px}
+.clab b{font:400 36px Jua;white-space:nowrap}
+.clab em{font-style:normal;font-size:20px;font-weight:900;color:#fff;padding:3px 12px;border-radius:99px;white-space:nowrap}
+.cfr p{margin:0;font-size:22px;line-height:1.45;color:var(--soft);word-break:keep-all}
+.cgal.hide .clab b{color:transparent;background:var(--line);border-radius:10px;min-width:150px}
+.cgal.hide .clab em{background:#c9c2b4!important;color:transparent}
+#vAlt{display:flex;gap:8px;margin-left:auto;margin-right:16px}
+#vAlt button{font:900 20px "Noto Sans KR";padding:6px 16px;border-radius:99px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+#vAlt button.on{background:var(--light);color:var(--ink);border-color:var(--light)}
+#viewer.cmp .vbox{width:1880px;height:1050px}

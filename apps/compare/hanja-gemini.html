@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[한문] 그림에서 태어난 한자 — 라이브 슬라이드 & 인트로 모션 그래픽</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-hanji: #f7f3e8;
+      --bg-card: #fffdf8;
+      --bg-card-tint: #efe9da;
+      --ink-dark: #1c221f;
+      --ink-muted: #535c56;
+      --jade: #1e6b52;
+      --jade-soft: #e6f4ee;
+      --vermilion: #c9442c;
+      --vermilion-soft: #fdebe8;
+      --amber: #c77714;
+      --amber-soft: #fef3dc;
+      --border-hanji: #e0d7c5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-hanji);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(199, 119, 20, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(30, 107, 82, 0.09) 0%, transparent 44%);
+      color: var(--ink-dark);
+      font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    .font-hanja {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    .tabular-strict {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* 한 화면에 한 장씩 전환되는 슬라이드 무대 */
+    .slide-stage {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      opacity: 0;
+      transform: translateX(46px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 2.5vw, 2.25rem);
+      padding-top: clamp(4.2rem, 7.5vh, 5.2rem);
+      padding-bottom: clamp(4.8rem, 8.8vh, 5.8rem);
+    }
+
+    .slide-stage.is-active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .slide-stage.is-prev {
+      opacity: 0;
+      transform: translateX(-46px) scale(0.985);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* TV 대형 화면용 스케일 타이포그래피 */
+    .tv-hero-title {
+      font-size: clamp(2.4rem, 5.2vw, 4.9rem);
+      line-height: 1.15;
+    }
+
+    .tv-heading {
+      font-size: clamp(1.6rem, 3.1vw, 2.85rem);
+      line-height: 1.24;
+    }
+
+    .tv-hanja-xl {
+      font-size: clamp(3.3rem, 5.8vw, 5.2rem);
+      line-height: 1.05;
+    }
+
+    /* ---------------------------------------------------------- */
+    /* Scene 0: 수업 인트로 모션 그래픽 오버레이                   */
+    /* ---------------------------------------------------------- */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 60;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(30, 107, 82, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 80% 78%, rgba(201, 68, 44, 0.12) 0%, transparent 48%),
+        #f6f1e3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #introOverlay.is-closed {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    /* SVG 붓획 스트로크 애니메이션 */
+    .brush-stroke {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-card.is-drawn .brush-stroke {
+      stroke-dashoffset: 0;
+    }
+
+    .intro-hanja-reveal {
+      opacity: 0;
+      transform: translateY(12px) scale(0.88);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-card.is-morphed .intro-hanja-reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .intro-pic-wrap {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .intro-card.is-morphed .intro-pic-wrap {
+      opacity: 0.28;
+      transform: scale(0.84) translateY(-4px);
+    }
+
+    /* 키네틱 타이틀 애니메이션 */
+    .kinetic-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kinetic-word.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 슬라이드 2: 상형 카드 그림 ↔ 한자 변신 효과 */
+    .sanghyung-card .morph-nature {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .sanghyung-card .morph-hanja {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+    }
+
+    .sanghyung-card.is-active-morph {
+      border-color: var(--jade);
+      background-color: #ffffff;
+      box-shadow: 0 18px 36px rgba(30, 107, 82, 0.16);
+      transform: translateY(-6px);
+    }
+
+    .sanghyung-card.is-active-morph .morph-nature {
+      transform: scale(0.85);
+      opacity: 0.72;
+    }
+
+    .sanghyung-card.is-active-morph .morph-hanja {
+      transform: scale(1.1);
+      color: var(--vermilion);
+    }
+
+    /* 슬라이드 4: 회의 결합 애니메이션 */
+    .hoeui-piece {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .hoeui-merged .hoeui-left {
+      transform: translateX(18px);
+    }
+
+    .hoeui-merged .hoeui-right {
+      transform: translateX(-18px);
+    }
+
+    /* 슬라이드 5: 퀴즈 정답 공개 축하 애니메이션 */
+    @keyframes popCelebrate {
+      0% { transform: scale(0.82); opacity: 0; }
+      65% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .celebrate-pop {
+      animation: popCelebrate 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- SCENE 0: 수업 인트로 모션 그래픽 (오프닝 시퀀스)                       -->
+  <!-- ===================================================================== -->
+  <div id="introOverlay" role="dialog" aria-modal="true" aria-label="그림에서 태어난 한자 수업 인트로 모션 그래픽">
+    <!-- 상단 바: 배지 · 음소거 · 수업 슬라이드로 바로 건너뛰기 -->
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-5 flex items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#fffdf8] border-2 border-[#e0d7c5] text-[#1e6b52] font-extrabold text-sm sm:text-base shadow-xs">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#c9442c] animate-pulse"></span>
+        <span>SCENE 0 · 수업 인트로 모션 그래픽</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          id="introMuteBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-3.5 py-2 rounded-xl bg-[#fffdf8] hover:bg-[#efe9da] border-2 border-[#e0d7c5] text-[#1c221f] text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span id="introMuteIcon">🔊</span>
+          <span id="introMuteLabel">효과음 켜짐</span>
+        </button>
+
+        <button
+          id="skipIntroBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#1e6b52] hover:bg-[#165440] text-white text-xs sm:text-sm font-black shadow-sm transition cursor-pointer"
+        >
+          수업 슬라이드 시작 →
+        </button>
+      </div>
+    </div>
+
+    <!-- 중앙 모션 그래픽 무대 -->
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 flex-1 flex flex-col items-center justify-center text-center gap-5 sm:gap-7">
+      <!-- 인장 낙관 & 자막 배지 -->
+      <div id="introSubtitlePill" class="kinetic-word px-5 py-1.5 rounded-full bg-[#fef3dc] border-2 border-[#e7c687] text-[#a35c07] font-black text-base sm:text-xl">
+        🖌️ 자연의 그림이 글자가 되는 순간
+      </div>
+
+      <!-- 키네틱 타이포그래피 메인 타이틀 -->
+      <h1 class="font-hanja font-black tracking-tight text-[#1c221f] leading-tight" style="font-size: clamp(2.5rem, 5.4vw, 5.1rem);">
+        <span id="kw1" class="kinetic-word text-[#1e6b52]">그림에서</span>
+        <span id="kw2" class="kinetic-word mx-1 sm:mx-2">태어난</span>
+        <span id="kw3" class="kinetic-word text-[#c9442c]">한자</span>
+      </h1>
+
+      <p id="introCallout" class="kinetic-word text-lg sm:text-2xl font-extrabold text-[#535c56]">
+        그림에서 태어난 한자 · 한문 수업 시작!
+      </p>
+
+      <!-- 5가지 자연 사물 SVG 붓획 → 한자(日, 月, 山, 木, 水) 변신 카드 -->
+      <div class="w-full grid grid-cols-5 gap-2.5 sm:gap-5 max-w-5xl pt-1">
+        <!-- 1. 해 -> 日 -->
+        <div id="introCard0" class="intro-card rounded-3xl bg-[#fffdf8] border-2 border-[#e0d7c5] p-3 sm:p-5 shadow-md flex flex-col items-center justify-between gap-2">
+          <div class="intro-pic-wrap w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <circle cx="50" cy="50" r="24" fill="none" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="50" y1="8" x2="50" y2="18" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="50" y1="82" x2="50" y2="92" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="8" y1="50" x2="18" y2="50" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="82" y1="50" x2="92" y2="50" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="20" y1="20" x2="27" y2="27" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="73" y1="73" x2="80" y2="80" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="80" y1="20" x2="73" y2="27" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <line x1="27" y1="73" x2="20" y2="80" stroke="#c77714" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+            </svg>
+          </div>
+          <div class="intro-hanja-reveal text-center">
+            <div class="font-hanja text-4xl sm:text-6xl font-black text-[#1c221f]">日</div>
+            <div class="text-xs sm:text-base font-black text-[#1e6b52] mt-1">날 일</div>
+          </div>
+        </div>
+
+        <!-- 2. 달 -> 月 -->
+        <div id="introCard1" class="intro-card rounded-3xl bg-[#fffdf8] border-2 border-[#e0d7c5] p-3 sm:p-5 shadow-md flex flex-col items-center justify-between gap-2">
+          <div class="intro-pic-wrap w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <path d="M64 16 C36 22, 30 74, 66 84 C48 70, 48 30, 64 16 Z" fill="none" stroke="#c77714" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" class="brush-stroke" />
+            </svg>
+          </div>
+          <div class="intro-hanja-reveal text-center">
+            <div class="font-hanja text-4xl sm:text-6xl font-black text-[#1c221f]">月</div>
+            <div class="text-xs sm:text-base font-black text-[#1e6b52] mt-1">달 월</div>
+          </div>
+        </div>
+
+        <!-- 3. 산 -> 山 -->
+        <div id="introCard2" class="intro-card rounded-3xl bg-[#fffdf8] border-2 border-[#e0d7c5] p-3 sm:p-5 shadow-md flex flex-col items-center justify-between gap-2">
+          <div class="intro-pic-wrap w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <path d="M10 78 L32 42 L44 62 L52 20 L64 62 L74 44 L90 78 Z" fill="none" stroke="#1e6b52" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" class="brush-stroke" />
+            </svg>
+          </div>
+          <div class="intro-hanja-reveal text-center">
+            <div class="font-hanja text-4xl sm:text-6xl font-black text-[#1c221f]">山</div>
+            <div class="text-xs sm:text-base font-black text-[#1e6b52] mt-1">메 산</div>
+          </div>
+        </div>
+
+        <!-- 4. 나무 -> 木 -->
+        <div id="introCard3" class="intro-card rounded-3xl bg-[#fffdf8] border-2 border-[#e0d7c5] p-3 sm:p-5 shadow-md flex flex-col items-center justify-between gap-2">
+          <div class="intro-pic-wrap w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <line x1="50" y1="16" x2="50" y2="86" stroke="#1e6b52" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <path d="M22 42 Q50 50 78 42" fill="none" stroke="#1e6b52" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <path d="M50 54 L24 82 M50 54 L76 82" fill="none" stroke="#1e6b52" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+            </svg>
+          </div>
+          <div class="intro-hanja-reveal text-center">
+            <div class="font-hanja text-4xl sm:text-6xl font-black text-[#1c221f]">木</div>
+            <div class="text-xs sm:text-base font-black text-[#1e6b52] mt-1">나무 목</div>
+          </div>
+        </div>
+
+        <!-- 5. 물 -> 水 -->
+        <div id="introCard4" class="intro-card rounded-3xl bg-[#fffdf8] border-2 border-[#e0d7c5] p-3 sm:p-5 shadow-md flex flex-col items-center justify-between gap-2">
+          <div class="intro-pic-wrap w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <path d="M50 14 L50 86" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+              <path d="M22 36 Q34 50 22 68 M78 34 Q64 48 78 68" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" class="brush-stroke" />
+            </svg>
+          </div>
+          <div class="intro-hanja-reveal text-center">
+            <div class="font-hanja text-4xl sm:text-6xl font-black text-[#1c221f]">水</div>
+            <div class="text-xs sm:text-base font-black text-[#1e6b52] mt-1">물 수</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 모션 그래픽 플레이어 컨트롤 바 (재생/일시정지 · 다시재생 · 타임라인 스크러버) -->
+    <div class="w-full bg-[#fffdf8]/95 border-t-2 border-[#e0d7c5] px-5 sm:px-8 py-3.5">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="introPlayPauseBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-[#1e6b52] hover:bg-[#165440] text-white text-xs sm:text-sm font-black transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span id="introPlayPauseIcon">⏸</span>
+            <span id="introPlayPauseText">일시정지</span>
+          </button>
+
+          <button
+            id="introReplayBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-[#efe9da] hover:bg-[#e3dac6] text-[#1c221f] text-xs sm:text-sm font-extrabold transition cursor-pointer"
+          >
+            ↻ 처음부터
+          </button>
+        </div>
+
+        <!-- 타임라인 스크러버 -->
+        <div class="w-full flex items-center gap-3">
+          <span id="introTimeElapsed" class="text-xs sm:text-sm font-black text-[#535c56] tabular-strict w-11 text-right">0.0s</span>
+          <input
+            id="introScrubber"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="인트로 영상 타임라인"
+            class="flex-1 h-2.5 rounded-full accent-[#1e6b52] bg-[#e0d7c5] cursor-pointer"
+          />
+          <span class="text-xs sm:text-sm font-bold text-[#535c56] tabular-strict w-11">9.5s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 상단 고정 헤더 & 슬라이드 진행 게이지                                  -->
+  <!-- ===================================================================== -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-[#e5decb] z-40">
+    <div id="slideProgressBar" class="h-full bg-gradient-to-r from-[#1e6b52] via-[#c77714] to-[#c9442c] transition-all duration-300" style="width: 20%;"></div>
+  </div>
+
+  <header class="fixed top-3 left-0 right-0 z-30 px-4 sm:px-8 pointer-events-none">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="pointer-events-auto inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fffdf8]/95 border-2 border-[#e0d7c5] text-[#1e6b52] text-xs sm:text-sm font-black shadow-xs">
+        <span>🖌️</span>
+        <span>[한문] 그림에서 태어난 한자</span>
+      </div>
+
+      <div class="pointer-events-auto px-4 py-1.5 rounded-full bg-[#fffdf8]/95 border-2 border-[#e0d7c5] text-[#535c56] text-xs sm:text-sm font-black tabular-strict shadow-xs">
+        <span id="slideCounter">1 / 5</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 메인 5장 슬라이드 무대                                                 -->
+  <!-- ===================================================================== -->
+  <main id="slideDeck" class="relative w-screen h-screen overflow-hidden">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 1: 타이틀 & 개요 (인트로 다시보기 버튼 + 5글자 인장)           -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="0" class="slide-stage is-active">
+      <div class="w-full max-w-6xl mx-auto rounded-[32px] bg-[#fffdf8] border-2 border-[#e0d7c5] shadow-xl p-6 sm:p-11 flex flex-col items-center text-center gap-5 sm:gap-7">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#e6f4ee] text-[#1e6b52] text-sm sm:text-base font-black">
+          <span>오늘의 한문 수업</span>
+          <span>•</span>
+          <span>상형과 회의의 원리</span>
+        </div>
+
+        <h1 class="tv-hero-title font-hanja font-black tracking-tight text-[#1c221f]">
+          [한문] 그림에서 태어난 한자
+        </h1>
+
+        <p class="text-base sm:text-2xl text-[#535c56] font-bold max-w-3xl leading-snug">
+          사물의 모양을 본뜬 상형자부터 뜻을 합쳐 만든 회의자까지 함께 배워 보아요!
+        </p>
+
+        <!-- 5가지 한자 스탬프 (클릭 시 2번 슬라이드로 이동) -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 pt-1">
+          <button type="button" data-jump="1" class="w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-[#f7f3e8] hover:bg-white border-2 border-[#d8ccb6] hover:border-[#c9442c] flex flex-col items-center justify-center shadow-xs transition cursor-pointer">
+            <span class="font-hanja text-4xl sm:text-5xl font-black text-[#c9442c]">日</span>
+            <span class="text-xs sm:text-base font-extrabold text-[#535c56] mt-1">날 일</span>
+          </button>
+          <button type="button" data-jump="1" class="w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-[#f7f3e8] hover:bg-white border-2 border-[#d8ccb6] hover:border-[#c9442c] flex flex-col items-center justify-center shadow-xs transition cursor-pointer">
+            <span class="font-hanja text-4xl sm:text-5xl font-black text-[#c9442c]">月</span>
+            <span class="text-xs sm:text-base font-extrabold text-[#535c56] mt-1">달 월</span>
+          </button>
+          <button type="button" data-jump="1" class="w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-[#f7f3e8] hover:bg-white border-2 border-[#d8ccb6] hover:border-[#c9442c] flex flex-col items-center justify-center shadow-xs transition cursor-pointer">
+            <span class="font-hanja text-4xl sm:text-5xl font-black text-[#c9442c]">山</span>
+            <span class="text-xs sm:text-base font-extrabold text-[#535c56] mt-1">메 산</span>
+          </button>
+          <button type="button" data-jump="1" class="w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-[#f7f3e8] hover:bg-white border-2 border-[#d8ccb6] hover:border-[#c9442c] flex flex-col items-center justify-center shadow-xs transition cursor-pointer">
+            <span class="font-hanja text-4xl sm:text-5xl font-black text-[#c9442c]">木</span>
+            <span class="text-xs sm:text-base font-extrabold text-[#535c56] mt-1">나무 목</span>
+          </button>
+          <button type="button" data-jump="1" class="w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-[#f7f3e8] hover:bg-white border-2 border-[#d8ccb6] hover:border-[#c9442c] flex flex-col items-center justify-center shadow-xs transition cursor-pointer">
+            <span class="font-hanja text-4xl sm:text-5xl font-black text-[#c9442c]">水</span>
+            <span class="text-xs sm:text-base font-extrabold text-[#535c56] mt-1">물 수</span>
+          </button>
+        </div>
+
+        <div class="pt-1">
+          <button
+            id="replayIntroFromSlide1Btn"
+            type="button"
+            class="px-6 py-3 rounded-2xl bg-[#fef3dc] hover:bg-[#fde6b6] border-2 border-[#e5c17b] text-[#9b5605] text-sm sm:text-lg font-black transition cursor-pointer inline-flex items-center gap-2"
+          >
+            <span>🎬</span>
+            <span>인트로 모션 그래픽 다시보기</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 2: 상형(象形) — 사물의 모양을 본떠 만든 글자                   -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="1" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto rounded-[32px] bg-[#fffdf8] border-2 border-[#e0d7c5] shadow-xl p-5 sm:p-9 flex flex-col justify-between gap-4 sm:gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#fef3dc] text-[#b45309] text-xs sm:text-sm font-black">
+              원리 ① 상형 (象形)
+            </span>
+            <h2 class="tv-heading font-black text-[#1c221f] mt-1">
+              사물의 모양을 본떠 만든 글자
+            </h2>
+          </div>
+
+          <button
+            id="toggleAllMorphBtn"
+            type="button"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#e6f4ee] hover:bg-[#d5ece2] border border-[#b9decb] text-[#1e6b52] text-xs sm:text-sm font-black transition cursor-pointer shrink-0"
+          >
+            ✨ 전체 카드 변신 강조
+          </button>
+        </div>
+
+        <!-- 5개의 인터랙티브 상형 카드 -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <!-- 日 -->
+          <button type="button" class="sanghyung-card rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] p-4 sm:p-5 flex flex-col items-center justify-between gap-2.5 text-center cursor-pointer">
+            <div class="morph-nature w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="24" fill="#fef3dc" stroke="#c77714" stroke-width="6" />
+                <path d="M50 8V18 M50 82V92 M8 50H18 M82 50H92 M20 20L27 27 M73 73L80 80 M80 20L73 27 M27 73L20 80" stroke="#c77714" stroke-width="6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="text-sm font-black text-[#c77714]">↓</span>
+            <div class="morph-hanja font-hanja tv-hanja-xl font-black text-[#1c221f]">日</div>
+            <div class="px-3.5 py-1 rounded-xl bg-[#e6f4ee] text-[#1e6b52] text-base sm:text-lg font-black">날 일</div>
+            <p class="text-xs font-bold text-[#535c56]">둥근 해와 빛의 모양</p>
+          </button>
+
+          <!-- 月 -->
+          <button type="button" class="sanghyung-card rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] p-4 sm:p-5 flex flex-col items-center justify-between gap-2.5 text-center cursor-pointer">
+            <div class="morph-nature w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M64 16 C36 22, 30 74, 66 84 C48 70, 48 30, 64 16 Z" fill="#fef3dc" stroke="#c77714" stroke-width="6" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <span class="text-sm font-black text-[#c77714]">↓</span>
+            <div class="morph-hanja font-hanja tv-hanja-xl font-black text-[#1c221f]">月</div>
+            <div class="px-3.5 py-1 rounded-xl bg-[#e6f4ee] text-[#1e6b52] text-base sm:text-lg font-black">달 월</div>
+            <p class="text-xs font-bold text-[#535c56]">초승달이 뜬 밤하늘</p>
+          </button>
+
+          <!-- 山 -->
+          <button type="button" class="sanghyung-card rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] p-4 sm:p-5 flex flex-col items-center justify-between gap-2.5 text-center cursor-pointer">
+            <div class="morph-nature w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M10 78 L32 42 L44 62 L52 20 L64 62 L74 44 L90 78 Z" fill="#e6f4ee" stroke="#1e6b52" stroke-width="6" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <span class="text-sm font-black text-[#c77714]">↓</span>
+            <div class="morph-hanja font-hanja tv-hanja-xl font-black text-[#1c221f]">山</div>
+            <div class="px-3.5 py-1 rounded-xl bg-[#e6f4ee] text-[#1e6b52] text-base sm:text-lg font-black">메 산</div>
+            <p class="text-xs font-bold text-[#535c56]">뾰족한 세 산봉우리</p>
+          </button>
+
+          <!-- 木 -->
+          <button type="button" class="sanghyung-card rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] p-4 sm:p-5 flex flex-col items-center justify-between gap-2.5 text-center cursor-pointer">
+            <div class="morph-nature w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <line x1="50" y1="16" x2="50" y2="86" stroke="#1e6b52" stroke-width="6" stroke-linecap="round" />
+                <path d="M22 42 Q50 50 78 42 M50 54 L24 82 M50 54 L76 82" fill="none" stroke="#1e6b52" stroke-width="6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="text-sm font-black text-[#c77714]">↓</span>
+            <div class="morph-hanja font-hanja tv-hanja-xl font-black text-[#1c221f]">木</div>
+            <div class="px-3.5 py-1 rounded-xl bg-[#e6f4ee] text-[#1e6b52] text-base sm:text-lg font-black">나무 목</div>
+            <p class="text-xs font-bold text-[#535c56]">가지·줄기·뿌리의 나무</p>
+          </button>
+
+          <!-- 水 -->
+          <button type="button" class="col-span-2 sm:col-span-1 sanghyung-card rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] p-4 sm:p-5 flex flex-col items-center justify-between gap-2.5 text-center cursor-pointer">
+            <div class="morph-nature w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M50 14 L50 86 M22 36 Q34 50 22 68 M78 34 Q64 48 78 68" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="text-sm font-black text-[#c77714]">↓</span>
+            <div class="morph-hanja font-hanja tv-hanja-xl font-black text-[#1c221f]">水</div>
+            <div class="px-3.5 py-1 rounded-xl bg-[#e6f4ee] text-[#1e6b52] text-base sm:text-lg font-black">물 수</div>
+            <p class="text-xs font-bold text-[#535c56]">굽이치며 흐르는 물줄기</p>
+          </button>
+        </div>
+
+        <p class="text-center text-xs sm:text-sm font-bold text-[#535c56]">
+          카드를 누르면 그림에서 한자로 변신하는 모습을 강조해서 볼 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 3: 木의 확장 — 木 → 林(수풀 림) → 森(빽빽할 삼)               -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="2" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto rounded-[32px] bg-[#fffdf8] border-2 border-[#e0d7c5] shadow-xl p-5 sm:p-9 flex flex-col justify-between gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#e6f4ee] text-[#1e6b52] text-xs sm:text-sm font-black">
+              글자 확장하기 • 木의 변신
+            </span>
+            <h2 class="tv-heading font-black text-[#1c221f] mt-1">
+              木이 둘이면 林(수풀 림), 셋이면 森(빽빽할 삼)
+            </h2>
+          </div>
+
+          <!-- 단계 선택 버튼 -->
+          <div class="inline-flex items-center rounded-2xl bg-[#efe9da] p-1 border border-[#dcd2be] self-start sm:self-auto shrink-0">
+            <button type="button" data-tree-step="all" class="tree-step-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-[#1e6b52] text-white cursor-pointer">전체</button>
+            <button type="button" data-tree-step="1" class="tree-step-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#535c56] cursor-pointer">1그루(木)</button>
+            <button type="button" data-tree-step="2" class="tree-step-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#535c56] cursor-pointer">2그루(林)</button>
+            <button type="button" data-tree-step="3" class="tree-step-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#535c56] cursor-pointer">3그루(森)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- 1그루: 木 -->
+          <div id="treeStage1" class="rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] p-6 flex flex-col items-center text-center justify-between gap-3 transition-all">
+            <span class="px-3 py-1 rounded-full bg-white text-xs font-black text-[#535c56] border border-[#e0d7c5]">1단계 · 나무 1그루</span>
+            <div class="text-4xl" aria-hidden="true">🌳</div>
+            <div class="font-hanja tv-hanja-xl font-black text-[#1c221f]">木</div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-[#1e6b52]">나무 목</div>
+              <p class="text-sm font-bold text-[#535c56] mt-1">나무 한 그루의 모습</p>
+            </div>
+          </div>
+
+          <!-- 2그루: 林 -->
+          <div id="treeStage2" class="rounded-3xl bg-[#f4fbf7] border-2 border-[#1e6b52]/45 p-6 flex flex-col items-center text-center justify-between gap-3 transition-all">
+            <span class="px-3 py-1 rounded-full bg-[#e6f4ee] text-xs font-black text-[#1e6b52]">2단계 · 木 + 木</span>
+            <div class="text-4xl tracking-wider" aria-hidden="true">🌳🌳</div>
+            <div class="font-hanja tv-hanja-xl font-black text-[#1e6b52]">林</div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-[#1c221f]">수풀 림</div>
+              <p class="text-sm font-bold text-[#1e6b52] mt-1">木이 둘이면 수풀!</p>
+            </div>
+          </div>
+
+          <!-- 3그루: 森 -->
+          <div id="treeStage3" class="rounded-3xl bg-[#f4fbf7] border-2 border-[#1e6b52] p-6 flex flex-col items-center text-center justify-between gap-3 transition-all">
+            <span class="px-3 py-1 rounded-full bg-[#1e6b52] text-xs font-black text-white">3단계 · 木 + 木 + 木</span>
+            <div class="text-4xl tracking-wider" aria-hidden="true">🌳🌳🌳</div>
+            <div class="font-hanja tv-hanja-xl font-black text-[#1e6b52]">森</div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-[#1c221f]">빽빽할 삼</div>
+              <p class="text-sm font-bold text-[#1e6b52] mt-1">木이 셋이면 빽빽한 숲!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 4: 회의(會意) — 人(사람) + 木(나무) = 休(쉴 휴)                -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="3" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto rounded-[32px] bg-[#fffdf8] border-2 border-[#e0d7c5] shadow-xl p-5 sm:p-9 flex flex-col justify-between gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#fef3dc] text-[#b45309] text-xs sm:text-sm font-black">
+              원리 ② 회의 (會意)
+            </span>
+            <h2 class="tv-heading font-black text-[#1c221f] mt-1">
+              뜻을 합친 글자: 人(사람) + 木(나무) = 休(쉴 휴)
+            </h2>
+          </div>
+
+          <button
+            id="toggleHoeuiMergeBtn"
+            type="button"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#c77714] hover:bg-[#ad650f] text-white text-xs sm:text-sm font-black transition cursor-pointer shrink-0"
+          >
+            🤝 뜻 합치기 애니메이션
+          </button>
+        </div>
+
+        <!-- 결합 공식 시각화 -->
+        <div id="hoeuiFormulaArea" class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 py-2">
+          <div class="hoeui-piece hoeui-left rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] px-7 py-5 text-center min-w-[165px]">
+            <div class="text-3xl mb-1" aria-hidden="true">🧑</div>
+            <div class="font-hanja tv-hanja-xl font-black text-[#1c221f]">人</div>
+            <div class="text-base sm:text-xl font-black text-[#535c56] mt-1">사람 인 (亻)</div>
+          </div>
+
+          <span class="text-3xl sm:text-5xl font-black text-[#c77714]">+</span>
+
+          <div class="hoeui-piece hoeui-right rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] px-7 py-5 text-center min-w-[165px]">
+            <div class="text-3xl mb-1" aria-hidden="true">🌳</div>
+            <div class="font-hanja tv-hanja-xl font-black text-[#1e6b52]">木</div>
+            <div class="text-base sm:text-xl font-black text-[#535c56] mt-1">나무 목</div>
+          </div>
+
+          <span class="text-3xl sm:text-5xl font-black text-[#c77714]">=</span>
+
+          <div class="rounded-3xl bg-[#fef3dc] border-[3px] border-[#c77714] px-8 py-5 text-center min-w-[190px] shadow-md">
+            <div class="text-3xl mb-1" aria-hidden="true">😌</div>
+            <div class="font-hanja tv-hanja-xl font-black text-[#c9442c]">休</div>
+            <div class="text-lg sm:text-2xl font-black text-[#1c221f] mt-1">쉴 휴</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#e6f4ee] border border-[#c3e2d3] px-6 py-4 text-center">
+          <p class="text-lg sm:text-2xl font-black text-[#1e6b52]">
+            "사람이 나무에 기대 쉬어요"
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 5: 오늘의 퀴즈 — 日 + 月 = ? → 明 (밝을 명)                    -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="4" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto rounded-[32px] bg-[#fffdf8] border-2 border-[#e0d7c5] shadow-xl p-5 sm:p-9 flex flex-col items-center text-center justify-between gap-4 sm:gap-5">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-[#fdebe8] text-[#c9442c] text-sm sm:text-base font-black">
+          🎯 오늘의 퀴즈
+        </span>
+
+        <h2 class="tv-heading font-black text-[#1c221f]">
+          오늘의 퀴즈: 日 + 月 = ?
+        </h2>
+
+        <!-- 문제 & 정답 공개 카드 -->
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 my-1">
+          <div class="rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] px-7 py-5 min-w-[165px]">
+            <div class="font-hanja tv-hanja-xl font-black text-[#1c221f]">日</div>
+            <div class="text-base sm:text-lg font-extrabold text-[#535c56] mt-1">날 일 (해 ☀️)</div>
+          </div>
+
+          <span class="text-3xl sm:text-5xl font-black text-[#c77714]">+</span>
+
+          <div class="rounded-3xl bg-[#f7f3e8] border-2 border-[#e0d7c5] px-7 py-5 min-w-[165px]">
+            <div class="font-hanja tv-hanja-xl font-black text-[#1c221f]">月</div>
+            <div class="text-base sm:text-lg font-extrabold text-[#535c56] mt-1">달 월 (달 🌙)</div>
+          </div>
+
+          <span class="text-3xl sm:text-5xl font-black text-[#c77714]">=</span>
+
+          <!-- 정답 박스 -->
+          <div id="quizResultBox" class="rounded-3xl bg-[#fffbeb] border-[3.5px] border-dashed border-[#c77714] px-8 py-5 min-w-[235px] min-h-[168px] flex flex-col items-center justify-center transition-all">
+            <div id="quizUnknownMark" class="font-hanja text-6xl sm:text-7xl font-black text-[#c77714]">?</div>
+
+            <div id="quizRevealedContent" class="hidden text-center">
+              <div class="font-hanja tv-hanja-xl font-black text-[#c9442c]">明</div>
+              <div class="text-xl sm:text-2xl font-black text-[#1c221f] mt-1">밝을 명</div>
+              <div class="text-xs sm:text-sm font-extrabold text-[#1e6b52] mt-1">해와 달이 함께 비추어 밝아요</div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="revealQuizBtn"
+          type="button"
+          class="px-10 py-4 rounded-full bg-[#c9442c] hover:bg-[#b03822] active:scale-95 text-white text-xl sm:text-2xl font-black shadow-lg shadow-[#c9442c]/25 transition cursor-pointer"
+        >
+          ✨ 정답 공개
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 하단 고정 내비게이션 바                                                -->
+  <!-- ===================================================================== -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-[#fffdf8]/95 backdrop-blur-md border-t-2 border-[#e0d7c5] px-4 sm:px-8 py-2.5 sm:py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2">
+        <button
+          id="prevBtn"
+          type="button"
+          class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#efe9da] hover:bg-[#e3dac6] disabled:opacity-35 disabled:pointer-events-none text-[#1c221f] text-sm sm:text-base font-black transition cursor-pointer"
+        >
+          ← 이전
+        </button>
+        <button
+          id="nextBtn"
+          type="button"
+          class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#1e6b52] hover:bg-[#165440] disabled:opacity-35 disabled:pointer-events-none text-white text-sm sm:text-base font-black transition cursor-pointer"
+        >
+          다음 →
+        </button>
+      </div>
+
+      <!-- 슬라이드 인디케이터 도트 -->
+      <div id="slideDots" class="flex items-center gap-2 sm:gap-2.5" role="tablist" aria-label="슬라이드 이동">
+        <button type="button" data-dot="0" aria-label="1번 슬라이드" class="w-8 h-3 rounded-full bg-[#1e6b52] transition-all cursor-pointer"></button>
+        <button type="button" data-dot="1" aria-label="2번 슬라이드" class="w-3 h-3 rounded-full bg-[#d3c9b6] hover:bg-[#b5a992] transition-all cursor-pointer"></button>
+        <button type="button" data-dot="2" aria-label="3번 슬라이드" class="w-3 h-3 rounded-full bg-[#d3c9b6] hover:bg-[#b5a992] transition-all cursor-pointer"></button>
+        <button type="button" data-dot="3" aria-label="4번 슬라이드" class="w-3 h-3 rounded-full bg-[#d3c9b6] hover:bg-[#b5a992] transition-all cursor-pointer"></button>
+        <button type="button" data-dot="4" aria-label="5번 슬라이드" class="w-3 h-3 rounded-full bg-[#d3c9b6] hover:bg-[#b5a992] transition-all cursor-pointer"></button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="openIntroBtn"
+          type="button"
+          class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#fef3dc] hover:bg-[#fde6b6] border border-[#e5c17b] text-[#9b5605] text-xs sm:text-sm font-black transition cursor-pointer"
+        >
+          🎬 인트로 영상 다시보기
+        </button>
+        <button
+          id="fullscreenBtn"
+          type="button"
+          title="전체화면 전환 (F)"
+          class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#efe9da] hover:bg-[#e3dac6] text-[#1c221f] text-xs sm:text-sm font-black transition cursor-pointer"
+        >
+          ⛶ <span id="fullscreenLabel" class="hidden md:inline">전체화면</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      /* ==================================================================
+       * 1. Web Audio API 부드러운 전통 풍경(차임) & 붓소리 효과음 엔진
+       * ================================================================== */
+      let audioCtx = null;
+      let isMuted = false;
+
+      function ensureAudioContext() {
+        if (isMuted) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // 맑은 전통 풍경/가야금 5음계 차임 소리
+      function playChimeNote(freq, duration = 0.7, gainPeak = 0.12) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const subOsc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          subOsc.type = 'triangle';
+          subOsc.frequency.setValueAtTime(freq * 2, now);
+
+          const subGain = ctx.createGain();
+          subGain.gain.setValueAtTime(0.03, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          subOsc.connect(subGain);
+          subGain.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          subOsc.start(now);
+          osc.stop(now + duration + 0.02);
+          subOsc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      // 화선지 위 부드러운 먹붓 스침 소리 (필터링된 화이트 노이즈)
+      function playBrushSwish() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const duration = 0.22;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(950, ctx.currentTime);
+          filter.Q.setValueAtTime(1.8, ctx.currentTime);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.055, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          noise.start();
+        } catch (e) {}
+      }
+
+      /* ==================================================================
+       * 2. Scene 0: 인트로 모션 그래픽 타임라인 엔진 (총 9.5초)
+       * ================================================================== */
+      const INTRO_DURATION_MS = 9500;
+      let introElapsedMs = 0;
+      let introPlaying = true;
+      let lastFrameTime = null;
+      let triggeredMilestones = new Set();
+
+      const introOverlay = document.getElementById('introOverlay');
+      const introPlayPauseBtn = document.getElementById('introPlayPauseBtn');
+      const introPlayPauseIcon = document.getElementById('introPlayPauseIcon');
+      const introPlayPauseText = document.getElementById('introPlayPauseText');
+      const introReplayBtn = document.getElementById('introReplayBtn');
+      const introScrubber = document.getElementById('introScrubber');
+      const introTimeElapsed = document.getElementById('introTimeElapsed');
+      const introMuteBtn = document.getElementById('introMuteBtn');
+      const introMuteIcon = document.getElementById('introMuteIcon');
+      const introMuteLabel = document.getElementById('introMuteLabel');
+      const skipIntroBtn = document.getElementById('skipIntroBtn');
+
+      const introSubtitlePill = document.getElementById('introSubtitlePill');
+      const kw1 = document.getElementById('kw1');
+      const kw2 = document.getElementById('kw2');
+      const kw3 = document.getElementById('kw3');
+      const introCallout = document.getElementById('introCallout');
+      const introCards = [0, 1, 2, 3, 4].map((i) => document.getElementById(`introCard${i}`));
+
+      function triggerMilestoneOnce(key, fn) {
+        if (!triggeredMilestones.has(key)) {
+          triggeredMilestones.add(key);
+          fn();
+        }
+      }
+
+      function renderIntroAtTime(ms, allowSound) {
+        const clamped = Math.max(0, Math.min(INTRO_DURATION_MS, ms));
+        introElapsedMs = clamped;
+
+        introScrubber.value = Math.round((clamped / INTRO_DURATION_MS) * 1000);
+        introTimeElapsed.textContent = `${(clamped / 1000).toFixed(1)}s`;
+
+        // 0.2s: 상단 배지
+        introSubtitlePill.classList.toggle('is-visible', clamped >= 200);
+        if (allowSound && clamped >= 200) {
+          triggerMilestoneOnce('m_sub', () => playChimeNote(523.25, 0.65, 0.1)); // C5
+        }
+
+        // 0.7s ~ 1.7s: 키네틱 타이틀 "그림에서 태어난 한자"
+        kw1.classList.toggle('is-visible', clamped >= 700);
+        if (allowSound && clamped >= 700) {
+          triggerMilestoneOnce('m_kw1', () => playChimeNote(587.33, 0.65, 0.11)); // D5
+        }
+
+        kw2.classList.toggle('is-visible', clamped >= 1200);
+        if (allowSound && clamped >= 1200) {
+          triggerMilestoneOnce('m_kw2', () => playChimeNote(659.25, 0.65, 0.11)); // E5
+        }
+
+        kw3.classList.toggle('is-visible', clamped >= 1700);
+        if (allowSound && clamped >= 1700) {
+          triggerMilestoneOnce('m_kw3', () => playChimeNote(783.99, 0.85, 0.13)); // G5
+        }
+
+        // 2.2s: 서브 콜아웃
+        introCallout.classList.toggle('is-visible', clamped >= 2200);
+
+        // 2.6s ~ 5.0s: 5개 자연 그림 SVG 붓획 드로잉
+        const drawTimes = [2600, 3150, 3700, 4250, 4800];
+        drawTimes.forEach((t, idx) => {
+          const isDrawn = clamped >= t;
+          introCards[idx].classList.toggle('is-drawn', isDrawn);
+          if (allowSound && isDrawn) {
+            triggerMilestoneOnce(`m_draw_${idx}`, () => playBrushSwish());
+          }
+        });
+
+        // 5.6s ~ 8.0s: 그림이 한자(日, 月, 山, 木, 水)로 변신
+        const morphTimes = [5600, 6150, 6700, 7250, 7800];
+        const pentatonic = [523.25, 587.33, 659.25, 783.99, 1046.5];
+        morphTimes.forEach((t, idx) => {
+          const isMorphed = clamped >= t;
+          introCards[idx].classList.toggle('is-morphed', isMorphed);
+          if (allowSound && isMorphed) {
+            triggerMilestoneOnce(`m_morph_${idx}`, () => playChimeNote(pentatonic[idx], 0.75, 0.12));
+          }
+        });
+      }
+
+      function updateIntroPlayPauseUI() {
+        introPlayPauseIcon.textContent = introPlaying ? '⏸' : '▶';
+        introPlayPauseText.textContent = introPlaying ? '일시정지' : '재생';
+      }
+
+      function introAnimationLoop(now) {
+        if (lastFrameTime === null) lastFrameTime = now;
+        const delta = now - lastFrameTime;
+        lastFrameTime = now;
+
+        if (introPlaying && !introOverlay.classList.contains('is-closed')) {
+          const nextTime = introElapsedMs + delta;
+          if (nextTime >= INTRO_DURATION_MS) {
+            renderIntroAtTime(INTRO_DURATION_MS, true);
+            introPlaying = false;
+            updateIntroPlayPauseUI();
+          } else {
+            renderIntroAtTime(nextTime, true);
+          }
+        }
+        requestAnimationFrame(introAnimationLoop);
+      }
+
+      function openAndPlayIntro() {
+        triggeredMilestones.clear();
+        introElapsedMs = 0;
+        introPlaying = true;
+        lastFrameTime = null;
+        updateIntroPlayPauseUI();
+        renderIntroAtTime(0, false);
+        introOverlay.classList.remove('is-closed');
+      }
+
+      function closeIntroToSlides() {
+        introPlaying = false;
+        updateIntroPlayPauseUI();
+        introOverlay.classList.add('is-closed');
+      }
+
+      introPlayPauseBtn.addEventListener('click', () => {
+        ensureAudioContext();
+        if (introElapsedMs >= INTRO_DURATION_MS) {
+          openAndPlayIntro();
+          return;
+        }
+        introPlaying = !introPlaying;
+        lastFrameTime = null;
+        updateIntroPlayPauseUI();
+      });
+
+      introReplayBtn.addEventListener('click', () => {
+        ensureAudioContext();
+        openAndPlayIntro();
+      });
+
+      introScrubber.addEventListener('input', () => {
+        introPlaying = false;
+        updateIntroPlayPauseUI();
+        triggeredMilestones.clear();
+        const targetMs = (Number(introScrubber.value) / 1000) * INTRO_DURATION_MS;
+        renderIntroAtTime(targetMs, false);
+      });
+
+      introMuteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        introMuteBtn.setAttribute('aria-pressed', String(isMuted));
+        introMuteIcon.textContent = isMuted ? '🔇' : '🔊';
+        introMuteLabel.textContent = isMuted ? '음소거됨' : '효과음 켜짐';
+        if (!isMuted) ensureAudioContext();
+      });
+
+      skipIntroBtn.addEventListener('click', closeIntroToSlides);
+
+      /* ==================================================================
+       * 3. 5장 라이브 슬라이드 내비게이션 & 인터랙션
+       * ================================================================== */
+      const TOTAL_SLIDES = 5;
+      let currentSlide = 0;
+
+      const slidePanels = Array.from(document.querySelectorAll('.slide-stage'));
+      const slideDots = Array.from(document.querySelectorAll('#slideDots button'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const slideCounter = document.getElementById('slideCounter');
+      const slideProgressBar = document.getElementById('slideProgressBar');
+
+      function goToSlide(idx) {
+        if (idx < 0 || idx >= TOTAL_SLIDES) return;
+        currentSlide = idx;
+
+        slidePanels.forEach((panel, i) => {
+          panel.classList.remove('is-active', 'is-prev');
+          if (i === currentSlide) {
+            panel.classList.add('is-active');
+          } else if (i < currentSlide) {
+            panel.classList.add('is-prev');
+          }
+        });
+
+        slideDots.forEach((dot, i) => {
+          if (i === currentSlide) {
+            dot.className = 'w-8 h-3 rounded-full bg-[#1e6b52] transition-all cursor-pointer';
+          } else {
+            dot.className = 'w-3 h-3 rounded-full bg-[#d3c9b6] hover:bg-[#b5a992] transition-all cursor-pointer';
+          }
+        });
+
+        slideCounter.textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+        slideProgressBar.style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
+      }
+
+      prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      slideDots.forEach((dot) => {
+        dot.addEventListener('click', () => goToSlide(Number(dot.dataset.dot)));
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => goToSlide(Number(btn.dataset.jump)));
+      });
+
+      document.getElementById('openIntroBtn').addEventListener('click', openAndPlayIntro);
+      document.getElementById('replayIntroFromSlide1Btn').addEventListener('click', openAndPlayIntro);
+
+      // 슬라이드 2: 상형 카드 인터랙션
+      const sanghyungCards = Array.from(document.querySelectorAll('.sanghyung-card'));
+      const toggleAllMorphBtn = document.getElementById('toggleAllMorphBtn');
+
+      sanghyungCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          card.classList.toggle('is-active-morph');
+          playChimeNote(659.25, 0.45, 0.08);
+        });
+      });
+
+      toggleAllMorphBtn.addEventListener('click', () => {
+        const shouldActivate = sanghyungCards.some((c) => !c.classList.contains('is-active-morph'));
+        sanghyungCards.forEach((c) => c.classList.toggle('is-active-morph', shouldActivate));
+        toggleAllMorphBtn.textContent = shouldActivate ? '🔄 원래대로 보기' : '✨ 전체 카드 변신 강조';
+        playChimeNote(783.99, 0.55, 0.09);
+      });
+
+      // 슬라이드 3: 木 -> 林 -> 森 단계 선택
+      const treeStepBtns = Array.from(document.querySelectorAll('.tree-step-btn'));
+      const treeStages = {
+        1: document.getElementById('treeStage1'),
+        2: document.getElementById('treeStage2'),
+        3: document.getElementById('treeStage3'),
+      };
+
+      treeStepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const step = btn.dataset.treeStep;
+          treeStepBtns.forEach((b) => {
+            const active = b.dataset.treeStep === step;
+            b.className = active
+              ? 'tree-step-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-[#1e6b52] text-white cursor-pointer'
+              : 'tree-step-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#535c56] cursor-pointer';
+          });
+
+          Object.entries(treeStages).forEach(([num, el]) => {
+            if (step === 'all') {
+              el.classList.remove('opacity-35', 'scale-95', 'ring-4', 'ring-[#1e6b52]/25');
+            } else if (step === num) {
+              el.classList.remove('opacity-35', 'scale-95');
+              el.classList.add('ring-4', 'ring-[#1e6b52]/25');
+            } else {
+              el.classList.remove('ring-4', 'ring-[#1e6b52]/25');
+              el.classList.add('opacity-35', 'scale-95');
+            }
+          });
+        });
+      });
+
+      // 슬라이드 4: 회의 결합 애니메이션 토글
+      const toggleHoeuiMergeBtn = document.getElementById('toggleHoeuiMergeBtn');
+      const hoeuiFormulaArea = document.getElementById('hoeuiFormulaArea');
+      toggleHoeuiMergeBtn.addEventListener('click', () => {
+        hoeuiFormulaArea.classList.toggle('hoeui-merged');
+        playChimeNote(659.25, 0.5, 0.09);
+      });
+
+      // 슬라이드 5: 퀴즈 정답 공개
+      const revealQuizBtn = document.getElementById('revealQuizBtn');
+      const quizResultBox = document.getElementById('quizResultBox');
+      const quizUnknownMark = document.getElementById('quizUnknownMark');
+      const quizRevealedContent = document.getElementById('quizRevealedContent');
+      let quizRevealed = false;
+
+      function setQuizRevealed(reveal) {
+        quizRevealed = reveal;
+        if (quizRevealed) {
+          quizUnknownMark.classList.add('hidden');
+          quizRevealedContent.classList.remove('hidden');
+          quizRevealedContent.classList.add('celebrate-pop');
+          quizResultBox.classList.remove('border-dashed', 'border-[#c77714]', 'bg-[#fffbeb]');
+          quizResultBox.classList.add('border-solid', 'border-[#c9442c]', 'bg-[#fdebe8]/60', 'shadow-xl');
+          revealQuizBtn.textContent = '🙈 정답 숨기기';
+          playChimeNote(523.25, 0.5, 0.11);
+          setTimeout(() => playChimeNote(659.25, 0.5, 0.11), 110);
+          setTimeout(() => playChimeNote(783.99, 0.75, 0.13), 220);
+        } else {
+          quizUnknownMark.classList.remove('hidden');
+          quizRevealedContent.classList.add('hidden');
+          quizRevealedContent.classList.remove('celebrate-pop');
+          quizResultBox.classList.add('border-dashed', 'border-[#c77714]', 'bg-[#fffbeb]');
+          quizResultBox.classList.remove('border-solid', 'border-[#c9442c]', 'bg-[#fdebe8]/60', 'shadow-xl');
+          revealQuizBtn.textContent = '✨ 정답 공개';
+        }
+      }
+
+      revealQuizBtn.addEventListener('click', () => setQuizRevealed(!quizRevealed));
+
+      // 전체화면 전환
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const fullscreenLabel = document.getElementById('fullscreenLabel');
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', () => {
+        fullscreenLabel.textContent = document.fullscreenElement ? '창 모드' : '전체화면';
+      });
+
+      // 키보드 단축키
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        // 인트로 오버레이가 열려 있을 때
+        if (!introOverlay.classList.contains('is-closed')) {
+          if (e.key === 'Escape' || e.key === 'Enter') {
+            e.preventDefault();
+            closeIntroToSlides();
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            introPlayPauseBtn.click();
+          } else if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          if (currentSlide < TOTAL_SLIDES - 1) {
+            goToSlide(currentSlide + 1);
+          } else if (!quizRevealed) {
+            setQuizRevealed(true);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (currentSlide > 0) goToSlide(currentSlide - 1);
+        } else if (e.key === 'Enter' && currentSlide === TOTAL_SLIDES - 1) {
+          e.preventDefault();
+          setQuizRevealed(!quizRevealed);
+        } else if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      // 초기화 및 인트로 모션 그래픽 시작
+      goToSlide(0);
+      requestAnimationFrame(introAnimationLoop);
+    })();
+  </script>
+</body>
+</html>

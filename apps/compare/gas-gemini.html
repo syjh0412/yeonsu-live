@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[과학] 기체의 압력·온도와 부피 — 교실 TV 라이브 슬라이드 & 인트로 영상</title>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 한국어 가독성이 높은 Noto Sans KR 및 숫자/기호용 Plus Jakarta Sans 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stage: #07111f;
+      --bg-surface: #0f1d33;
+      --bg-surface-soft: #162947;
+      --ink-primary: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-stage);
+      color: var(--ink-primary);
+      user-select: none;
+    }
+
+    .font-num {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans KR', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* 한 화면에 한 장씩 전환되는 슬라이드 무대 */
+    .slide-stage {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      opacity: 0;
+      transform: translateX(46px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 2.5vw, 2.25rem);
+      padding-top: clamp(4rem, 7vh, 4.9rem);
+      padding-bottom: clamp(4.7rem, 8.6vh, 5.7rem);
+    }
+
+    .slide-stage.is-active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .slide-stage.is-prev {
+      opacity: 0;
+      transform: translateX(-46px) scale(0.985);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 교실 TV 대형 스케일 타이포그래피 */
+    .tv-hero-title {
+      font-size: clamp(2.35rem, 5vw, 4.75rem);
+      line-height: 1.15;
+    }
+
+    .tv-heading {
+      font-size: clamp(1.55rem, 3vw, 2.75rem);
+      line-height: 1.24;
+    }
+
+    .tv-body {
+      font-size: clamp(1rem, 1.5vw, 1.38rem);
+      line-height: 1.55;
+    }
+
+    /* ---------------------------------------------------------- */
+    /* Scene 0: 수업 인트로 모션 그래픽 오버레이                   */
+    /* ---------------------------------------------------------- */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 60;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(251, 191, 36, 0.14) 0%, transparent 46%),
+        #060e1a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #introOverlay.is-closed {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .kinetic-el {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kinetic-el.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 퀴즈 정답 공개 애니메이션 */
+    .answer-panel {
+      transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .answer-panel.is-hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .answer-panel.is-shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* 슬라이드 5: 물속에서 위로 올라가며 커지는 공기 방울 애니메이션 */
+    @keyframes bubbleRiseGrow {
+      0% {
+        transform: translateY(145px) scale(0.38);
+        opacity: 0.45;
+      }
+      50% {
+        transform: translateY(0px) scale(0.76);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-135px) scale(1.26);
+        opacity: 0.95;
+      }
+    }
+
+    .rising-bubble-main {
+      animation: bubbleRiseGrow 4.2s ease-in-out infinite;
+    }
+
+    .rising-bubble-sub1 {
+      animation: bubbleRiseGrow 3.5s ease-in-out infinite;
+      animation-delay: 1.1s;
+    }
+
+    .rising-bubble-sub2 {
+      animation: bubbleRiseGrow 4.8s ease-in-out infinite;
+      animation-delay: 2.2s;
+    }
+  </style>
+</head>
+<body class="bg-[#07111f] text-slate-50 antialiased selection:bg-sky-300 selection:text-slate-950">
+
+  <!-- ===================================================================== -->
+  <!-- SCENE 0: 기체의 성질 인트로 영상 (모션 그래픽 오프닝)                 -->
+  <!-- ===================================================================== -->
+  <div id="introOverlay" role="dialog" aria-modal="true" aria-label="기체의 성질 인트로 영상">
+    <!-- 상단 바: 배지 · 효과음 음소거 · 수업 슬라이드 시작 -->
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-4 sm:pt-5 flex items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/90 border border-sky-400/40 text-sky-300 font-extrabold text-xs sm:text-sm shadow-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping"></span>
+        <span>INTRO MOTION · 과학 수업 오프닝</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          id="introMuteBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span id="introMuteIcon">🔊</span>
+          <span id="introMuteLabel">효과음 켜짐</span>
+        </button>
+
+        <button
+          id="startLessonBtn"
+          type="button"
+          class="px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 hover:from-sky-300 hover:to-emerald-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-sky-400/20 transition cursor-pointer"
+        >
+          수업 슬라이드 시작 →
+        </button>
+      </div>
+    </div>
+
+    <!-- 중앙 모션 그래픽 무대 (키네틱 타이포 + 실시간 기체 입자 챔버 시뮬레이션) -->
+    <div class="w-full max-w-6xl mx-auto px-5 sm:px-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center py-2">
+      <!-- 좌측: 키네틱 타이틀 & 단계별 자막 -->
+      <div class="lg:col-span-6 flex flex-col items-start text-left gap-3.5 sm:gap-5">
+        <div id="introBadge" class="kinetic-el inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-xs sm:text-base font-extrabold">
+          <span>🔬 중등 과학 · 기체의 성질</span>
+        </div>
+
+        <h1 class="font-black tracking-tight text-white leading-tight" style="font-size: clamp(2.15rem, 4.3vw, 4.1rem);">
+          <span id="introTitle1" class="kinetic-el block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-amber-200">
+            기체의 성질:
+          </span>
+          <span id="introTitle2" class="kinetic-el block mt-1">
+            <span class="text-sky-300">압력</span> · <span class="text-amber-300">온도</span> · <span class="text-emerald-300">부피</span>
+          </span>
+        </h1>
+
+        <p id="introDesc" class="kinetic-el text-sm sm:text-xl text-slate-300 font-semibold leading-relaxed">
+          눈에 보이지 않는 기체 입자들이 압력과 온도에 따라 어떻게 움직이고 부피가 변하는지 살펴보아요!
+        </p>
+
+        <!-- 실시간 장면 자막 카드 -->
+        <div id="introStageCard" class="kinetic-el w-full rounded-2xl bg-slate-900/90 border border-slate-700/90 p-4 sm:p-5 space-y-1.5 shadow-xl">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span id="introSceneTag" class="px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300">장면 1 · 기체 입자의 운동</span>
+            <span id="introTelemetryText" class="font-num text-slate-400">압력 1배 · 상온 · 부피 100%</span>
+          </div>
+          <p id="introCaptionText" class="text-base sm:text-lg font-extrabold text-white">
+            기체 입자들은 용기 속에서 끊임없이 움직이며 벽에 충돌해요.
+          </p>
+        </div>
+      </div>
+
+      <!-- 우측: 실시간 Canvas 기체 챔버 (피스톤 압축 + 온도 상승 입자 가속) -->
+      <div class="lg:col-span-6 flex flex-col items-center justify-center">
+        <div class="w-full max-w-md rounded-3xl bg-[#0d192c] border-2 border-slate-700/90 p-4 sm:p-5 shadow-2xl space-y-3">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+            <span class="text-sky-300">실시간 기체 입자 챔버</span>
+            <span id="chamberStatusPill" class="px-3 py-0.5 rounded-full bg-slate-800 text-amber-300 font-num">
+              P: 1.0기압 | T: 20°C
+            </span>
+          </div>
+
+          <div class="relative w-full aspect-[4/3] rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="introChamberCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs font-extrabold">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-2">
+              <div class="text-slate-400">압력 (P)</div>
+              <div id="introMetricP" class="text-sky-300 font-num text-sm sm:text-base mt-0.5">1.0 배</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-2">
+              <div class="text-slate-400">온도 (T)</div>
+              <div id="introMetricT" class="text-amber-300 font-num text-sm sm:text-base mt-0.5">상온</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-2">
+              <div class="text-slate-400">부피 (V)</div>
+              <div id="introMetricV" class="text-emerald-300 font-num text-sm sm:text-base mt-0.5">100 %</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 모션 그래픽 플레이어 컨트롤 바 -->
+    <div class="w-full bg-slate-950/95 border-t border-slate-800 px-5 sm:px-8 py-3">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="introPlayPauseBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span id="introPlayPauseIcon">⏸</span>
+            <span id="introPlayPauseText">일시정지</span>
+          </button>
+
+          <button
+            id="introReplayBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-extrabold border border-slate-700 transition cursor-pointer"
+          >
+            ↻ 다시 재생
+          </button>
+        </div>
+
+        <!-- 8초 타임라인 스크러버 -->
+        <div class="w-full flex items-center gap-3">
+          <span id="introElapsedLabel" class="text-xs sm:text-sm font-black text-slate-300 font-num w-11 text-right">0.0s</span>
+          <input
+            id="introScrubber"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="인트로 영상 타임라인"
+            class="flex-1 h-2.5 rounded-full accent-sky-400 bg-slate-800 cursor-pointer"
+          />
+          <span class="text-xs sm:text-sm font-bold text-slate-400 font-num w-11">8.0s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 상단 진행 게이지 & 슬라이드 번호 배지                                  -->
+  <!-- ===================================================================== -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-800/90 z-40">
+    <div id="topProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-300 to-emerald-400 transition-all duration-300" style="width: 20%;"></div>
+  </div>
+
+  <header class="fixed top-3 left-0 right-0 z-30 px-4 sm:px-8 pointer-events-none">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 backdrop-blur-md text-sky-300 text-xs sm:text-sm font-extrabold shadow-lg">
+        <span>🧪</span>
+        <span>[과학] 기체의 압력·온도와 부피</span>
+      </div>
+
+      <div class="pointer-events-auto px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 backdrop-blur-md text-slate-200 text-xs sm:text-sm font-extrabold font-num shadow-lg">
+        <span id="slideCounterText">1 / 5</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 메인 5장 라이브 슬라이드 무대                                          -->
+  <!-- ===================================================================== -->
+  <main id="slideDeck" class="relative w-screen h-screen overflow-hidden">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 1: 표지 '[과학] 기체의 압력·온도와 부피'                       -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="0" class="slide-stage is-active">
+      <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-400/12 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-amber-300/10 blur-3xl"></div>
+
+      <div class="relative w-full max-w-6xl mx-auto flex flex-col items-center text-center gap-5 sm:gap-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/15 border border-sky-300/40 text-sky-300 text-xs sm:text-base font-extrabold">
+          <span>🔬 오늘의 탐구 목표</span>
+          <span class="text-sky-300/50">•</span>
+          <span>압력과 온도에 따른 기체의 부피 변화 설명하기</span>
+        </div>
+
+        <h1 class="tv-hero-title font-black tracking-tight text-white">
+          [과학] <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-amber-200 to-emerald-300">기체의 압력·온도와 부피</span>
+        </h1>
+
+        <p class="tv-body max-w-3xl text-slate-300 font-medium">
+          기체의 부피는 누르는 힘(<strong class="text-sky-300">압력</strong>)과 따뜻함의 정도(<strong class="text-amber-300">온도</strong>)에 따라 규칙적으로 변해요.
+        </p>
+
+        <!-- 압력(P), 온도(T), 부피(V) 3대 핵심 카드 -->
+        <div class="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-1">
+          <button type="button" data-jump="1" class="rounded-3xl bg-[#0f1d33] hover:bg-[#162947] border-2 border-slate-700/85 hover:border-sky-400/70 p-6 text-left shadow-xl transition cursor-pointer flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-400/15 text-sky-300 border border-sky-300/30 font-num">압력 (P)</span>
+              <span class="text-3xl" aria-hidden="true">⬇️</span>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-white">누르는 힘</div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">압력이 커지면 기체 부피가 줄어들어요 (보일 법칙)</p>
+            </div>
+          </button>
+
+          <button type="button" data-jump="2" class="rounded-3xl bg-[#0f1d33] hover:bg-[#162947] border-2 border-slate-700/85 hover:border-amber-300/70 p-6 text-left shadow-xl transition cursor-pointer flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-400/15 text-amber-300 border border-amber-300/30 font-num">온도 (T)</span>
+              <span class="text-3xl" aria-hidden="true">🌡️</span>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-white">따뜻한 정도</div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">온도가 높아지면 기체 부피가 커져요 (샤를 법칙)</p>
+            </div>
+          </button>
+
+          <button type="button" data-jump="3" class="rounded-3xl bg-[#0f1d33] hover:bg-[#162947] border-2 border-slate-700/85 hover:border-emerald-400/70 p-6 text-left shadow-xl transition cursor-pointer flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-400/15 text-emerald-300 border border-emerald-300/30 font-num">부피 (V)</span>
+              <span class="text-3xl" aria-hidden="true">🎈</span>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-white">차지하는 공간</div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">과자 봉지와 탁구공으로 생활 속 원리 확인하기</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 2: 보일 법칙 — 온도가 일정할 때 압력이 2배가 되면 부피는 1/2    -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="1" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center">
+        <!-- 좌측: 보일 법칙 개념 설명 -->
+        <div class="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/15 border border-sky-300/40 text-sky-300 text-xs sm:text-sm font-extrabold">
+              법칙 ① 보일 법칙 (압력과 부피)
+            </span>
+            <h2 class="tv-heading font-black text-white mt-1.5">
+              온도가 일정할 때 압력이 2배가 되면 부피는 <span class="text-sky-300 font-num">1/2</span> (반비례)
+            </h2>
+          </div>
+
+          <div class="rounded-3xl bg-[#0f1d33] border border-slate-700/85 p-5 sm:p-6 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+              <span class="text-amber-300">조건: 온도 일정 (T = 일정)</span>
+              <span class="text-sky-300 font-num">압력(P) × 부피(V) = 일정</span>
+            </div>
+            <p class="tv-body text-slate-200">
+              기체를 누르는 압력이 커지면 입자 사이의 거리가 가까워지면서 <strong class="text-sky-300">기체의 부피가 줄어들어요.</strong>
+            </p>
+
+            <!-- 압력 배율표 -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2 text-center">
+              <div id="boyleTable1" class="rounded-2xl bg-sky-400/15 border-2 border-sky-400 p-3 transition">
+                <div class="text-xs font-bold text-slate-300">압력 1배</div>
+                <div class="font-num text-xl sm:text-2xl font-black text-white mt-0.5">부피 1</div>
+              </div>
+              <div id="boyleTable2" class="rounded-2xl bg-slate-900/80 border border-slate-700 p-3 transition">
+                <div class="text-xs font-bold text-slate-300">압력 2배</div>
+                <div class="font-num text-xl sm:text-2xl font-black text-sky-300 mt-0.5">부피 1/2</div>
+              </div>
+              <div id="boyleTable4" class="rounded-2xl bg-slate-900/80 border border-slate-700 p-3 transition">
+                <div class="text-xs font-bold text-slate-300">압력 4배</div>
+                <div class="font-num text-xl sm:text-2xl font-black text-amber-300 mt-0.5">부피 1/4</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 인터랙티브 압력 선택 버튼 -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-400 mr-1">압력 조절:</span>
+            <button type="button" data-boyle-p="1" class="boyle-btn px-4 py-2.5 rounded-xl bg-sky-400 text-slate-950 font-black text-sm sm:text-base transition cursor-pointer">
+              압력 1배 (V = 1)
+            </button>
+            <button type="button" data-boyle-p="2" class="boyle-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm sm:text-base border border-slate-700 transition cursor-pointer">
+              압력 2배 (V = 1/2)
+            </button>
+            <button type="button" data-boyle-p="4" class="boyle-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm sm:text-base border border-slate-700 transition cursor-pointer">
+              압력 4배 (V = 1/4)
+            </button>
+          </div>
+        </div>
+
+        <!-- 우측: 실시간 피스톤 실린더 시각화 -->
+        <div class="lg:col-span-6 rounded-3xl bg-[#0f1d33] border-2 border-sky-400/45 p-5 sm:p-6 shadow-2xl flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between text-xs sm:text-sm font-black">
+            <span class="text-sky-300">실린더 피스톤 실험실</span>
+            <span id="boyleReadoutBadge" class="px-3 py-1 rounded-full bg-sky-400/15 text-sky-200 font-num">
+              압력 1배 → 부피 V = 1 (100%)
+            </span>
+          </div>
+
+          <div class="relative w-full max-w-md aspect-[4/3] rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="boyleCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 font-semibold text-center">
+            입자의 개수는 변하지 않고, 피스톤이 내려올수록 기체가 차지하는 공간이 반비례로 줄어들어요.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 3: 샤를 법칙 — 압력이 일정할 때 온도가 높아지면 부피가 커져요    -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="2" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center">
+        <!-- 좌측: 샤를 법칙 개념 설명 -->
+        <div class="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-xs sm:text-sm font-extrabold">
+              법칙 ② 샤를 법칙 (온도와 부피)
+            </span>
+            <h2 class="tv-heading font-black text-white mt-1.5">
+              압력이 일정할 때 <span class="text-amber-300">온도가 높아지면 부피가 커져요</span>
+            </h2>
+          </div>
+
+          <div class="rounded-3xl bg-[#0f1d33] border border-slate-700/85 p-5 sm:p-6 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+              <span class="text-sky-300">조건: 압력 일정 (P = 일정)</span>
+              <span class="text-amber-300">온도(T) ↑ → 부피(V) ↑</span>
+            </div>
+            <p class="tv-body text-slate-200">
+              기체의 온도가 높아지면 <strong class="text-amber-300">기체 입자의 운동이 활발해져</strong> 용기 벽을 더 강하고 자주 충돌하므로 부피가 커져요.
+            </p>
+
+            <!-- 온도 3단계 요약 카드 -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2 text-center">
+              <div id="charlesCardCold" class="rounded-2xl bg-slate-900/80 border border-slate-700 p-3 transition">
+                <div class="text-xs font-bold text-sky-300">❄️ 차가운 상태</div>
+                <div class="text-base sm:text-lg font-black text-white mt-0.5">부피 작아짐</div>
+              </div>
+              <div id="charlesCardRoom" class="rounded-2xl bg-amber-400/15 border-2 border-amber-300 p-3 transition">
+                <div class="text-xs font-bold text-amber-200">🌤️ 상온</div>
+                <div class="text-base sm:text-lg font-black text-white mt-0.5">보통 부피</div>
+              </div>
+              <div id="charlesCardHot" class="rounded-2xl bg-slate-900/80 border border-slate-700 p-3 transition">
+                <div class="text-xs font-bold text-rose-300">🔥 뜨거운 상태</div>
+                <div class="text-base sm:text-lg font-black text-white mt-0.5">부피 커짐</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 온도 상태 전환 버튼 -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-400 mr-1">온도 조절:</span>
+            <button type="button" data-charles-t="cold" class="charles-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm sm:text-base border border-slate-700 transition cursor-pointer">
+              ❄️ 차가운 상태
+            </button>
+            <button type="button" data-charles-t="room" class="charles-btn px-4 py-2.5 rounded-xl bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition cursor-pointer">
+              🌤️ 상온
+            </button>
+            <button type="button" data-charles-t="hot" class="charles-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm sm:text-base border border-slate-700 transition cursor-pointer">
+              🔥 뜨거운 상태
+            </button>
+          </div>
+        </div>
+
+        <!-- 우측: 실시간 열기구/풍선 팽창 시각화 -->
+        <div class="lg:col-span-6 rounded-3xl bg-[#0f1d33] border-2 border-amber-300/45 p-5 sm:p-6 shadow-2xl flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between text-xs sm:text-sm font-black">
+            <span class="text-amber-300">온도 변화 풍선 실험실</span>
+            <span id="charlesReadoutBadge" class="px-3 py-1 rounded-full bg-amber-400/15 text-amber-200">
+              🌤️ 상온 · 입자 보통 속도
+            </span>
+          </div>
+
+          <div class="relative w-full max-w-md aspect-[4/3] rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="charlesCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 font-semibold text-center">
+            온도가 올라갈수록 입자들이 빠르게 움직이며 풍선을 바깥으로 밀어내어 크기가 커져요!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 4: 생활 속 기체의 부피 변화 (과자 봉지 & 찌그러진 탁구공)       -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="3" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto flex flex-col gap-5 sm:gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/40 text-emerald-300 text-xs sm:text-sm font-extrabold">
+              생활 속 예시 • 우리 주변의 과학 원리
+            </span>
+            <h2 class="tv-heading font-black text-white mt-1.5">
+              생활 속 기체의 부피 변화
+            </h2>
+          </div>
+
+          <button
+            id="toggleLifeSimBtn"
+            type="button"
+            class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-black shadow-md transition cursor-pointer shrink-0"
+          >
+            ✨ 변화 전 ↔ 변화 후 비교하기
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
+          <!-- 예시 1: 높은 산에서 과자 봉지가 부풀어요 -->
+          <article class="rounded-3xl bg-[#0f1d33] border-2 border-sky-400/45 p-6 sm:p-7 shadow-xl flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-400/15 text-sky-300 border border-sky-300/30">
+                  보일 법칙 (압력 ↓ → 부피 ↑)
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-400">예시 01</span>
+              </div>
+
+              <h3 class="text-2xl sm:text-3xl font-black text-white leading-snug">
+                높은 산에서 <span class="text-sky-300">과자 봉지가 부풀어요</span>
+              </h3>
+
+              <!-- SVG 과자 봉지 비주얼 -->
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex items-center justify-around gap-3">
+                <div class="text-center">
+                  <svg viewBox="0 0 120 110" class="w-24 h-24 mx-auto">
+                    <rect x="28" y="18" width="64" height="74" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
+                    <path d="M28 26 L92 26 M28 84 L92 84" stroke="#38bdf8" stroke-width="2.5" />
+                    <text x="60" y="60" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="800">평지</text>
+                  </svg>
+                  <span class="text-xs font-bold text-slate-400">기압 높음 (보통)</span>
+                </div>
+
+                <span class="text-2xl font-black text-sky-300">→</span>
+
+                <div id="snackExpandedWrap" class="text-center transition-transform duration-500">
+                  <svg viewBox="0 0 120 110" class="w-28 h-24 mx-auto">
+                    <path d="M24 16 Q60 6 96 16 Q112 55 96 94 Q60 104 24 94 Q8 55 24 16 Z" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3.5" />
+                    <text x="60" y="54" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">빵빵!</text>
+                    <text x="60" y="71" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="800">높은 산</text>
+                  </svg>
+                  <span class="text-xs font-extrabold text-sky-300">기압 낮아짐 (부풀어 오름)</span>
+                </div>
+              </div>
+
+              <p class="tv-body text-slate-300">
+                높은 산에 올라가면 공기가 희박해져 <strong class="text-sky-300">주변 기압이 낮아지므로</strong> 봉지 속 기체의 부피가 커져 빵빵해져요.
+              </p>
+            </div>
+          </article>
+
+          <!-- 예시 2: 찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요 -->
+          <article class="rounded-3xl bg-[#0f1d33] border-2 border-amber-300/45 p-6 sm:p-7 shadow-xl flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-400/15 text-amber-300 border border-amber-300/30">
+                  샤를 법칙 (온도 ↑ → 부피 ↑)
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-400">예시 02</span>
+              </div>
+
+              <h3 class="text-2xl sm:text-3xl font-black text-white leading-snug">
+                찌그러진 탁구공을 <span class="text-amber-300">뜨거운 물에 넣으면 펴져요</span>
+              </h3>
+
+              <!-- SVG 탁구공 비주얼 -->
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex items-center justify-around gap-3">
+                <div class="text-center">
+                  <svg viewBox="0 0 120 110" class="w-24 h-24 mx-auto">
+                    <path d="M60 20 A36 36 0 1 0 92 72 Q72 64 78 44 Q84 26 60 20 Z" fill="#451a03" stroke="#fbbf24" stroke-width="3.5" />
+                    <text x="52" y="64" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">찌그러짐</text>
+                  </svg>
+                  <span class="text-xs font-bold text-slate-400">상온 (찌그러진 공)</span>
+                </div>
+
+                <span class="text-2xl font-black text-amber-300">→</span>
+
+                <div id="pingpongExpandedWrap" class="text-center transition-transform duration-500">
+                  <svg viewBox="0 0 120 110" class="w-28 h-24 mx-auto">
+                    <circle cx="60" cy="56" r="36" fill="#78350f" stroke="#fbbf24" stroke-width="3.5" />
+                    <text x="60" y="55" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">동글!</text>
+                    <text x="60" y="72" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">뜨거운 물 🔥</text>
+                  </svg>
+                  <span class="text-xs font-extrabold text-amber-300">온도 상승 (원래대로 펴짐)</span>
+                </div>
+              </div>
+
+              <p class="tv-body text-slate-300">
+                뜨거운 물에 넣으면 탁구공 속 공기의 <strong class="text-amber-300">온도가 높아져 기체 부피가 커지면서</strong> 찌그러진 부분이 펴져요.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SLIDE 5: 마무리 퀴즈 — 물속 공기 방울은 올라갈수록 커질까 작아질까?     -->
+    <!-- ------------------------------------------------------------------- -->
+    <section data-slide="4" class="slide-stage">
+      <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center">
+        <!-- 좌측: 수중 공기 방울 애니메이션 카드 -->
+        <div class="lg:col-span-5 rounded-3xl bg-gradient-to-b from-sky-900/70 via-blue-950/90 to-slate-950 border-2 border-sky-400/50 p-5 sm:p-6 shadow-2xl flex flex-col items-center justify-between gap-3">
+          <div class="w-full flex items-center justify-between text-xs font-black">
+            <span class="text-sky-200">수면 (압력 작음)</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300">수중 관찰</span>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72 rounded-2xl bg-gradient-to-b from-sky-500/20 via-blue-700/25 to-indigo-950/60 border border-sky-400/30 overflow-hidden flex items-center justify-center">
+            <!-- 수면 물결선 -->
+            <div class="absolute top-4 left-0 right-0 border-t-2 border-dashed border-sky-300/60 flex justify-end pr-3">
+              <span class="text-[11px] font-extrabold text-sky-200 -mt-5">🌊 수면 위 (1기압)</span>
+            </div>
+
+            <!-- 깊이 화살표 안내 -->
+            <div class="absolute left-3 top-8 bottom-8 flex flex-col justify-between text-[11px] font-bold text-sky-200/80">
+              <span>압력 ↓</span>
+              <span>↑</span>
+              <span>압력 ↑</span>
+            </div>
+
+            <!-- 올라갈수록 커지는 메인 공기 방울 -->
+            <div class="rising-bubble-main w-20 h-20 rounded-full bg-gradient-to-tr from-sky-400/45 to-white/80 border-2 border-white shadow-lg shadow-sky-300/30 flex items-center justify-center">
+              <span class="text-xs font-black text-slate-950">공기 방울</span>
+            </div>
+
+            <!-- 보조 작은 공기 방울 -->
+            <div class="rising-bubble-sub1 absolute left-1/4 w-9 h-9 rounded-full bg-sky-300/40 border border-white/70"></div>
+            <div class="rising-bubble-sub2 absolute right-1/4 w-11 h-11 rounded-full bg-sky-200/40 border border-white/70"></div>
+          </div>
+
+          <div class="w-full flex items-center justify-between text-xs font-black">
+            <span class="text-indigo-200">깊은 물속 (누르는 수압 큼)</span>
+            <span class="text-sky-300">위로 올라가는 중 ↑</span>
+          </div>
+        </div>
+
+        <!-- 우측: 퀴즈 질문 & 정답 공개 영역 -->
+        <div class="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
+          <div class="rounded-3xl bg-[#0f1d33] border-2 border-slate-700/90 p-6 sm:p-8 shadow-2xl space-y-4">
+            <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-300/15 border border-amber-300/40 text-amber-300 text-xs sm:text-sm font-extrabold">
+              🧠 오늘의 과학 퀴즈
+            </span>
+
+            <h2 class="text-2xl sm:text-4xl font-black text-white leading-snug">
+              물속 공기 방울은 올라갈수록 <span class="text-sky-300">커질까</span> <span class="text-rose-300">작아질까</span>?
+            </h2>
+
+            <p class="text-sm sm:text-lg text-slate-300 font-medium">
+              방금 배운 기체의 성질을 떠올리며 정답을 외쳐 본 뒤 버튼을 눌러 보세요!
+            </p>
+
+            <div class="pt-1">
+              <button
+                id="revealQuizBtn"
+                type="button"
+                class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 font-black text-lg sm:text-2xl shadow-lg shadow-amber-400/20 transition transform active:scale-95 cursor-pointer"
+              >
+                ✨ 정답 공개
+              </button>
+            </div>
+          </div>
+
+          <!-- 정답 공개 패널 -->
+          <div id="quizAnswerPanel" class="answer-panel is-hidden rounded-3xl bg-gradient-to-br from-emerald-950/90 to-[#0f1d33] border-2 border-emerald-400/80 p-6 shadow-2xl space-y-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-3.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm">정답</span>
+              <span class="text-3xl sm:text-5xl font-black text-emerald-300">커져요!</span>
+            </div>
+            <p class="text-sm sm:text-lg text-slate-100 font-semibold leading-relaxed pt-1">
+              수면으로 올라갈수록 물이 누르는 압력(<strong class="text-sky-300">수압</strong>)이 작아져서 공기 방울의 부피가 점점 커져요! <span class="text-amber-300 font-extrabold">(보일 법칙)</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 하단 내비게이션 컨트롤 바                                               -->
+  <!-- ===================================================================== -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/90 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2">
+        <button
+          id="openIntroBtn"
+          type="button"
+          class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/40 text-sky-300 text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>🎬</span>
+          <span>인트로 영상</span>
+        </button>
+
+        <button
+          id="prevSlideBtn"
+          type="button"
+          class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-white text-sm sm:text-base font-bold transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>←</span>
+          <span>이전</span>
+        </button>
+      </div>
+
+      <!-- 슬라이드 인디케이터 도트 -->
+      <div id="slideDots" class="flex items-center gap-2 sm:gap-3" role="tablist" aria-label="슬라이드 이동">
+        <button type="button" data-dot="0" aria-label="1번 슬라이드: 표지" class="w-7 sm:w-8 h-3 sm:h-3.5 rounded-full bg-sky-400 transition-all cursor-pointer"></button>
+        <button type="button" data-dot="1" aria-label="2번 슬라이드: 보일 법칙" class="w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer"></button>
+        <button type="button" data-dot="2" aria-label="3번 슬라이드: 샤를 법칙" class="w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer"></button>
+        <button type="button" data-dot="3" aria-label="4번 슬라이드: 생활 속 예시" class="w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer"></button>
+        <button type="button" data-dot="4" aria-label="5번 슬라이드: 마무리 퀴즈" class="w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer"></button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="fullscreenBtn"
+          type="button"
+          title="전체화면 전환 (F)"
+          aria-label="전체화면 전환"
+          class="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-extrabold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>⛶</span>
+          <span id="fullscreenLabel" class="hidden md:inline">전체화면</span>
+        </button>
+
+        <button
+          id="nextSlideBtn"
+          type="button"
+          class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 disabled:opacity-35 disabled:pointer-events-none text-slate-950 text-sm sm:text-base font-extrabold transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>다음</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      /* ==================================================================
+       * 1. Web Audio API 사이언스 차임 & 기압 변화 효과음
+       * ================================================================== */
+      let audioCtx = null;
+      let isMuted = false;
+
+      function ensureAudio() {
+        if (isMuted) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playScienceTone(freq, duration = 0.55, type = 'sine', peak = 0.1) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      function playPistonSweep(fromFreq, toFreq, duration = 0.45) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(fromFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(toFreq, now + duration);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      /* ==================================================================
+       * 2. 공용 기체 입자 시뮬레이터 생성기
+       * ================================================================== */
+      function createGasParticles(count) {
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          list.push({
+            nx: 0.12 + Math.random() * 0.76,
+            ny: 0.15 + Math.random() * 0.7,
+            vx: Math.cos(angle),
+            vy: Math.sin(angle),
+            r: 4.5 + (i % 3) * 1.1
+          });
+        }
+        return list;
+      }
+
+      function resizeCanvasToDisplaySize(canvas) {
+        if (!canvas) return { w: 0, h: 0 };
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(1, Math.round(rect.width * dpr));
+        const targetH = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        return { w: targetW, h: targetH, dpr };
+      }
+
+      /* ==================================================================
+       * 3. Scene 0: 8초 인트로 모션 그래픽 타임라인 & 챔버 캔버스
+       * ================================================================== */
+      const INTRO_DURATION_MS = 8000;
+      let introElapsedMs = 0;
+      let introPlaying = true;
+      let lastAnimTime = null;
+      let introMilestones = new Set();
+
+      const introOverlay = document.getElementById('introOverlay');
+      const introCanvas = document.getElementById('introChamberCanvas');
+      const introParticles = createGasParticles(28);
+
+      const introBadge = document.getElementById('introBadge');
+      const introTitle1 = document.getElementById('introTitle1');
+      const introTitle2 = document.getElementById('introTitle2');
+      const introDesc = document.getElementById('introDesc');
+      const introStageCard = document.getElementById('introStageCard');
+      const introSceneTag = document.getElementById('introSceneTag');
+      const introTelemetryText = document.getElementById('introTelemetryText');
+      const introCaptionText = document.getElementById('introCaptionText');
+      const chamberStatusPill = document.getElementById('chamberStatusPill');
+      const introMetricP = document.getElementById('introMetricP');
+      const introMetricT = document.getElementById('introMetricT');
+      const introMetricV = document.getElementById('introMetricV');
+
+      const introPlayPauseBtn = document.getElementById('introPlayPauseBtn');
+      const introPlayPauseIcon = document.getElementById('introPlayPauseIcon');
+      const introPlayPauseText = document.getElementById('introPlayPauseText');
+      const introReplayBtn = document.getElementById('introReplayBtn');
+      const introScrubber = document.getElementById('introScrubber');
+      const introElapsedLabel = document.getElementById('introElapsedLabel');
+      const introMuteBtn = document.getElementById('introMuteBtn');
+      const introMuteIcon = document.getElementById('introMuteIcon');
+      const introMuteLabel = document.getElementById('introMuteLabel');
+      const startLessonBtn = document.getElementById('startLessonBtn');
+
+      let introSimState = {
+        volumeRatio: 1.0,
+        speedFactor: 1.0,
+        particleColor: '#38bdf8'
+      };
+
+      function fireMilestoneOnce(key, cb) {
+        if (!introMilestones.has(key)) {
+          introMilestones.add(key);
+          cb();
+        }
+      }
+
+      function updateIntroTimeline(ms, allowAudio) {
+        const t = Math.max(0, Math.min(INTRO_DURATION_MS, ms));
+        introElapsedMs = t;
+        introScrubber.value = Math.round((t / INTRO_DURATION_MS) * 1000);
+        introElapsedLabel.textContent = `${(t / 1000).toFixed(1)}s`;
+
+        // 키네틱 타이포 순차 등장
+        introBadge.classList.toggle('is-visible', t >= 150);
+        introTitle1.classList.toggle('is-visible', t >= 450);
+        introTitle2.classList.toggle('is-visible', t >= 850);
+        introDesc.classList.toggle('is-visible', t >= 1250);
+        introStageCard.classList.toggle('is-visible', t >= 1500);
+
+        if (allowAudio && t >= 450) {
+          fireMilestoneOnce('t_start', () => playScienceTone(523.25, 0.55, 'sine', 0.09));
+        }
+
+        // 구간 1 (0 ~ 2.6s): 기본 기체 입자 운동
+        if (t < 2600) {
+          introSimState.volumeRatio = 1.0;
+          introSimState.speedFactor = 1.0;
+          introSimState.particleColor = '#38bdf8';
+
+          introSceneTag.textContent = '장면 1 · 기체 입자의 운동';
+          introSceneTag.className = 'px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300';
+          introTelemetryText.textContent = '압력 1.0배 · 상온 · 부피 100%';
+          introCaptionText.textContent = '기체 입자들은 용기 속에서 자유롭게 움직이며 사방으로 부딪혀요.';
+          chamberStatusPill.textContent = 'P: 1.0기압 | T: 20°C';
+          introMetricP.textContent = '1.0 배';
+          introMetricT.textContent = '상온 (20°C)';
+          introMetricV.textContent = '100 %';
+        }
+        // 구간 2 (2.6s ~ 5.3s): 보일 법칙 — 피스톤 압축 (압력 2배 → 부피 1/2)
+        else if (t < 5300) {
+          const p = Math.min(1, (t - 2600) / 1100);
+          const vol = 1 - 0.5 * p;
+          introSimState.volumeRatio = vol;
+          introSimState.speedFactor = 1.15;
+          introSimState.particleColor = '#38bdf8';
+
+          if (allowAudio) {
+            fireMilestoneOnce('t_boyle', () => playPistonSweep(480, 260, 0.55));
+          }
+
+          introSceneTag.textContent = '장면 2 · 압력과 부피 (보일 법칙)';
+          introSceneTag.className = 'px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300';
+          introTelemetryText.textContent = '압력 2.0배 ↑ · 부피 1/2 ↓';
+          introCaptionText.textContent = '피스톤으로 누르는 압력이 2배가 되면 부피는 1/2로 줄어들어요!';
+          chamberStatusPill.textContent = 'P: 2.0기압 ↑ | T: 20°C';
+          introMetricP.textContent = '2.0 배 ↑';
+          introMetricT.textContent = '일정 (20°C)';
+          introMetricV.textContent = '50 % ↓';
+        }
+        // 구간 3 (5.3s ~ 8.0s): 샤를 법칙 — 온도 상승 (입자 활발 + 부피 팽창)
+        else {
+          const p = Math.min(1, (t - 5300) / 1100);
+          const vol = 0.5 + 0.5 * p;
+          introSimState.volumeRatio = vol;
+          introSimState.speedFactor = 1.2 + 1.45 * p;
+          introSimState.particleColor = '#fbbf24';
+
+          if (allowAudio) {
+            fireMilestoneOnce('t_charles', () => playPistonSweep(300, 680, 0.6));
+          }
+
+          introSceneTag.textContent = '장면 3 · 온도와 부피 (샤를 법칙)';
+          introSceneTag.className = 'px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300';
+          introTelemetryText.textContent = '온도 상승 ↑ · 부피 팽창 ↑';
+          introCaptionText.textContent = '온도가 높아지면 입자 운동이 활발해져 부피가 크게 늘어나요!';
+          chamberStatusPill.textContent = 'P: 일정 | T: 80°C 🔥';
+          introMetricP.textContent = '일정';
+          introMetricT.textContent = '고온 (80°C) ↑';
+          introMetricV.textContent = '100 % ↑';
+        }
+      }
+
+      function drawIntroChamber(dtSec) {
+        if (introOverlay.classList.contains('is-closed')) return;
+        const { w, h, dpr } = resizeCanvasToDisplaySize(introCanvas);
+        if (!w || !h) return;
+        const ctx = introCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = 28 * dpr;
+        const topMargin = 22 * dpr;
+        const bottomMargin = 20 * dpr;
+        const boxW = w - padX * 2;
+        const maxH = h - topMargin - bottomMargin;
+        const activeH = maxH * introSimState.volumeRatio;
+        const pistonY = h - bottomMargin - activeH;
+
+        // 실린더 외벽
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3 * dpr;
+        ctx.strokeRect(padX, topMargin, boxW, maxH);
+
+        // 기체 영역 배경
+        ctx.fillStyle = introSimState.particleColor === '#fbbf24'
+          ? 'rgba(251, 191, 36, 0.08)'
+          : 'rgba(56, 189, 248, 0.08)';
+        ctx.fillRect(padX, pistonY, boxW, activeH);
+
+        // 피스톤 막대 & 헤드
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(padX + boxW * 0.44, 0, boxW * 0.12, pistonY);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(padX, pistonY - 10 * dpr, boxW, 10 * dpr);
+
+        // 입자 이동 및 렌더링
+        const speedBase = 135 * dpr * introSimState.speedFactor;
+        for (const pt of introParticles) {
+          pt.nx += (pt.vx * speedBase * dtSec) / boxW;
+          pt.ny += (pt.vy * speedBase * dtSec) / Math.max(40, activeH);
+
+          if (pt.nx < 0.06) { pt.nx = 0.06; pt.vx = Math.abs(pt.vx); }
+          if (pt.nx > 0.94) { pt.nx = 0.94; pt.vx = -Math.abs(pt.vx); }
+          if (pt.ny < 0.08) { pt.ny = 0.08; pt.vy = Math.abs(pt.vy); }
+          if (pt.ny > 0.92) { pt.ny = 0.92; pt.vy = -Math.abs(pt.vy); }
+
+          const cx = padX + pt.nx * boxW;
+          const cy = pistonY + pt.ny * activeH;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, pt.r * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = introSimState.particleColor;
+          ctx.fill();
+        }
+      }
+
+      function syncIntroPlayPauseUI() {
+        introPlayPauseIcon.textContent = introPlaying ? '⏸' : '▶';
+        introPlayPauseText.textContent = introPlaying ? '일시정지' : '재생';
+      }
+
+      function openIntroMotion() {
+        introMilestones.clear();
+        introElapsedMs = 0;
+        introPlaying = true;
+        lastAnimTime = null;
+        syncIntroPlayPauseUI();
+        updateIntroTimeline(0, false);
+        introOverlay.classList.remove('is-closed');
+      }
+
+      function closeIntroMotion() {
+        introPlaying = false;
+        syncIntroPlayPauseUI();
+        introOverlay.classList.add('is-closed');
+      }
+
+      introPlayPauseBtn.addEventListener('click', () => {
+        ensureAudio();
+        if (introElapsedMs >= INTRO_DURATION_MS) {
+          openIntroMotion();
+          return;
+        }
+        introPlaying = !introPlaying;
+        lastAnimTime = null;
+        syncIntroPlayPauseUI();
+      });
+
+      introReplayBtn.addEventListener('click', () => {
+        ensureAudio();
+        openIntroMotion();
+      });
+
+      introScrubber.addEventListener('input', () => {
+        introPlaying = false;
+        syncIntroPlayPauseUI();
+        introMilestones.clear();
+        const target = (Number(introScrubber.value) / 1000) * INTRO_DURATION_MS;
+        updateIntroTimeline(target, false);
+      });
+
+      introMuteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        introMuteBtn.setAttribute('aria-pressed', String(isMuted));
+        introMuteIcon.textContent = isMuted ? '🔇' : '🔊';
+        introMuteLabel.textContent = isMuted ? '음소거됨' : '효과음 켜짐';
+        if (!isMuted) ensureAudio();
+      });
+
+      startLessonBtn.addEventListener('click', closeIntroMotion);
+
+      /* ==================================================================
+       * 4. 슬라이드 2 (보일 법칙) & 슬라이드 3 (샤를 법칙) 인터랙티브 시뮬레이터
+       * ================================================================== */
+      let currentSlide = 0;
+      const boyleCanvas = document.getElementById('boyleCanvas');
+      const boyleParticles = createGasParticles(24);
+      let boylePressure = 1; // 1, 2, 4
+      let boyleAnimatedVol = 1.0;
+
+      const boyleBtns = Array.from(document.querySelectorAll('.boyle-btn'));
+      const boyleReadoutBadge = document.getElementById('boyleReadoutBadge');
+      const boyleTables = {
+        1: document.getElementById('boyleTable1'),
+        2: document.getElementById('boyleTable2'),
+        4: document.getElementById('boyleTable4'),
+      };
+
+      function setBoylePressure(p) {
+        boylePressure = p;
+        const volLabel = p === 1 ? 'V = 1 (100%)' : p === 2 ? 'V = 1/2 (50%)' : 'V = 1/4 (25%)';
+        boyleReadoutBadge.textContent = `압력 ${p}배 → 부피 ${volLabel}`;
+
+        boyleBtns.forEach((btn) => {
+          const active = Number(btn.dataset.boyleP) === p;
+          btn.className = active
+            ? 'boyle-btn px-4 py-2.5 rounded-xl bg-sky-400 text-slate-950 font-black text-sm sm:text-base transition cursor-pointer'
+            : 'boyle-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm sm:text-base border border-slate-700 transition cursor-pointer';
+        });
+
+        Object.entries(boyleTables).forEach(([key, el]) => {
+          const active = Number(key) === p;
+          el.className = active
+            ? 'rounded-2xl bg-sky-400/15 border-2 border-sky-400 p-3 transition'
+            : 'rounded-2xl bg-slate-900/80 border border-slate-700 p-3 transition';
+        });
+
+        playPistonSweep(p === 1 ? 320 : 520, p === 4 ? 220 : 380, 0.35);
+      }
+
+      boyleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setBoylePressure(Number(btn.dataset.boyleP)));
+      });
+
+      function drawBoyleCanvas(dtSec) {
+        if (currentSlide !== 1 || !introOverlay.classList.contains('is-closed')) return;
+        const { w, h, dpr } = resizeCanvasToDisplaySize(boyleCanvas);
+        if (!w || !h) return;
+        const ctx = boyleCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const targetVol = 1 / boylePressure;
+        boyleAnimatedVol += (targetVol - boyleAnimatedVol) * Math.min(1, dtSec * 8);
+
+        const padX = 36 * dpr;
+        const topY = 26 * dpr;
+        const botY = h - 22 * dpr;
+        const boxW = w - padX * 2;
+        const maxH = botY - topY;
+        const curH = maxH * boyleAnimatedVol;
+        const pistonY = botY - curH;
+
+        // 실린더 외벽 & 눈금
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3 * dpr;
+        ctx.strokeRect(padX, topY, boxW, maxH);
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
+        ctx.fillRect(padX, pistonY, boxW, curH);
+
+        // 추(압력 무게) 시각화
+        const weightCount = boylePressure;
+        const weightW = 28 * dpr;
+        const weightH = 14 * dpr;
+        for (let i = 0; i < weightCount; i++) {
+          const wx = padX + boxW * 0.5 - ((weightCount * (weightW + 4 * dpr)) / 2) + i * (weightW + 4 * dpr);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(wx, pistonY - 12 * dpr - weightH, weightW, weightH);
+        }
+
+        // 피스톤 헤드
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(padX, pistonY - 10 * dpr, boxW, 10 * dpr);
+
+        const speed = 135 * dpr;
+        for (const pt of boyleParticles) {
+          pt.nx += (pt.vx * speed * dtSec) / boxW;
+          pt.ny += (pt.vy * speed * dtSec) / Math.max(32, curH);
+
+          if (pt.nx < 0.06) { pt.nx = 0.06; pt.vx = Math.abs(pt.vx); }
+          if (pt.nx > 0.94) { pt.nx = 0.94; pt.vx = -Math.abs(pt.vx); }
+          if (pt.ny < 0.1) { pt.ny = 0.1; pt.vy = Math.abs(pt.vy); }
+          if (pt.ny > 0.9) { pt.ny = 0.9; pt.vy = -Math.abs(pt.vy); }
+
+          ctx.beginPath();
+          ctx.arc(padX + pt.nx * boxW, pistonY + pt.ny * curH, pt.r * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+        }
+      }
+
+      // 슬라이드 3: 샤를 법칙 풍선 캔버스
+      const charlesCanvas = document.getElementById('charlesCanvas');
+      const charlesParticles = createGasParticles(22);
+      let charlesTempMode = 'room'; // 'cold' | 'room' | 'hot'
+      let charlesAnimatedRadiusRatio = 0.72;
+
+      const charlesBtns = Array.from(document.querySelectorAll('.charles-btn'));
+      const charlesReadoutBadge = document.getElementById('charlesReadoutBadge');
+      const charlesCards = {
+        cold: document.getElementById('charlesCardCold'),
+        room: document.getElementById('charlesCardRoom'),
+        hot: document.getElementById('charlesCardHot'),
+      };
+
+      function setCharlesTemp(mode) {
+        charlesTempMode = mode;
+        const labels = {
+          cold: '❄️ 차가운 상태 · 입자 느림 (부피 축소)',
+          room: '🌤️ 상온 · 입자 보통 속도',
+          hot: '🔥 뜨거운 상태 · 입자 매우 활발 (부피 팽창)',
+        };
+        charlesReadoutBadge.textContent = labels[mode];
+
+        charlesBtns.forEach((btn) => {
+          const active = btn.dataset.charlesT === mode;
+          btn.className = active
+            ? 'charles-btn px-4 py-2.5 rounded-xl bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition cursor-pointer'
+            : 'charles-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm sm:text-base border border-slate-700 transition cursor-pointer';
+        });
+
+        Object.entries(charlesCards).forEach(([key, el]) => {
+          const active = key === mode;
+          el.className = active
+            ? 'rounded-2xl bg-amber-400/15 border-2 border-amber-300 p-3 transition'
+            : 'rounded-2xl bg-slate-900/80 border border-slate-700 p-3 transition';
+        });
+
+        const toneMap = { cold: 330, room: 440, hot: 620 };
+        playScienceTone(toneMap[mode], 0.4, 'sine', 0.08);
+      }
+
+      charlesBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setCharlesTemp(btn.dataset.charlesT));
+      });
+
+      function drawCharlesCanvas(dtSec) {
+        if (currentSlide !== 2 || !introOverlay.classList.contains('is-closed')) return;
+        const { w, h, dpr } = resizeCanvasToDisplaySize(charlesCanvas);
+        if (!w || !h) return;
+        const ctx = charlesCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const targetRatio = charlesTempMode === 'cold' ? 0.5 : charlesTempMode === 'room' ? 0.72 : 0.94;
+        const speedMult = charlesTempMode === 'cold' ? 0.45 : charlesTempMode === 'room' ? 1.0 : 2.15;
+        const colorHex = charlesTempMode === 'cold' ? '#38bdf8' : charlesTempMode === 'room' ? '#fbbf24' : '#fb7185';
+
+        charlesAnimatedRadiusRatio += (targetRatio - charlesAnimatedRadiusRatio) * Math.min(1, dtSec * 7);
+
+        const cx = w * 0.5;
+        const cy = h * 0.47;
+        const maxR = Math.min(w, h) * 0.41;
+        const r = maxR * charlesAnimatedRadiusRatio;
+
+        // 풍선 매듭 & 외곽선
+        ctx.beginPath();
+        ctx.moveTo(cx - 8 * dpr, cy + r + 10 * dpr);
+        ctx.lineTo(cx + 8 * dpr, cy + r + 10 * dpr);
+        ctx.lineTo(cx, cy + r);
+        ctx.closePath();
+        ctx.fillStyle = colorHex;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = charlesTempMode === 'cold'
+          ? 'rgba(56, 189, 248, 0.14)'
+          : charlesTempMode === 'room'
+          ? 'rgba(251, 191, 36, 0.14)'
+          : 'rgba(251, 113, 133, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 3.5 * dpr;
+        ctx.strokeStyle = colorHex;
+        ctx.stroke();
+
+        // 풍선 내부 기체 입자 운동
+        const speed = 135 * dpr * speedMult;
+        for (const pt of charlesParticles) {
+          // 정규화 좌표(-0.8 ~ 0.8)를 원 내부에 매핑
+          let lx = (pt.nx - 0.5) * 2;
+          let ly = (pt.ny - 0.5) * 2;
+
+          lx += (pt.vx * speed * dtSec) / Math.max(40, r);
+          ly += (pt.vy * speed * dtSec) / Math.max(40, r);
+
+          const dist = Math.hypot(lx, ly);
+          if (dist > 0.84) {
+            const nx = lx / dist;
+            const ny = ly / dist;
+            const dot = pt.vx * nx + pt.vy * ny;
+            pt.vx -= 2 * dot * nx;
+            pt.vy -= 2 * dot * ny;
+            lx = nx * 0.83;
+            ly = ny * 0.83;
+          }
+
+          pt.nx = lx * 0.5 + 0.5;
+          pt.ny = ly * 0.5 + 0.5;
+
+          ctx.beginPath();
+          ctx.arc(cx + lx * r, cy + ly * r, pt.r * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = colorHex;
+          ctx.fill();
+        }
+      }
+
+      /* ==================================================================
+       * 5. 메인 5장 슬라이드 전환, 생활 예시 토글, 퀴즈 정답 공개
+       * ================================================================== */
+      const TOTAL_SLIDES = 5;
+      const slidePanels = Array.from(document.querySelectorAll('.slide-stage'));
+      const slideDots = Array.from(document.querySelectorAll('#slideDots button'));
+      const prevSlideBtn = document.getElementById('prevSlideBtn');
+      const nextSlideBtn = document.getElementById('nextSlideBtn');
+      const slideCounterText = document.getElementById('slideCounterText');
+      const topProgressBar = document.getElementById('topProgressBar');
+
+      function goToSlide(idx) {
+        if (idx < 0 || idx >= TOTAL_SLIDES) return;
+        currentSlide = idx;
+
+        slidePanels.forEach((panel, i) => {
+          panel.classList.remove('is-active', 'is-prev');
+          if (i === currentSlide) {
+            panel.classList.add('is-active');
+          } else if (i < currentSlide) {
+            panel.classList.add('is-prev');
+          }
+        });
+
+        slideDots.forEach((dot, i) => {
+          if (i === currentSlide) {
+            dot.className = 'w-7 sm:w-8 h-3 sm:h-3.5 rounded-full bg-sky-400 transition-all cursor-pointer';
+          } else {
+            dot.className = 'w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all cursor-pointer';
+          }
+        });
+
+        slideCounterText.textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+        topProgressBar.style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+        prevSlideBtn.disabled = currentSlide === 0;
+        nextSlideBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
+      }
+
+      prevSlideBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+      nextSlideBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      slideDots.forEach((dot) => {
+        dot.addEventListener('click', () => goToSlide(Number(dot.dataset.dot)));
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((card) => {
+        card.addEventListener('click', () => goToSlide(Number(btnJump(card))));
+      });
+
+      function btnJump(el) {
+        return el.getAttribute('data-jump');
+      }
+
+      document.getElementById('openIntroBtn').addEventListener('click', () => {
+        ensureAudio();
+        openIntroMotion();
+      });
+
+      // 슬라이드 4: 생활 속 예시 강조 애니메이션
+      const toggleLifeSimBtn = document.getElementById('toggleLifeSimBtn');
+      const snackExpandedWrap = document.getElementById('snackExpandedWrap');
+      const pingpongExpandedWrap = document.getElementById('pingpongExpandedWrap');
+      let lifeHighlighted = false;
+
+      toggleLifeSimBtn.addEventListener('click', () => {
+        lifeHighlighted = !lifeHighlighted;
+        snackExpandedWrap.classList.toggle('scale-110', lifeHighlighted);
+        pingpongExpandedWrap.classList.toggle('scale-110', lifeHighlighted);
+        playScienceTone(lifeHighlighted ? 587.33 : 440, 0.35, 'sine', 0.08);
+      });
+
+      // 슬라이드 5: 퀴즈 정답 공개
+      const revealQuizBtn = document.getElementById('revealQuizBtn');
+      const quizAnswerPanel = document.getElementById('quizAnswerPanel');
+      let quizRevealed = false;
+
+      function setQuizAnswerVisible(visible) {
+        quizRevealed = visible;
+        quizAnswerPanel.classList.toggle('is-hidden', !quizRevealed);
+        quizAnswerPanel.classList.toggle('is-shown', quizRevealed);
+        revealQuizBtn.textContent = quizRevealed ? '🙈 정답 숨기기' : '✨ 정답 공개';
+        if (quizRevealed) {
+          playScienceTone(523.25, 0.45, 'sine', 0.1);
+          setTimeout(() => playScienceTone(659.25, 0.45, 'sine', 0.1), 110);
+          setTimeout(() => playScienceTone(783.99, 0.65, 'sine', 0.12), 220);
+        }
+      }
+
+      revealQuizBtn.addEventListener('click', () => setQuizAnswerVisible(!quizRevealed));
+
+      // 전체화면 전환
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const fullscreenLabel = document.getElementById('fullscreenLabel');
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', () => {
+        fullscreenLabel.textContent = document.fullscreenElement ? '창 모드' : '전체화면';
+      });
+
+      // 키보드 단축키
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        if (!introOverlay.classList.contains('is-closed')) {
+          if (e.key === 'Escape' || e.key === 'Enter') {
+            e.preventDefault();
+            closeIntroMotion();
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            introPlayPauseBtn.click();
+          } else if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          if (currentSlide < TOTAL_SLIDES - 1) {
+            goToSlide(currentSlide + 1);
+          } else if (!quizRevealed) {
+            setQuizAnswerVisible(true);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (currentSlide > 0) goToSlide(currentSlide - 1);
+        } else if (e.key === 'Enter' && currentSlide === TOTAL_SLIDES - 1) {
+          e.preventDefault();
+          setQuizAnswerVisible(!quizRevealed);
+        } else if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      // 통합 애니메이션 루프
+      function masterLoop(now) {
+        if (lastAnimTime === null) lastAnimTime = now;
+        const dtMs = Math.min(50, now - lastAnimTime);
+        const dtSec = dtMs / 1000;
+        lastAnimTime = now;
+
+        if (introPlaying && !introOverlay.classList.contains('is-closed')) {
+          const nextMs = introElapsedMs + dtMs;
+          if (nextMs >= INTRO_DURATION_MS) {
+            updateIntroTimeline(INTRO_DURATION_MS, true);
+            introPlaying = false;
+            syncIntroPlayPauseUI();
+          } else {
+            updateIntroTimeline(nextMs, true);
+          }
+        }
+
+        drawIntroChamber(dtSec);
+        drawBoyleCanvas(dtSec);
+        drawCharlesCanvas(dtSec);
+
+        requestAnimationFrame(masterLoop);
+      }
+
+      goToSlide(0);
+      openIntroMotion();
+      requestAnimationFrame(masterLoop);
+    })();
+  </script>
+</body>
+</html>
