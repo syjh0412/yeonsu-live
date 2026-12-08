@@ -1,11 +1,11 @@
 /* 실시간 연동 층 (무대 1920x1080 안에 들어감, lv- 로 시작) */
 .lv-hidden{display:none!important}
-.lv-num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--light);display:grid;place-items:center;font:400 30px Jua}
-.lv-num.host{background:var(--tomato);color:#fff;font:900 18px "Noto Sans KR"}
+.lv-num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--light);display:grid;place-items:center;font:var(--hw) 30px var(--head)}
+.lv-num.host{background:var(--tomato);color:#fff;font:900 18px var(--font)}
 .lv-who{line-height:1.25;min-width:0;max-width:430px;cursor:pointer}
 .lv-who small{display:block;font-size:18px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-who b{display:block;font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv-b{font:900 21px "Noto Sans KR";border:2px solid #d8ccb4;border-radius:14px;padding:9px 16px;cursor:pointer;background:#fff;color:var(--ink);white-space:nowrap;box-shadow:0 10px 24px -14px rgba(29,35,64,.35)}
+.lv-b{font:900 21px var(--font);border:2px solid #d8ccb4;border-radius:14px;padding:9px 16px;cursor:pointer;background:#fff;color:var(--ink);white-space:nowrap;box-shadow:0 10px 24px -14px rgba(29,35,64,.35)}
 .lv-b:active{transform:translateY(3px);box-shadow:none}
 .lv-b.y{background:var(--light)}
 .lv-b.r{background:var(--tomato);color:#fff}
@@ -20,13 +20,13 @@
 .lv-card h2{margin:0 0 8px}
 .lv-note{font-size:24px;color:var(--soft);margin:0;line-height:1.5}
 .lv-seats{display:grid;grid-template-columns:repeat(10,1fr);gap:10px;margin:24px 0}
-.lv-seat{aspect-ratio:1;border:2px solid #d8ccb4;background:#fff;color:var(--ink);border-radius:14px;font:400 32px Jua;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;box-shadow:0 10px 24px -14px rgba(29,35,64,.35)}
-.lv-seat small{font:400 13px "Noto Sans KR";color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-seat{aspect-ratio:1;border:2px solid #d8ccb4;background:#fff;color:var(--ink);border-radius:14px;font:var(--hw) 32px var(--head);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;box-shadow:0 10px 24px -14px rgba(29,35,64,.35)}
+.lv-seat small{font:400 13px var(--font);color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv-seat.taken{background:#e8e1d2;border-color:#b9ab90;color:#a89c84;box-shadow:none;cursor:not-allowed}
 .lv-seat.pick{background:var(--tomato);color:#fff}
 .lv-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.lv-card input{flex:1;font:28px "Noto Sans KR";padding:14px 18px;border:2px solid #d8ccb4;border-radius:14px;background:#fff;color:var(--ink)}
-.lv-card select{font:24px "Noto Sans KR";padding:10px;border:2px solid #d8ccb4;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.lv-card input{flex:1;font:28px var(--font);padding:14px 18px;border:2px solid #d8ccb4;border-radius:14px;background:#fff;color:var(--ink)}
+.lv-card select{font:24px var(--font);padding:10px;border:2px solid #d8ccb4;border-radius:12px;background:#fff;color:var(--ink);width:100%}
 
 /* 내 진행 */
 .lv-steps{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -48,7 +48,7 @@
 
 /* 이해도 체크 */
 .lv-ans{display:flex;flex-direction:column;gap:16px;margin-top:26px}
-.lv-ans button{font:400 44px Jua;padding:22px;border-radius:20px;border:4px solid transparent;cursor:pointer}
+.lv-ans button{font:var(--hw) 44px var(--head);padding:22px;border-radius:20px;border:4px solid transparent;cursor:pointer}
 .a-done{background:#d8efe1;color:#16793f}
 .a-doing{background:#fff1c4;color:#8a6400}
 .a-lost{background:#fde0da;color:#c23434}
@@ -56,7 +56,7 @@
 
 /* 따라가기 알림 */
 .lv-follow{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;z-index:30;background:var(--sky);color:#fff;font-size:24px;font-weight:900;border-radius:99px;padding:12px 14px 12px 26px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.lv-follow button{font:900 22px "Noto Sans KR";border:0;border-radius:99px;background:#fff;color:var(--ink);padding:8px 18px;cursor:pointer}
+.lv-follow button{font:900 22px var(--font);border:0;border-radius:99px;background:#fff;color:var(--ink);padding:8px 18px;cursor:pointer}
 
 /* 현황판 */
 .lv-dash{position:absolute;left:0;right:0;top:92px;bottom:0;z-index:50;background:var(--wall);padding:30px 40px;overflow:auto}
@@ -64,16 +64,16 @@
 .lv-dhead h2{margin:0;font-size:58px}
 .lv-dgrid{display:grid;grid-template-columns:1fr 470px;gap:24px}
 .lv-panel{background:#fff;border:2px solid #d8ccb4;border-radius:22px;padding:20px 22px}
-.lv-panel h3{margin:0 0 12px;font:400 30px Jua}
+.lv-panel h3{margin:0 0 12px;font:var(--hw) 30px var(--head)}
 .lv-tally{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
 .lv-tally div{border-radius:16px;padding:14px 6px;font-size:22px;font-weight:900}
-.lv-tally b{display:block;font:400 64px Jua;line-height:1.1}
+.lv-tally b{display:block;font:var(--hw) 64px var(--head);line-height:1.1}
 .t-none{background:#efe6d4;color:var(--soft)}
 .lv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .lv-sc{border:2px solid #d8ccb4;border-radius:16px;padding:10px 12px;min-height:118px;position:relative;cursor:pointer;background:#fff}
 .lv-sc.empty{border:3px dashed #cbbfa8;color:#b3a68d;cursor:default;background:none}
 .lv-sc.off{opacity:.45}
-.lv-sc .n{font:400 34px Jua}
+.lv-sc .n{font:var(--hw) 34px var(--head)}
 .lv-sc .nm{font-size:19px;color:var(--soft);margin-left:6px}
 .lv-sc .st{font-size:18px;line-height:1.3;margin-top:2px}
 .lv-sc .pb{height:8px;border-radius:99px;background:#efe6d4;margin-top:8px;overflow:hidden}
@@ -91,28 +91,28 @@
 .lv-qr #lvQr{background:#fff;padding:6px;flex:none}
 .lv-qr .u{font-size:22px;font-weight:900;word-break:break-all}
 .lv-presets{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-.lv-presets button{font:700 21px "Noto Sans KR";border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer}
+.lv-presets button{font:700 21px var(--font);border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer}
 .lv-menu{position:absolute;z-index:90;background:#fff;border:2px solid #d8ccb4;border-radius:16px;padding:8px;display:flex;flex-direction:column;min-width:240px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
-.lv-menu button{font:700 22px "Noto Sans KR";background:none;border:0;color:var(--ink);text-align:left;padding:12px 16px;border-radius:10px;cursor:pointer}
+.lv-menu button{font:700 22px var(--font);background:none;border:0;color:var(--ink);text-align:left;padding:12px 16px;border-radius:10px;cursor:pointer}
 .lv-menu button:hover{background:#f3efe6}
-.lv-err{position:fixed;left:0;right:0;top:0;z-index:99;background:#d64545;color:#fff;padding:10px 16px;font:700 16px "Noto Sans KR";text-align:center;cursor:pointer}
+.lv-err{position:fixed;left:0;right:0;top:0;z-index:99;background:#d64545;color:#fff;padding:10px 16px;font:700 16px var(--font);text-align:center;cursor:pointer}
 .lv-switch{align-self:center;font-size:17px;font-weight:700;padding:6px 14px;border-radius:99px;color:#fff;text-decoration:none;background:#2b3360;border:2px solid #4a5590}
 .lv-switch:hover{background:#3a4480}
 .lv-switch.host{opacity:1;background:#2b3360;font-weight:700;padding:6px 14px}
 /* 도장·등급 */
 .lv-stamp{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(29,35,64,.35);pointer-events:none}
-.lv-stamp .ink{width:340px;height:340px;border-radius:50%;border:14px solid #e03a2f;color:#e03a2f;display:flex;align-items:center;justify-content:center;font:400 64px/1.1 Jua;text-align:center;background:rgba(255,255,255,.9);transform:rotate(-12deg);box-shadow:0 0 0 6px rgba(255,255,255,.9)}
+.lv-stamp .ink{width:340px;height:340px;border-radius:50%;border:14px solid #e03a2f;color:#e03a2f;display:flex;align-items:center;justify-content:center;font:var(--hw) 64px/1.1 var(--head);text-align:center;background:rgba(255,255,255,.9);transform:rotate(-12deg);box-shadow:0 0 0 6px rgba(255,255,255,.9)}
 .lv-stamp.go .ink{animation:lvStampIn .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes lvStampIn{0%{transform:rotate(-12deg) scale(2.6);opacity:0}60%{opacity:1}100%{transform:rotate(-12deg) scale(1)}}
-.lv-stamp p{margin:18px 0 0;background:#fff;border-radius:99px;padding:10px 28px;font:400 36px Jua;color:var(--ink)}
+.lv-stamp p{margin:18px 0 0;background:#fff;border-radius:99px;padding:10px 28px;font:var(--hw) 36px var(--head);color:var(--ink)}
 .lv-stamp p.rk{font-size:30px;background:var(--light)}
 .lv-fx{position:fixed;inset:0;pointer-events:none;z-index:9999}
 .lv-board{background:#fff8dc;border:2px solid #d8ccb4;border-radius:18px;padding:14px 18px;margin:10px 0 14px}
-.lv-board .rk{font:400 30px Jua;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.lv-board .rk span{font:500 18px "Noto Sans KR";color:var(--soft)}
+.lv-board .rk{font:var(--hw) 30px var(--head);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lv-board .rk span{font:500 18px var(--font);color:var(--soft)}
 .lv-board .st{display:grid;grid-template-columns:repeat(19,1fr);gap:6px;margin-top:10px}
-.lv-board .st i{aspect-ratio:1;border-radius:50%;border:2px dashed #c9b99a;display:flex;align-items:center;justify-content:center;font:700 14px "Noto Sans KR";color:#b9ab90;font-style:normal}
-.lv-board .st i.on{border:3px solid #e03a2f;color:#e03a2f;background:#fff;font:400 18px Jua;transform:rotate(-12deg)}
+.lv-board .st i{aspect-ratio:1;border-radius:50%;border:2px dashed #c9b99a;display:flex;align-items:center;justify-content:center;font:700 14px var(--font);color:#b9ab90;font-style:normal}
+.lv-board .st i.on{border:3px solid #e03a2f;color:#e03a2f;background:#fff;font:var(--hw) 18px var(--head);transform:rotate(-12deg)}
 .lv-sc .rk{float:right;font-size:20px}
 
 /* 켜고 끄는 버튼: 켜짐 = 초록(또는 빨강) 불 + 상태 + 누르면 할 일 */
@@ -121,7 +121,7 @@
 .lv-tg.warn{background:#ffe1da;color:#8a1f10;border-color:#e03a2f;box-shadow:0 4px 0 #e03a2f}
 .lv-tg i{width:14px;height:14px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 4px rgba(31,157,85,.25);animation:lvblink 1.4s infinite;flex:none}
 .lv-tg.warn i{background:#e03a2f;box-shadow:0 0 0 4px rgba(224,58,47,.25)}
-.lv-tg small{display:block;font:700 13px "Noto Sans KR";opacity:.75;margin-left:2px}
+.lv-tg small{display:block;font:700 13px var(--font);opacity:.75;margin-left:2px}
 .lv-tg:not(.on):not(.warn) small{display:none}
 @keyframes lvblink{50%{opacity:.35}}
 @media (prefers-reduced-motion: reduce){.lv-tg i{animation:none}}
