@@ -486,6 +486,7 @@ function hostUI(){
 }
 
 function hostStart(){
+  boardInit();
   $('lvLogin').classList.add('lv-hidden'); $('lvLoginTip').classList.add('lv-hidden'); $('lvHCtl').classList.remove('lv-hidden');
   const url = location.origin + location.pathname;
   $('lvUrl').textContent = url.replace(/^https?:\/\//, '');
@@ -658,6 +659,60 @@ function seatMenu(e, n, s){
   setTimeout(() => document.addEventListener('click', function f(ev){ if (!m.contains(ev.target)){ m.remove(); document.removeEventListener('click', f); } }), 0);
 }
 
+/* ---------------- 반가워요 낙서판 (모두 함께 그리기) ----------------
+   training/{ROOM}/board/{uid}/{id} = {c 색, w 굵기, p "x,y x,y …" 또는 e 스티커, x, y, at}
+   내 것만 쓰고 지울 수 있고, 강사는 모두 지울 수 있어요. */
+function boardInit(){
+  const cv = $('wbCv'); if (!cv || boardInit.done) return; boardInit.done = true;
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const COLS = ['#1d2340', '#e53935', '#1e63d6', '#1f9d55', '#f59e0b', '#a855f7'], SIZES = [4, 9, 18], EMO = ['👋', '😊', '❤️', '⭐', '🎉', '👍'];
+  let col = COLS[0], size = SIZES[1], emo = null, board = {}, drawing = null, mine = [];
+  $('wbCols').innerHTML = COLS.map((c, i) => `<i data-c="${c}" style="background:${c}"${i ? '' : ' class="on"'}></i>`).join('');
+  $('wbSizes').innerHTML = SIZES.map((w, i) => `<i data-w="${w}"${i === 1 ? ' class="on"' : ''}><b style="width:${w + 4}px;height:${w + 4}px"></b></i>`).join('');
+  $('wbEmo').innerHTML = EMO.map(e => `<button data-e="${e}" title="눌러서 붙이기">${e}</button>`).join('');
+  const pick = (box, el) => box.querySelectorAll('i,button').forEach(b => b.classList.toggle('on', b === el));
+  $('wbCols').onclick = e => { const i = e.target.closest('[data-c]'); if (!i) return; col = i.dataset.c; emo = null; pick($('wbCols'), i); pick($('wbEmo'), null); };
+  $('wbSizes').onclick = e => { const i = e.target.closest('[data-w]'); if (!i) return; size = +i.dataset.w; pick($('wbSizes'), i); };
+  $('wbEmo').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; emo = emo === b.dataset.e ? null : b.dataset.e; pick($('wbEmo'), emo ? b : null); };
+  if (isHost){ const b = document.createElement('button'); b.className = 'pill w'; b.id = 'wbClear'; b.textContent = '🧹 모두 지우기';
+    b.onclick = () => { if (confirm('낙서판을 모두 지울까요?')) store.remove('board'); }; $('wbBar').appendChild(b); }
+
+  function stroke(o){
+    if (o.e){ x.font = (o.s || 64) + 'px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(o.e, o.x, o.y); return; }
+    const pts = String(o.p || '').split(' ').map(t => t.split(',').map(Number)).filter(a => a.length === 2 && !isNaN(a[0]));
+    if (!pts.length) return;
+    x.strokeStyle = o.c || '#1d2340'; x.fillStyle = o.c || '#1d2340'; x.lineWidth = o.w || 6; x.lineCap = x.lineJoin = 'round';
+    if (pts.length === 1){ x.beginPath(); x.arc(pts[0][0], pts[0][1], (o.w || 6) / 2, 0, 7); x.fill(); return; }
+    x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
+  }
+  function redraw(){
+    x.clearRect(0, 0, W, H);
+    const all = []; Object.values(board || {}).forEach(u => Object.values(u || {}).forEach(o => o && all.push(o)));
+    all.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(stroke);
+    if (drawing) stroke(drawing);
+    const people = Object.keys(board || {}).length; $('wbN').textContent = people ? `✍️ ${people}명이 인사했어요` : '';
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W), Math.round((e.clientY - r.top) / r.height * H)]; };
+  const uid = () => store.uid || 'host';
+  const push = o => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); mine.push(id); store.set(`board/${uid()}/${id}`, o); };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); const [px, py] = pos(e);
+    if (emo){ push({e: emo, x: px, y: py, s: 64, at: Date.now()}); return; }
+    drawing = {c: col, w: size, p: px + ',' + py, at: Date.now()}; cv.setPointerCapture(e.pointerId); redraw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drawing) return; const [px, py] = pos(e);
+    if (drawing.p.length > 5800) return;
+    const last = drawing.p.slice(drawing.p.lastIndexOf(' ') + 1).split(',').map(Number);
+    if (Math.abs(last[0] - px) + Math.abs(last[1] - py) < 3) return;
+    drawing.p += ' ' + px + ',' + py; stroke({...drawing, p: last.join(',') + ' ' + px + ',' + py});
+  });
+  const end = () => { if (!drawing) return; const d = drawing; drawing = null; push(d); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  $('wbUndo').onclick = () => { const id = mine.pop(); if (id) store.remove(`board/${uid()}/${id}`); };
+  store.on('board', v => { board = v || {}; const m = board[uid()]; mine = m ? Object.keys(m).sort((a, b) => (m[a].at || 0) - (m[b].at || 0)) : []; redraw(); });
+}
+
 async function hostBoot(){
   hostUI();
   if (store.mode === 'demo' || await store.isTeacher()){ hostStart(); return; }
@@ -679,6 +734,6 @@ async function hostBoot(){
     else { store.startAnon(); await store.ready; }
   }
   if (isHost){ await hostBoot(); }
-  else { participant(); galleryInit(); }
+  else { participant(); galleryInit(); boardInit(); }
 })();
 })();
