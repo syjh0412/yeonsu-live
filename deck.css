@@ -530,3 +530,25 @@ h2{font-size:66px}
 .air p{grid-column:1/-1;margin:0;font-size:25px;line-height:1.4}
 .aiw{margin-top:auto;padding-top:14px;border-top:1.5px solid #f0e9dc;font-size:23px;font-weight:700;color:var(--ink)}
 #stage .spare span{white-space:nowrap;text-wrap:nowrap;min-width:max-content}
+
+/* ===== 판서 도구 (pen.js, 강사 화면) ===== */
+#penCv,#penLz{position:fixed;inset:0;z-index:900;pointer-events:none}
+#penLz{z-index:901}
+body[data-pen="pen"] #penCv,body[data-pen="hl"] #penCv,body[data-pen="laser"] #penCv,body[data-pen="spot"] #penCv,body[data-pen="zoom"] #penCv{pointer-events:auto}
+body[data-pen="pen"] #penCv{cursor:crosshair}
+body[data-pen="hl"] #penCv{cursor:text}
+body[data-pen="laser"] #penCv,body[data-pen="spot"] #penCv{cursor:none}
+body[data-pen="zoom"] #penCv{cursor:zoom-in}
+#penSpot{display:none;position:fixed;inset:0;z-index:899;pointer-events:none;--x:50%;--y:50%;background:radial-gradient(circle 190px at var(--x) var(--y),transparent 0 96%,rgba(10,14,30,.72) 100%)}
+#penBar{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:1000;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--font)}
+#penBar button{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;padding:8px 0 6px;border-radius:14px;border:1.5px solid #d8ccb4;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 8px 20px -12px rgba(29,35,64,.4)}
+#penBar button small{font-size:12px;font-weight:700;color:var(--soft)}
+#penBar button.on{background:var(--ink);border-color:var(--ink)}
+#penBar button.on small{color:#fff}
+#penBar .pb-main{opacity:.55}
+#penBar .pb-main:hover,#penBar .pb-main.on{opacity:1}
+#penBar .pb-tools{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:20px;background:rgba(255,255,255,.85);border:1.5px solid #d8ccb4}
+#penBar .pb-tools.hidden{display:none}
+#penBar .pb-cols{display:flex;justify-content:center;gap:6px;padding:4px 0}
+#penBar .pb-cols i{width:16px;height:16px;border-radius:50%;cursor:pointer;outline:2px solid transparent;outline-offset:2px}
+#penBar .pb-cols i.on{outline-color:var(--ink)}
