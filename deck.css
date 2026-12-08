@@ -491,3 +491,14 @@ a.pill{text-decoration:none}
 
 /* 글씨체: 제목 도현체(굵기 하나뿐이라 400) + 본문 Pretendard */
 h1,h2{font-weight:var(--hw);letter-spacing:-.01em}
+
+/* ===== 햇살 게시판(2026-12-08): 장 성격마다 면 색. 노랑=알아보기(00·01·02·09), 하늘=따라 하기(03·04·05), 민트=내 수업 만들기(06·07·08) ===== */
+#stage{--tone:#fff3c9;--tone2:#f6dc8a}
+#stage[data-tone="sky"]{--tone:#e2efff;--tone2:#a9c8f2}
+#stage[data-tone="mint"]{--tone:#dff4e8;--tone2:#9fd6b4}
+.slide{z-index:0}
+.slide::before{content:"";position:absolute;inset:22px 46px -6px;border-radius:36px;background:var(--tone);box-shadow:inset 0 0 0 2px var(--tone2);z-index:-1;pointer-events:none}
+.kick{color:var(--ink);opacity:.7}
+.chip.on{background:var(--tone)}
+/* 카드는 더 둥글게 */
+.plan div,.loop .lp,.ais .col,.ticket span,.order,.spare{border-radius:24px}

@@ -8,6 +8,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------------- 내용 ---------------- */
+const TONE = ['sun','sun','sun','sky','sky','sky','mint','mint','mint','sun']; // 면 색: 노랑=알아보기, 하늘=따라 하기, 민트=내 수업 만들기
 const CH = [['00','입장'],['01','체험'],['02','기초'],['03','첫 웹앱'],['04','덧칠'],['05','전시'],['06','라이브 슬라이드'],['07','답 우체통'],['08','서로 풀기'],['09','마무리']];
 const MAGIC = 'HTML 파일 하나로 만들어 줘.';
 const magic = t => t.includes('웹앱을 만들어 줘') ? t.replace('웹앱을 만들어 줘', '웹앱을 HTML 파일 하나로 만들어 줘') : t + ' ' + MAGIC;
@@ -330,7 +331,8 @@ let cur = 0, here = null; const listeners = [];
 function render(){
   slides.forEach((s, j) => s.classList.toggle('on', j === cur));
   const cmpOn = slides[cur].id === 'aiCompare'; if (cmpOn !== !!$('cmpGal').firstChild) cmpShow(cmpOn);
-  const ch = +slides[cur].dataset.ch, hereCh = here == null ? -1 : +slides[here].dataset.ch;
+  const ch = +slides[cur].dataset.ch; $('stage').dataset.tone = TONE[ch] || 'sun';
+  const hereCh = here == null ? -1 : +slides[here].dataset.ch;
   $('chips').innerHTML = CH.map((c, j) => `<button class="chip${j === ch ? ' on' : ''}${j === hereCh && here !== cur ? ' here' : ''}" data-chip="${j}"><b>${c[0]}</b>${c[1]}</button>`).join('');
   $('dots').innerHTML = slides.map((s, j) => `<i data-dot="${j}" class="${j === cur ? 'on' : ''}${j === here && here !== cur ? ' here' : ''}" title="${j + 1}장"></i>`).join('');
   $('metaline').innerHTML = slides[cur].dataset.meta || '';
