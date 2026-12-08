@@ -183,14 +183,14 @@ const LIB = [
 ];
 const SUBJ = [0, 2, 4, 5, 6, 8]; // 06 장에 보여 줄 교과 주문서
 const ERR = [
-  ['AI가 React나 여러 파일로 만들었어요','"HTML 파일 하나로, 전체 코드를 다시 줘." (05 걸기 전 점검표와 같은 말)'],
+  ['AI가 React나 여러 파일로 만들었어요','"HTML 파일 하나로, 전체 코드를 다시 줘."'],
   ['시트: 제출해도 시트에 안 쌓여요','가장 흔한 원인: 배포 → 배포 관리에서 액세스 권한이 "모든 사용자"인지 확인("Google 계정이 있는 모든 사용자"는 안 돼요). 그다음 주소 끝이 /exec인지, 학교 계정이면 개인 구글 계정으로.'],
   ['시트: "확인되지 않은 앱" 경고가 떠요','코드와 요청하는 권한을 확인한 뒤 고급 → (프로젝트)(으)로 이동 → 허용.'],
   ['시트: ▶ 실행을 눌렀더니 postData 오류가 나요','정상이에요. 이 코드는 앱이 편지를 보낼 때만 일해요. ▶ 실행 말고, 배포한 뒤 앱에서 직접 내 보면 시트에 쌓여요.'],
   ['시트: 코드를 고쳤는데 그대로예요','배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포. "새 배포"를 누르면 주소가 바뀌어요.'],
   ['코드가 중간에 끊겼어요','"이어서 계속 써 줘." 그래도 끊기면 "생략 없이 전체 코드를 다시 줘."'],
   ['버튼을 눌러도 아무 일이 없어요',"\"'뽑기' 버튼을 눌러도 아무 변화가 없어. 고쳐 줘.\" 빨간 오류 문구가 있으면 그대로 붙여 넣기."],
-  ['화면이 하얗게만 나와요','"미리보기가 하얗게 나와. index.html 하나로 다시 만들어 줘."'],
+  ['화면이 하얗게만 나와요','"HTML 파일 하나로, 전체 코드를 다시 줘." (파일이 여러 개이거나 React·import가 있거나 끝이 </html>이 아니면 하얗게 나와요)'],
   ['저장한 파일의 한글이 깨져요','메모장 저장 때 인코딩을 UTF-8로. 그래도 깨지면 "meta charset UTF-8을 넣어 줘."'],
   ['저장한 index.html이 어디 있는지 모르겠어요','무료 검색 프로그램 Everything(voidtools.com, 윈도우)에 index.html을 치면 컴퓨터 전체에서 1초 만에 찾아요. 바로가기(.lnk)가 너무 많이 뜨면: Ctrl+P → Indexes > Exclude → 맨 아래 Exclude files 칸에 *.lnk → OK (여러 개는 *.lnk;*.tmp). 이번 검색에서만 빼려면 검색어 뒤에 !*.lnk. 메뉴 줄이 안 보이면 Alt.'],
   ['교과서·학습지 PDF가 커서 AI에 안 올라가요','PDF 용량 줄이기 웹 도구(sciencej1.cafe24.com/html5/pdf/kjspdf.html)에서 줄인 뒤 다시 넣어요. 필요한 쪽만 남기면 더 가벼워지고 AI도 더 정확해요. 학생 개인정보가 든 파일은 넣지 않아요.'],
@@ -227,7 +227,7 @@ $('demoWall').innerHTML = DEMOS.map((d, i) => d[3]
   ? `<button data-demo="${i}"><div class="frame live"><iframe src="${d[3]}" tabindex="-1" loading="lazy" title="${esc(d[1])}"></iframe><span class="go">▶ 크게 열기</span></div><q class="say">🗣️ ${esc(d[2])}</q><b>${esc(d[1])}</b></button>`
   : `<a href="${d[0]}" target="_blank" rel="noopener"><div class="frame gq"><small>🗣️ 내가 한 말</small><q>${esc(d[2])}</q><em>무료 Gemini · 한 줄</em><span class="go">▶ 눌러 보기</span></div><b>${esc(d[1])}</b></a>`).join('');
 $('metaMap').innerHTML = MAP.map(m => `<div class="m"><div class="frame">${m[0]}</div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('');
-$('fixTxt').textContent = FIX;
+if ($('fixTxt')) $('fixTxt').textContent = FIX;
 $('exitTxt').textContent = EXIT; $('exit2Txt').textContent = EXIT2;
 $('homeTxt').textContent = HOME;
 $('qshowTxt').textContent = QSHOW;
