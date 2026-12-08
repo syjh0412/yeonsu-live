@@ -568,3 +568,8 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .wbe button.on{border-color:var(--ink);background:#fff6d6}
 .wbn{margin-left:auto;font-size:22px;color:var(--soft)}
 #wbClear{font-size:22px}
+
+/* 방탈출 보너스 장: 예시 액자를 크게 */
+.look2.escl{grid-template-columns:640px 1fr}
+.shot.live.esc{height:auto;aspect-ratio:16/9}
+.shot.live.esc iframe{width:100%;height:100%;transform:none}
