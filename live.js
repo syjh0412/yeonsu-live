@@ -455,7 +455,7 @@ function hostUI(){
     <div class="lv-presets" id="lvCkPre"></div>
     <div class="lv-row"><input id="lvCkQ" placeholder="질문"><button class="lv-b y" id="lvCkSend">보내기</button></div>
     <div id="lvCkLive" class="lv-hidden" style="margin-top:24px">
-      <h3 id="lvCkLiveQ" style="font:400 32px Jua;margin:0 0 12px"></h3>
+      <h3 id="lvCkLiveQ" style="font:800 32px var(--head);margin:0 0 12px"></h3>
       <div class="lv-tally" id="lvTally1"></div>
       <button class="lv-b r" id="lvCkClose" style="margin-top:16px;width:100%">참가자 화면에서 질문 닫기</button>
     </div>
