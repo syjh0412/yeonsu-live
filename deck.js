@@ -14,6 +14,8 @@ const MAGIC = 'HTML 파일 하나로 만들어 줘.';
 const magic = t => t.includes('웹앱을 만들어 줘') ? t.replace('웹앱을 만들어 줘', '웹앱을 HTML 파일 하나로 만들어 줘') : t + ' ' + MAGIC;
 const FIRST = '30명 중에서 학생 번호 하나를 무작위로 뽑는 웹앱을 HTML 파일 하나로 만들어 줘.';
 const FIX = 'HTML 파일 하나로, 전체 코드를 다시 줘.';
+const ESC = '(과목) (단원) 내용으로 문제 5개를 풀어야 탈출하는 방탈출 게임 웹앱을 HTML 파일 하나로 만들어 줘. 문을 하나 열 때마다 금고 번호가 하나씩 나오고, 마지막에 그 번호로 금고를 열게 해 줘.';
+const ESC2 = '탈출하면 번호·이름·탈출 시간을 내 구글 시트로 보내게 해 줘. 웹 앱 주소는 (여기에 …/exec 주소 붙여 넣기)야. HTML 파일 하나로 전체 코드를 다시 줘.';
 const HOME = `내 수업 도구를 모아 보여 주는 메뉴판 홈페이지를 HTML 파일 하나로 만들어 줘.
 picker.html(발표자 뽑기), timer.html(수업 타이머), quiz.html(복습 퀴즈)로 가는 큰 카드 버튼을 넣고, 맨 위에 '○○○ 선생님의 수업 도구'라고 써 줘.`;
 const QSHOW = '(과목) (단원) 수업에 TV로 띄울 라이브 슬라이드 웹앱을 HTML 파일 하나로 만들어 줘. 한 화면에 한 장씩, 큰 글씨로.';
@@ -208,7 +210,7 @@ const ERR = [
 /* ---------------- 복사·알림 ---------------- */
 const STAMP = "과제를 하나 끝낼 때마다 '참 잘했어요' 도장이 찍히고 폭죽과 소리가 나게 해 줘. 도장 개수에 따라 등급(견습 → 화가 → 작가)이 올라가게 하고, 창을 닫아도 기억하게 해 줘.";
 const DOWN = '이 웹앱을 HTML 파일로 내려받게 해 줘. 파일 이름은 index.html로 해 줘.';
-const TEXTS = {ghsign: 'https://github.com/signup', fname: 'index.html', down: DOWN, first: FIRST, home: HOME, fix: FIX, exit: EXIT, exit2: EXIT2, qshow: QSHOW, qfill: QFILL, stamp: STAMP};
+const TEXTS = {ghsign: 'https://github.com/signup', fname: 'index.html', down: DOWN, first: FIRST, home: HOME, fix: FIX, esc: ESC, esc2: ESC2, exit: EXIT, exit2: EXIT2, qshow: QSHOW, qfill: QFILL, stamp: STAMP};
 KIT.forEach((k, i) => TEXTS['k' + i] = `[${k[0]}] ${k[1]}\n${k[2]}\n\n${KITORDER}`);
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
@@ -231,6 +233,7 @@ if ($('fixTxt')) $('fixTxt').textContent = FIX;
 $('exitTxt').textContent = EXIT; $('exit2Txt').textContent = EXIT2;
 $('homeTxt').textContent = HOME;
 $('qshowTxt').textContent = QSHOW;
+if ($('escTxt')) $('escTxt').textContent = ESC;
 $('stampTxt').textContent = STAMP;
 $('kitOrder').textContent = KITORDER;
 $('kitCards').innerHTML = KIT.map((k, i) => `<button class="kc" data-copy="k${i}"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span class="cp">자료+주문 복사</span></button>`).join('');
