@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>그림에서 태어난 한자</title>
+<meta name="claude:search" content="한문 수업용 라이브 슬라이드 웹앱입니다. 그림이 한자로 바뀌는 모션 그래픽 인트로 뒤에 상형, 회의 글자를 한 화면에 한 장씩 보여 주고, 마지막에 日+月 퀴즈와 정답 공개 버튼이 있습니다. TV나 교실 화면용이며 방향키와 터치로 넘깁니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+:root{--bg:#F0F4EE;--ink:#1B2B2A;--seal:#C8372D;--jade:#2F7F6F;--mut:#5B6E69;--card:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13211F;--ink:#EEF4F1;--seal:#FF6A5C;--jade:#58C2AB;--mut:#A3B8B2;--card:#1D3330;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13211F;--ink:#EEF4F1;--seal:#FF6A5C;--jade:#58C2AB;--mut:#A3B8B2;--card:#1D3330;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:500}
+h1,h2,.t{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400}
+.h{font-family:"Noto Serif KR","Noto Serif CJK KR",Batang,serif;font-weight:700;line-height:1}
+.s{position:absolute;inset:0;display:none;padding:6vh 6vw 13vh;align-content:center}
+.s.on{display:grid}
+h2{font-size:clamp(32px,5.6vw,84px);line-height:1.15;margin-bottom:4vh}
+.lead{font-size:clamp(20px,2.6vw,40px);color:var(--mut);line-height:1.5}
+.seal{color:var(--seal)}.jade{color:var(--jade)}
+.pic{fill:none;stroke:var(--seal);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg.pi{width:100%;height:100%}
+@keyframes pin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes pout{to{opacity:0;transform:scale(.6) rotate(-6deg)}}
+@keyframes cin{from{opacity:0;transform:scale(1.5)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
+/* intro */
+#intro{place-items:center;text-align:center}
+.row{display:flex;gap:2.4vw;justify-content:center}
+.tile{position:relative;width:15vw;height:15vw;max-width:220px;max-height:220px;background:var(--card);border-radius:1.6vw}
+.tile>*{position:absolute;inset:14%;display:grid;place-items:center;opacity:0}
+.tile .c{font-size:clamp(48px,9vw,140px)}
+.on .tile .p{animation:pin .4s var(--d) both,pout .4s calc(var(--d) + .9s) forwards}
+.on .tile .c{animation:cin .5s calc(var(--d) + .9s) both}
+#intro h1{font-size:clamp(46px,9.6vw,150px);line-height:1.1;margin-top:5vh;opacity:0}
+.on h1{animation:cin .55s 5.4s cubic-bezier(.2,1.4,.4,1) both}
+#intro .sub{font-size:clamp(22px,3.2vw,50px);margin-top:2vh;color:var(--jade);opacity:0}
+.on .sub{animation:up .6s 6.1s both}
+#intro .hint{position:absolute;bottom:13vh;font-size:clamp(16px,1.8vw,26px);color:var(--mut);opacity:0}
+.on .hint{animation:up .6s 7s both}
+/* slide: 상형 */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:2vw}
+.card{background:var(--card);border-radius:1.6vw;padding:3vh 1vw;text-align:center}
+.card .pi{width:60%;height:auto;aspect-ratio:1;margin:0 auto}
+.card .h{font-size:clamp(56px,8.4vw,130px);margin-top:1vh}
+.card p{font-size:clamp(18px,2.2vw,34px);margin-top:1.6vh;color:var(--mut)}
+.on .card{animation:up .5s both}
+.on .card:nth-child(2){animation-delay:.25s}.on .card:nth-child(3){animation-delay:.5s}.on .card:nth-child(4){animation-delay:.75s}.on .card:nth-child(5){animation-delay:1s}
+/* slide: 林 森 */
+.grow{display:flex;align-items:center;justify-content:center;gap:2.4vw}
+.g{background:var(--card);border-radius:1.8vw;padding:4vh 2.4vw;text-align:center;min-width:19vw}
+.g .tr{display:flex;justify-content:center;height:9vw;max-height:130px}
+.g .tr svg{width:7vw;max-width:100px;height:100%}
+.g .h{font-size:clamp(70px,12vw,190px);margin-top:1vh}
+.g p{font-size:clamp(20px,2.6vw,40px);color:var(--mut);margin-top:1.4vh}
+.ar{font-size:clamp(36px,5vw,80px);color:var(--jade)}
+.on .g,.on .ar{animation:up .6s both}
+.on .ar:nth-child(2){animation-delay:.9s}.on .g:nth-child(3){animation-delay:1.3s}.on .ar:nth-child(4){animation-delay:2.2s}.on .g:nth-child(5){animation-delay:2.6s}
+.on .g:nth-child(1){animation-delay:.2s}
+/* slide: 회의 / quiz equation */
+.eq{display:flex;align-items:center;justify-content:center;gap:2vw}
+.b{background:var(--card);border-radius:1.8vw;width:20vw;max-width:300px;aspect-ratio:1;display:grid;place-items:center;text-align:center}
+.b .h{font-size:clamp(80px,14vw,220px)}
+.b small{display:block;font-family:"Noto Sans KR",sans-serif;font-weight:500;font-size:clamp(16px,2vw,30px);color:var(--mut);margin-top:1vh}
+.op{font-family:"Black Han Sans",sans-serif;font-size:clamp(40px,6vw,96px);color:var(--jade)}
+.res{border:.5vw solid var(--seal)}
+#meet .b{opacity:0}
+.on#meet .b,.on#meet .op{animation:up .6s both}
+.on#meet .op:nth-child(2){animation-delay:.6s}.on#meet .b:nth-child(3){animation-delay:.9s}.on#meet .op:nth-child(4){animation-delay:1.8s}
+.on#meet .res{animation:cin .7s 2.3s cubic-bezier(.2,1.4,.4,1) both}
+.note{text-align:center;margin-top:5vh;font-size:clamp(24px,3.4vw,52px);opacity:0}
+.on .note{animation:up .6s 3.2s both}
+/* quiz */
+.q{font-size:clamp(30px,4.4vw,68px);text-align:center;margin-bottom:4vh}
+#quiz .res .h{visibility:hidden}
+.shown#quiz .res .h{visibility:visible;animation:cin .6s cubic-bezier(.2,1.4,.4,1) both}
+#quiz .res .qm{font-size:clamp(80px,14vw,220px);color:var(--mut)}
+.shown#quiz .qm{display:none}
+.rv{text-align:center;margin-top:4vh;min-height:12vh}
+#btn{font:inherit;font-weight:700;font-size:clamp(24px,3vw,46px);padding:.7em 1.6em;border:0;border-radius:99px;background:var(--seal);color:#fff;cursor:pointer}
+.shown #btn{display:none}
+.rv .t{display:none;font-size:clamp(28px,4vw,62px)}
+.shown .rv .t{display:block;animation:up .6s .3s both}
+#btn:focus-visible,.nav button:focus-visible{outline:5px solid var(--jade);outline-offset:4px}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;padding:2.4vh 4vw calc(2.4vh + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;z-index:5}
+.nav button{font:inherit;font-weight:700;font-size:clamp(18px,2vw,30px);background:var(--card);color:var(--ink);border:0;border-radius:99px;padding:.6em 1.4em;cursor:pointer}
+.dots{display:flex;gap:1.2vw}.dots i{width:1.2vw;min-width:10px;height:1.2vw;min-height:10px;border-radius:50%;background:var(--mut);opacity:.35}
+.dots i.on{background:var(--seal);opacity:1;transform:scale(1.35)}
+@media (max-width:760px){.cards{grid-template-columns:repeat(3,1fr)}.tile{width:17vw;height:17vw}.row{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.on *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sun" viewBox="0 0 48 48"><circle class="pic" cx="24" cy="24" r="15"/><circle class="pic" cx="24" cy="24" r="2"/></symbol>
+  <symbol id="moon" viewBox="0 0 48 48"><path class="pic" d="M32 6A19 19 0 1 0 32 42A15 15 0 0 1 32 6z"/></symbol>
+  <symbol id="mtn" viewBox="0 0 48 48"><path class="pic" d="M4 40L16 16L24 28L32 10L44 40z"/></symbol>
+  <symbol id="tree" viewBox="0 0 48 48"><path class="pic" d="M24 6V42M24 18L12 10M24 18L36 10M24 28L10 22M24 28L38 22M24 42L14 46M24 42L34 46"/></symbol>
+  <symbol id="water" viewBox="0 0 48 48"><path class="pic" d="M4 14q5-6 10 0t10 0t10 0t10 0M4 26q5-6 10 0t10 0t10 0t10 0M4 38q5-6 10 0t10 0t10 0t10 0"/></symbol>
+</svg>
+
+<section class="s" id="intro">
+  <div class="row">
+    <div class="tile" style="--d:.4s"><div class="p"><svg class="pi"><use href="#sun"/></svg></div><div class="c h">日</div></div>
+    <div class="tile" style="--d:1.3s"><div class="p"><svg class="pi"><use href="#moon"/></svg></div><div class="c h">月</div></div>
+    <div class="tile" style="--d:2.2s"><div class="p"><svg class="pi"><use href="#mtn"/></svg></div><div class="c h">山</div></div>
+    <div class="tile" style="--d:3.1s"><div class="p"><svg class="pi"><use href="#tree"/></svg></div><div class="c h">木</div></div>
+    <div class="tile" style="--d:4s"><div class="p"><svg class="pi"><use href="#water"/></svg></div><div class="c h">水</div></div>
+  </div>
+  <h1>그림에서 태어난 한자</h1>
+  <p class="sub">한문 학습 시간</p>
+  <p class="hint">오른쪽 방향키나 아래 버튼으로 시작해요</p>
+</section>
+
+<section class="s">
+  <h2>상형: <span class="seal">모양</span>을 본떠 만든 글자</h2>
+  <div class="cards">
+    <div class="card"><svg class="pi"><use href="#sun"/></svg><div class="h">日</div><p>날 일</p></div>
+    <div class="card"><svg class="pi"><use href="#moon"/></svg><div class="h">月</div><p>달 월</p></div>
+    <div class="card"><svg class="pi"><use href="#mtn"/></svg><div class="h">山</div><p>메 산</p></div>
+    <div class="card"><svg class="pi"><use href="#tree"/></svg><div class="h">木</div><p>나무 목</p></div>
+    <div class="card"><svg class="pi"><use href="#water"/></svg><div class="h">水</div><p>물 수</p></div>
+  </div>
+</section>
+
+<section class="s">
+  <h2>나무가 늘어나면 <span class="jade">글자</span>도 달라져요</h2>
+  <div class="grow">
+    <div class="g"><div class="tr"><svg><use href="#tree"/></svg></div><div class="h">木</div><p>나무 목</p></div>
+    <div class="ar">→</div>
+    <div class="g"><div class="tr"><svg><use href="#tree"/></svg><svg><use href="#tree"/></svg></div><div class="h">林</div><p>수풀 림</p></div>
+    <div class="ar">→</div>
+    <div class="g"><div class="tr"><svg><use href="#tree"/></svg><svg><use href="#tree"/></svg><svg><use href="#tree"/></svg></div><div class="h">森</div><p>빽빽할 삼</p></div>
+  </div>
+</section>
+
+<section class="s" id="meet">
+  <h2>회의: <span class="seal">뜻</span>을 합친 글자</h2>
+  <div class="eq">
+    <div class="b"><div><div class="h">人</div><small>사람 인</small></div></div><div class="op">+</div>
+    <div class="b"><div><div class="h">木</div><small>나무 목</small></div></div><div class="op">=</div>
+    <div class="b res"><div><div class="h">休</div><small>쉴 휴</small></div></div>
+  </div>
+  <p class="note t">사람이 나무에 기대 쉬어요</p>
+</section>
+
+<section class="s" id="quiz">
+  <p class="lead" style="text-align:center">퀴즈</p>
+  <div class="q t">두 글자를 합치면 어떤 글자가 될까?</div>
+  <div class="eq">
+    <div class="b"><div><div class="h">日</div><small>날 일</small></div></div><div class="op">+</div>
+    <div class="b"><div><div class="h">月</div><small>달 월</small></div></div><div class="op">=</div>
+    <div class="b res"><div><div class="qm t">?</div><div class="h">明</div></div></div>
+  </div>
+  <div class="rv"><button id="btn">정답 공개</button><p class="t"><span class="seal">明</span> 밝을 명 · 해와 달이 함께 있으니 밝아요</p></div>
+</section>
+
+<nav class="nav" aria-label="슬라이드 이동">
+  <button id="prev">← 이전</button>
+  <div class="dots" id="dots"></div>
+  <button id="next">다음 →</button>
+</nav>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.s')),dots=document.getElementById('dots'),quiz=document.getElementById('quiz'),i=0;
+  slides.forEach(function(){dots.appendChild(document.createElement('i'))});
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.remove('on');if(k===i){void s.offsetWidth;s.classList.add('on')}});
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===i)});
+    quiz.classList.remove('shown');
+    document.getElementById('prev').style.visibility=i?'visible':'hidden';
+    document.getElementById('next').style.visibility=i<slides.length-1?'visible':'hidden';
+    try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+  }
+  function reveal(){quiz.classList.add('shown')}
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.getElementById('btn').onclick=reveal;
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();show(i+1)}
+    else if(k==='ArrowLeft'||k==='PageUp'){show(i-1)}
+    else if(k==='Enter'&&i===slides.length-1){reveal()}
+    else if(k==='Home'){show(0)}
+  });
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)show(i+(d<0?1:-1));x0=null});
+  show(0);
+})();
+</script>
+</body>
+</html>

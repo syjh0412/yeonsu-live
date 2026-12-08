@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>생명을 구하는 심폐소생술 | 라이브 슬라이드</title>
+<style>
+:root{--bg:#071521;--panel:#102638;--ink:#f4f8fc;--muted:#a9bdcc;--cyan:#55e0d0;--yellow:#ffd166;--red:#ff647c}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+body{background:radial-gradient(ellipse at 75% 15%,#173b4a 0,transparent 42%),linear-gradient(135deg,#06131f,#0b2030)}
+.deck{height:100%;display:flex;flex-direction:column}
+.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;color:var(--muted);font-size:clamp(12px,1.1vw,16px);letter-spacing:.08em}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:750;letter-spacing:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px var(--cyan)}
+.stage{position:relative;flex:1;display:grid;place-items:center;padding:2vh 5vw 4vh}
+.slide{display:none;width:min(1200px,100%);height:min(690px,100%);position:relative;animation:enter .45s ease both}
+.slide.active{display:flex;flex-direction:column;justify-content:center}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.kicker{color:var(--cyan);font-size:clamp(14px,1.4vw,20px);font-weight:800;letter-spacing:.18em;margin-bottom:22px}
+h1{font-size:clamp(42px,7vw,92px);line-height:1.08;letter-spacing:-.055em;margin:0 0 24px;font-weight:850}
+h2{font-size:clamp(34px,5vw,66px);line-height:1.12;letter-spacing:-.045em;margin:0 0 30px}
+.lead{font-size:clamp(20px,2.4vw,32px);line-height:1.55;color:#d5e3ec;max-width:900px}
+.accent{color:var(--cyan)}
+.yellow{color:var(--yellow)}
+.red{color:var(--red)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:5vw;align-items:center}
+.visual{height:390px;display:grid;place-items:center;position:relative}
+.orbit{position:absolute;width:min(29vw,330px);aspect-ratio:1;border:1px solid #31576a;border-radius:50%;animation:spin 22s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 20px var(--cyan)}
+.orbit:before{top:14%;left:14%}.orbit:after{right:8%;bottom:25%;background:var(--yellow)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.heart{width:min(23vw,245px);filter:drop-shadow(0 0 25px #ff647c66);animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.09)}24%{transform:scale(1)}36%{transform:scale(1.05)}}
+.wave{width:100%;max-width:580px;height:110px;margin-top:24px}
+.wave path{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.5s linear infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.step{background:linear-gradient(145deg,#15364a,#0d2232);border:1px solid #29495b;border-radius:22px;padding:26px;min-height:190px}
+.num{font-size:clamp(14px,1.2vw,18px);font-weight:850;color:var(--cyan);margin-bottom:18px}
+.step h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 10px}
+.step p{font-size:clamp(16px,1.5vw,21px);line-height:1.5;color:var(--muted);margin:0}
+.big-number{font-size:clamp(82px,15vw,180px);font-weight:900;line-height:1;color:var(--cyan);letter-spacing:-.07em}
+.number-unit{font-size:clamp(24px,3vw,42px);color:var(--ink);font-weight:750}
+.callout{display:inline-flex;align-items:center;gap:14px;border:1px solid #3b6274;background:#102d40;border-radius:999px;padding:14px 22px;font-size:clamp(18px,2vw,26px);font-weight:750;margin-top:28px}
+.pulse-dot{width:12px;height:12px;background:var(--red);border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25;transform:scale(.7)}}
+.quiz{text-align:center;align-items:center}
+.quiz .question{font-size:clamp(30px,4.6vw,60px);line-height:1.3;max-width:1000px;margin:12px auto 26px}
+.answer{font-size:clamp(30px,4vw,54px);font-weight:850;color:var(--yellow);min-height:1.4em;opacity:0;transform:translateY(8px);transition:.35s}
+.answer.show{opacity:1;transform:none}
+.controls{height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;gap:18px}
+.progress-wrap{display:flex;align-items:center;gap:16px;flex:1;max-width:480px}
+.track{height:4px;background:#254153;border-radius:9px;flex:1;overflow:hidden}
+.bar{height:100%;background:var(--cyan);width:0;transition:width .3s}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+button{border:1px solid #426174;background:#112b3d;color:var(--ink);padding:12px 20px;border-radius:12px;font-size:15px;font-weight:750;cursor:pointer}
+button:hover{border-color:var(--cyan);background:#17394c}
+button.primary{background:var(--cyan);border-color:var(--cyan);color:#06202a}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+button:disabled{opacity:.3;cursor:not-allowed}
+.quiz-actions{display:flex;gap:12px;justify-content:center}
+.small-note{font-size:clamp(14px,1.3vw,18px);color:var(--muted);margin-top:18px}
+.intro-tag{display:inline-block;border:1px solid #3c6878;color:var(--cyan);padding:9px 16px;border-radius:999px;font-weight:750;margin-bottom:26px}
+.icon-card{width:180px;height:180px;border-radius:36px;background:linear-gradient(145deg,#193e50,#0b2030);border:1px solid #3b6374;display:grid;place-items:center;box-shadow:0 25px 60px #0005}
+.icon-card svg{width:100px;height:100px}
+@media(max-width:720px){.hero-grid{grid-template-columns:1fr}.visual{height:190px}.heart{width:130px}.orbit{width:190px}.steps{grid-template-columns:1fr;gap:10px}.step{min-height:0;padding:17px}.top{height:48px}.controls{height:72px}.stage{padding:1vh 6vw 2vh}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="top"><div class="brand"><span class="dot"></span> HEALTH & SAFETY CLASS</div><div>체육 · 응급처치</div></header>
+  <main class="stage">
+    <section class="slide active">
+      <div class="hero-grid">
+        <div>
+          <div class="intro-tag">오늘의 학습 · 생명을 구하는 기술</div>
+          <div class="kicker">CPR / CARDIOPULMONARY RESUSCITATION</div>
+          <h1>멈추지 않는<br><span class="accent">도움의 리듬</span></h1>
+          <p class="lead">심폐소생술의 기본 순서와 가슴 압박의 핵심을 함께 알아봅시다.</p>
+          <svg class="wave" viewBox="0 0 580 110" fill="none" aria-label="심장 박동 모션 그래픽"><path d="M5 58H125L150 58L175 24L205 88L238 8L270 58H345L370 58L392 40L414 75L438 58H575" stroke="#55e0d0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="visual">
+          <div class="orbit"></div>
+          <svg class="heart" viewBox="0 0 220 200" aria-hidden="true"><path d="M110 184C91 166 20 111 20 62C20 5 91 -2 110 47C129 -2 200 5 200 62C200 111 129 166 110 184Z" fill="#ff647c"/><path d="M22 98H70L88 65L111 132L135 84L151 98H198" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </section>
+    <section class="slide">
+      <div class="kicker">01 / FIRST RESPONSE</div>
+      <h2>가장 먼저,<br><span class="accent">반응을 확인해요.</span></h2>
+      <div class="steps">
+        <article class="step"><div class="num">STEP 01</div><h3>반응 확인</h3><p>어깨를 가볍게 두드리며 큰 소리로 반응을 확인해요.</p></article>
+        <article class="step"><div class="num">STEP 02</div><h3>119 신고</h3><p>주변 사람에게 119 신고를 부탁하거나 직접 신고해요.</p></article>
+        <article class="step"><div class="num">STEP 03</div><h3>AED 요청</h3><p>주변 사람에게 자동심장충격기(AED)를 가져와 달라고 요청해요.</p></article>
+      </div>
+      <div class="callout"><span class="pulse-dot"></span> 혼자라면 119에 전화해 안내를 따라요.</div>
+    </section>
+    <section class="slide">
+      <div class="kicker">02 / CHEST COMPRESSIONS</div>
+      <div class="hero-grid">
+        <div><h2>가슴 중앙을<br><span class="accent">빠르고 깊게</span></h2><p class="lead">성인 기준, 가슴 압박은 일정한 리듬과 깊이를 유지하는 것이 중요해요.</p></div>
+        <div style="text-align:center"><div class="big-number">100–120</div><div class="number-unit">회 / 분</div><div class="small-note">1분 동안 눌러야 하는 횟수</div></div>
+      </div>
+    </section>
+    <section class="slide">
+      <div class="kicker">03 / DEPTH & RECOIL</div>
+      <h2>압박만큼 중요한<br><span class="yellow">완전한 이완</span></h2>
+      <div class="steps">
+        <article class="step"><div class="num">POINT A</div><h3>위치</h3><p>가슴 중앙에 손꿈치를 놓아요.</p></article>
+        <article class="step"><div class="num">POINT B</div><h3>깊이</h3><p>성인은 약 5~6cm 깊이로 압박해요.</p></article>
+        <article class="step"><div class="num">POINT C</div><h3>이완</h3><p>압박할 때마다 가슴이 완전히 올라오도록 해요.</p></article>
+      </div>
+      <p class="small-note">가능하면 단단하고 평평한 바닥에서 시행하고, 119 상황요원의 안내를 따라요.</p>
+    </section>
+    <section class="slide">
+      <div class="kicker">04 / AED</div>
+      <div class="hero-grid">
+        <div><h2>AED가 도착하면<br><span class="accent">음성 안내대로</span></h2><p class="lead">자동심장충격기의 전원을 켜고, 기기의 안내에 따라 패드를 부착하고 안전 지시를 따라요.</p></div>
+        <div class="visual"><div class="icon-card"><svg viewBox="0 0 100 100" fill="none"><rect x="13" y="8" width="74" height="84" rx="13" stroke="#55e0d0" stroke-width="5"/><rect x="25" y="20" width="50" height="24" rx="5" fill="#55e0d0" opacity=".2"/><path d="M54 20L39 34H51L45 46L64 29H52L54 20Z" fill="#ffd166"/><path d="M30 61C22 52 9 67 30 83M70 61C78 52 91 67 70 83" stroke="#55e0d0" stroke-width="5" stroke-linecap="round"/></svg></div></div>
+      </div>
+      <div class="callout"><span class="dot"></span> 분석·충격 중에는 모두 환자에게서 떨어져요.</div>
+    </section>
+    <section class="slide quiz">
+      <div class="kicker">FINAL / QUICK QUIZ</div>
+      <div class="intro-tag">기억을 확인해 볼까요?</div>
+      <div class="question">성인 심폐소생술에서<br>가슴 압박은 1분에 몇 번일까요?</div>
+      <div class="answer" id="answer">정답: 100~120회</div>
+      <div class="quiz-actions"><button class="primary" id="reveal">정답 공개</button><button id="hide">다시 가리기</button></div>
+      <p class="small-note">핵심 숫자를 기억해 두세요!</p>
+    </section>
+  </main>
+  <footer class="controls">
+    <button id="prev" aria-label="이전 슬라이드">← 이전</button>
+    <div class="progress-wrap"><div class="track"><div class="bar" id="bar"></div></div><div class="count" id="count">01 / 06</div></div>
+    <button id="next" class="primary" aria-label="다음 슬라이드">다음 →</button>
+  </footer>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+const bar=document.getElementById('bar'),count=document.getElementById('count');
+let index=0;
+function show(n){index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===index));bar.style.width=((index+1)/slides.length*100)+'%';count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.disabled=index===0;next.disabled=index===slides.length-1;document.getElementById('answer').classList.remove('show');}
+prev.addEventListener('click',()=>show(index-1));next.addEventListener('click',()=>show(index+1));
+document.getElementById('reveal').addEventListener('click',()=>document.getElementById('answer').classList.add('show'));
+document.getElementById('hide').addEventListener('click',()=>document.getElementById('answer').classList.remove('show'));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')show(index+1);if(e.key==='ArrowLeft'||e.key==='PageUp')show(index-1);if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key===' '&&index===slides.length-1){e.preventDefault();document.getElementById('answer').classList.toggle('show');}});
+show(0);
+</script>
+</body>
+</html>

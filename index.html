@@ -7,8 +7,8 @@
 <meta name="copyright" content="© 2026 신연. 무단 복제·배포 금지">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1207t">
-<link rel="stylesheet" href="live.css?v=1207t">
+<link rel="stylesheet" href="deck.css?v=1208a">
+<link rel="stylesheet" href="live.css?v=1208a">
 </head>
 <body>
 <!--
@@ -359,6 +359,14 @@
     </div>
   </section>
 
+  <section class="slide" id="aiCompare" data-ch="6" data-meta="<b>비유</b> 주문서에 한 줄만 더해도, 화가마다 전혀 다른 작품이 나와요">
+    <div class="kick">06 라이브 슬라이드 · 세 화가 비교 갤러리</div>
+    <h2>한 줄 더했더니, 세 가지 작품</h2>
+    <div class="cord"><span>라이브 슬라이드 주문 <i>+</i></span><b>"○○ 학습 시간 인트로 영상을 모션 그래픽으로 만들어서 보여 줘"</b></div>
+    <div class="crow"><div class="ctabs" id="cmpTabs"></div><button class="pill w" id="cmpHide">🙈 화가 이름 가리기</button></div>
+    <div class="cgal" id="cmpGal"></div>
+  </section>
+
   <section class="slide" data-ch="6" data-live="12" data-meta="<b>비유</b> 화가는 내 수업을 몰라요. 사진(내용)은 작가가 건네요">
     <div class="order-slide">
       <div>
@@ -582,7 +590,7 @@
   <div class="metaline" id="metaline"></div>
 
   <!-- 체험 앱 크게 보기 -->
-  <div class="layer hidden" id="viewer"><div class="vbox"><div class="vhead"><b id="vTitle"></b><button class="pill" id="vClose">닫기 ✕</button></div><iframe id="vFrame" title="예시 앱"></iframe></div></div>
+  <div class="layer hidden" id="viewer"><div class="vbox"><div class="vhead"><b id="vTitle"></b><span id="vAlt"></span><button class="pill" id="vClose">닫기 ✕</button></div><iframe id="vFrame" title="예시 앱"></iframe></div></div>
   <!-- 서랍: 자료실 / 막혔어요 -->
   <div class="layer hidden" id="drawer"><div class="dbox"><div class="vhead"><b id="dTitle"></b><button class="pill" id="dClose">닫기 ✕</button></div><div class="dchips" id="dChips"></div><div class="dbody" id="dBody"></div></div></div>
   <div class="layer hidden" id="qrBig"><div class="gbig qbig"><div id="qrBigCode"></div><div class="qside"><div class="kick">휴대폰 카메라로 찍어요</div><h2 id="qrBigT"></h2><p class="burl2" id="qrBigU"></p><div class="qlist" id="qrList"></div><div class="qmake"><input id="qrIn" placeholder="다른 주소 붙여 넣기 (예: 아이디.github.io/picker/)" maxlength="300"><button class="pill w" id="qrMake">QR 만들기</button></div><div class="row2"><a class="pill" id="qrGo" target="_blank" rel="noopener">새 탭으로 열기</a><button class="pill w" id="qrX">닫기 ✕</button></div></div></div></div>
@@ -591,11 +599,11 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1207t"></script>
-<script src="deck.js?v=1207t"></script>
+<script src="config.js?v=1208a"></script>
+<script src="deck.js?v=1208a"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1207t"></script>
+<script src="live.js?v=1208a"></script>
 </body>
 </html>
