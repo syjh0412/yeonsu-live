@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기체 연구실 탈출 · 방탈출 게임</title>
+<script>
+/* ▼ 여기만 바꾸면 돼요 */
+const SHEET_URL = '';   // Apps Script 웹 앱 주소(…/exec). 비워 두면 체험 모드(시트로 안 감)
+</script>
+<script>
+// (연수 강사 시연용) 주소 끝 ?sheet=… 로 받은 주소도 쓸 수 있어요.
+const Q = new URLSearchParams(location.search);
+const SEND_TO = SHEET_URL || (Q.get('sheet') || '').replace(/^(?!https:\/\/script\.google\.com\/).*/, '');
+</script>
+<style>
+:root{--bg:#141826;--panel:#1f2538;--ink:#f3f0e8;--muted:#a3a8bd;--gold:#ffcf5a;--ok:#4ade80;--no:#fb7185;--door:#7a4b2a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;word-break:keep-all;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 30%,#262d47,var(--bg) 70%);overflow:hidden}
+.scr{position:absolute;inset:0;padding:70px 140px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.scr.on{display:flex}
+h1{font-size:110px;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:64px;margin:0 0 24px}
+.sub{font-size:38px;color:var(--muted);margin:0 0 40px}
+.tag{display:inline-block;font-size:28px;font-weight:800;color:#141826;background:var(--gold);border-radius:99px;padding:6px 22px;margin-bottom:18px}
+input,select{font:inherit;font-size:40px;padding:14px 22px;border-radius:16px;border:2px solid #3a4260;background:#10131f;color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.big{font-size:44px;font-weight:800;padding:20px 60px;border-radius:20px;border:0;background:var(--gold);color:#141826}
+.row{display:flex;gap:20px;align-items:center;justify-content:center}
+.msg{font-size:36px;min-height:50px;margin-top:22px;color:var(--gold)}
+/* 위 띠 */
+#hud{position:absolute;top:0;left:0;right:0;height:84px;display:none;align-items:center;justify-content:space-between;padding:0 50px;font-size:32px;background:rgba(0,0,0,.3)}
+#hud.on{display:flex}
+#hud b{color:var(--gold)}
+.keys{display:flex;gap:12px}
+.keys i{width:54px;height:54px;border-radius:12px;border:2px dashed #4a5274;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:34px;color:var(--gold)}
+.keys i.got{border:2px solid var(--gold);background:rgba(255,207,90,.12)}
+/* 문 */
+.door{width:1100px;background:var(--panel);border:3px solid #3a4260;border-radius:30px;padding:46px 60px;box-shadow:0 30px 60px -30px #000}
+.door .no{font-size:30px;color:var(--muted);margin-bottom:8px}
+.q{font-size:54px;font-weight:800;line-height:1.35;margin:0 0 30px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.opt{font-size:38px;padding:22px;border-radius:18px;border:2px solid #3a4260;background:#10131f;color:var(--ink);text-align:left}
+.opt:hover{border-color:var(--gold)}
+.opt.no{border-color:var(--no);color:var(--no);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.hint{margin-top:26px;font-size:30px;color:var(--muted);background:none;border:0;text-decoration:underline}
+.hintTx{font-size:32px;color:var(--gold);min-height:44px;margin-top:10px}
+/* 금고 */
+.safe{display:flex;gap:18px;margin:10px 0 30px}
+.safe input{width:110px;height:130px;font-size:80px;text-align:center;font-weight:800;padding:0}
+.flash{position:absolute;inset:0;background:var(--gold);opacity:0;pointer-events:none}
+.flash.go{animation:fl .8s}
+@keyframes fl{20%{opacity:.5}100%{opacity:0}}
+.res{font-size:130px;font-weight:900;color:var(--gold);margin:10px 0 20px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hud"><span id="who"></span><div class="keys" id="keys"></div><span>⏱ <b id="clock">0:00</b></span></div>
+
+  <section class="scr on" id="s0">
+    <span class="tag">과학 · 기체의 성질</span>
+    <h1>🔒 기체 연구실 탈출</h1>
+    <p class="sub">문 5개를 열 때마다 금고 번호가 하나씩 나와요. 다섯 자리를 모아 탈출하세요!</p>
+    <div class="row"><select id="num"></select><input id="name" maxlength="10" placeholder="이름"><button class="big" id="enter">입장 🚪</button></div>
+    <p class="msg" id="joinMsg"></p>
+    <p class="sub" id="demo" style="font-size:26px;margin:0"></p>
+  </section>
+
+  <section class="scr" id="sQ"><div class="door"><div class="no" id="qNo"></div><p class="q" id="qTx"></p><div class="opts" id="qOpts"></div>
+    <button class="hint" id="hintBtn">💡 힌트 보기 (+30초)</button><div class="hintTx" id="hintTx"></div></div></section>
+
+  <section class="scr" id="sSafe">
+    <span class="tag">마지막 금고</span><h2>모은 번호 다섯 자리를 넣으세요</h2>
+    <div class="safe" id="safe"></div>
+    <button class="big" id="open">금고 열기 🔓</button><p class="msg" id="safeMsg"></p>
+  </section>
+
+  <section class="scr" id="sEnd">
+    <h1>🎉 탈출 성공!</h1><div class="res" id="res"></div><p class="sub" id="resSub"></p>
+    <button class="big" id="send">선생님께 기록 내기 📮</button><p class="msg" id="sendMsg"></p>
+  </section>
+  <div class="flash" id="flash"></div>
+</div>
+<script>
+(function(){
+/* ▼ 문제 다섯 개 (문제, 보기 네 개, 정답 번호 0~3, 힌트, 이 문을 열면 나오는 금고 숫자) */
+const DOORS = [
+  ['산에 오르면 과자 봉지가 빵빵해져요. 왜 그럴까요?', ['바깥 공기 압력이 낮아져서', '봉지 속 기체가 늘어나서', '온도가 높아져서', '봉지가 얇아져서'], 0, '높이 올라갈수록 공기가 누르는 힘이 어떻게 될까요?', 3],
+  ['온도가 일정할 때 압력을 2배로 하면 기체의 부피는?', ['2배', '그대로', '1/2', '4배'], 2, '보일 법칙: 압력과 부피는 반비례', 7],
+  ['찌그러진 탁구공을 뜨거운 물에 넣으면 펴지는 까닭은?', ['물이 공을 밀어서', '공 속 기체 부피가 커져서', '공이 녹아서', '공 속 기체가 빠져나가서'], 1, '샤를 법칙: 온도가 높아지면 부피는?', 1],
+  ['압력이 일정할 때 기체의 온도를 낮추면?', ['부피가 작아진다', '부피가 커진다', '질량이 줄어든다', '입자 수가 줄어든다'], 0, '겨울에 풍선이 쪼그라드는 모습을 떠올려 보세요', 9],
+  ['기체의 부피가 변할 때 변하지 않는 것은?', ['입자 사이 거리', '입자의 개수', '입자 운동 속도', '기체가 차지하는 공간'], 1, '입자가 새로 생기거나 사라지지는 않아요', 5],
+];
+const $ = id => document.getElementById(id), stage = $('stage');
+let fin = null, me = null, door = 0, t0 = 0, pen = 0, hints = 0, timer = null, done = false, sent = false;
+for (let i = 1; i <= 30; i++) $('num').insertAdjacentHTML('beforeend', `<option>${i}</option>`);
+$('num').insertAdjacentHTML('afterbegin', '<option value="">번호</option>'); $('num').value = Q.get('num') || '';
+if (Q.get('name')) $('name').value = Q.get('name').slice(0, 10);
+if (!SEND_TO) $('demo').textContent = '체험 모드 · 기록이 시트로 가지 않아요';
+DOORS.forEach(() => $('keys').insertAdjacentHTML('beforeend', '<i>?</i>'));
+DOORS.forEach(() => $('safe').insertAdjacentHTML('beforeend', '<input maxlength="1" inputmode="numeric">'));
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+const secs = () => fin != null ? fin : Math.floor((Date.now() - t0) / 1000) + pen;
+const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
+function tone(f, d = .15, at = 0){ try { const a = tone.a = tone.a || new AudioContext(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d); } catch(e){} }
+
+$('enter').onclick = () => {
+  const num = $('num').value, name = $('name').value.trim();
+  if (!num || !name) { $('joinMsg').textContent = '번호와 이름을 모두 넣어 주세요'; return; }
+  me = {num, name}; $('who').textContent = `${num}번 ${name}`; $('hud').classList.add('on');
+  t0 = Date.now(); timer = setInterval(() => { $('clock').textContent = mmss(secs()); }, 250);
+  openDoor(0);
+};
+function openDoor(i){
+  door = i; const d = DOORS[i];
+  $('qNo').textContent = `🚪 문 ${i + 1} / ${DOORS.length}`; $('qTx').textContent = d[0]; $('hintTx').textContent = '';
+  $('qOpts').innerHTML = d[1].map((o, k) => `<button class="opt" data-k="${k}">${k + 1}. ${o}</button>`).join('');
+  show('sQ');
+}
+$('qOpts').onclick = e => {
+  const b = e.target.closest('.opt'); if (!b) return; const d = DOORS[door];
+  if (+b.dataset.k !== d[2]) { b.classList.add('no'); pen += 10; tone(180, .3); return; }
+  tone(660); tone(880, .2, .12);
+  const k = $('keys').children[door]; k.textContent = d[4]; k.classList.add('got');
+  $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+  if (door + 1 < DOORS.length) openDoor(door + 1); else { show('sSafe'); $('safe').querySelector('input').focus(); }
+};
+$('hintBtn').onclick = () => { if ($('hintTx').textContent) return; $('hintTx').textContent = '💡 ' + DOORS[door][3]; pen += 30; hints++; };
+$('safe').addEventListener('input', e => { if (e.target.value && e.target.nextElementSibling) e.target.nextElementSibling.focus(); });
+$('open').onclick = () => {
+  const code = [...$('safe').children].map(i => i.value).join(''), right = DOORS.map(d => d[4]).join('');
+  if (code !== right) { $('safeMsg').textContent = '딸깍… 안 열려요. 위에 모은 번호를 순서대로 넣어 보세요'; pen += 10; tone(180, .3); return; }
+  clearInterval(timer); const s = fin = secs(); done = true;
+  $('res').textContent = mmss(s); $('resSub').textContent = `힌트 ${hints}번 · 틀린 만큼 시간이 더해졌어요`;
+  [523, 659, 784, 1046].forEach((f, k) => tone(f, .3, k * .12)); show('sEnd');
+};
+$('send').onclick = async () => {
+  if (sent || !done) return;
+  const d = {num: me.num, name: me.name, time: mmss(secs()), seconds: secs(), hints};
+  if (Q.has('sheet')) d.kind = '방탈출';
+  $('send').disabled = true; $('sendMsg').textContent = '보내는 중…';
+  try {
+    if (SEND_TO) await fetch(SEND_TO, {method: 'POST', mode: 'no-cors', body: JSON.stringify(d)});
+    sent = true; $('sendMsg').textContent = SEND_TO ? '잘 받았어요! 선생님 시트에 쌓였어요 🎉' : '체험 모드라 시트로는 가지 않았어요';
+  } catch(e) { $('send').disabled = false; $('sendMsg').textContent = '보내지 못했어요. 다시 눌러 주세요'; }
+};
+addEventListener('resize', fit); fit();
+})();
+</script>
+</body>
+</html>
