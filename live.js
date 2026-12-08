@@ -125,21 +125,25 @@ const lookLayer = () => mount(`<div class="lv-look lv-hidden" id="lvLook"><div c
 /* ================= 도장·축하 ================= */
 let ac = null;
 function tone(f, d, v = .18, type = 'triangle', at = 0){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch(e){} }
-function confetti(){
+function confetti(long){
+  if (long){ [0, 900, 1800].forEach(t => setTimeout(() => confetti.one(true), t)); return; }
+  confetti.one(false);
+}
+confetti.one = function(long){
   const c = document.createElement('canvas'); c.className = 'lv-fx'; document.body.appendChild(c);
   const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
   const P = Array.from({length:150}, () => ({x: innerWidth / 2, y: innerHeight * .5, vx: (Math.random() - .5) * 22, vy: -Math.random() * 20 - 6, s: Math.random() * 10 + 6, c: ['#ffd84d','#ff6b4a','#4fc3f7','#1f9d55','#b8773b'][Math.floor(Math.random() * 5)]}));
-  let f = 0; (function draw(){ x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .6; x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s * .6); }); if (++f < 100) requestAnimationFrame(draw); else c.remove(); })();
-}
-function celebrate(i){
+  let f = 0; (function draw(){ x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += long ? .45 : .6; x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s * .6); }); if (++f < (long ? 170 : 100)) requestAnimationFrame(draw); else c.remove(); })();
+};
+function celebrate(i, long){
   const before = rankOf(i), after = rankOf(i + 1), up = after[0] !== before[0];
   const el = $('lvStamp'); if (!el) return;
   $('lvStampStep').textContent = STEPS[i].t + ' 완료';
   $('lvStampRank').innerHTML = up ? `등급 UP! ${after[1]} <b>${esc(after[2])}</b>` : `${after[1]} ${esc(after[2])} · 도장 ${i + 1}개`;
   el.classList.remove('lv-hidden', 'go'); void el.offsetWidth; el.classList.add('go');
   tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); if (up) tone(1046, .5, .2, 'triangle', .35);
-  confetti();
-  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), up ? 2600 : 1900);
+  confetti(long);
+  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), long ? 4200 : up ? 2600 : 1900);
 }
 
 
@@ -183,8 +187,8 @@ function galleryInit(){
       q('.gTitle').value = ''; q('.gUrl').value = '';
       msg('전시회에 걸렸어요! 🎉 옆 선생님 작품도 눌러 보세요.', 'ok');
       const cur = s.step ?? -1, gs = GAL_STEP[hall];
-      if (cur + 1 === gs){ store.update('seats/' + myNum, {step: gs, help:false, at: now()}); celebrate(gs); }
-      else stampOnly('전시회에 걸었어요');
+      if (cur + 1 === gs){ store.update('seats/' + myNum, {step: gs, help:false, at: now()}); celebrate(gs, true); }
+      else stampOnly('전시회에 걸었어요', true);
     };
     q('.gTour').onclick = () => { galItems = hallItems(hall); openBig(0); galTour(true); };
   });
@@ -197,13 +201,13 @@ function galleryInit(){
   if (!isHost) ['galBigPrev','galBigNext','galBigPlay'].forEach(k => $(k).classList.add('hidden'));
   store.on('gallery', v => { gallery = v || {}; renderGallery(); });
 }
-function stampOnly(text){
+function stampOnly(text, long){
   const el = $('lvStamp'); if (!el) return;
   const s = myNum != null ? seats[myNum] : null, n = stampsOf(s), r = rankOf(n);
   $('lvStampStep').textContent = text; $('lvStampRank').innerHTML = `${r[1]} ${esc(r[2])} · 도장 ${n}개`;
   el.classList.remove('lv-hidden', 'go'); void el.offsetWidth; el.classList.add('go');
-  tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); confetti();
-  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), 1900);
+  tone(523, .15); tone(659, .15, .18, 'triangle', .1); tone(784, .3, .18, 'triangle', .2); confetti(long);
+  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.classList.add('lv-hidden'), long ? 4200 : 1900);
 }
 function hallItems(hall){
   const items = [];
