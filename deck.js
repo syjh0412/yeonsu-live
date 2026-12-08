@@ -288,7 +288,7 @@ document.addEventListener('click', async e => {
   const gi = t.closest('[data-go-id]'); if (gi){ const k = slides.findIndex(x => x.id === gi.dataset.goId); if (k >= 0){ toolsBack = cur; go(k); } return; }
   if (t.closest('[data-go-tools]')){ const k = slides.findIndex(x => x.id === 'toolsSlide'); if (k >= 0){ toolsBack = cur; go(k); } return; }
   if (t.closest('[data-go-back]')){ go(toolsBack != null ? toolsBack : cur - 1); toolsBack = null; return; }
-  const df = t.closest('[data-demo-file]'); if (df){ $('vTitle').textContent = df.dataset.title || '완성 예시'; $('vFrame').src = df.dataset.demoFile; $('viewer').classList.remove('hidden'); return; }
+  const df = t.closest('[data-demo-file]'); if (df){ $('vTitle').textContent = df.dataset.title || '완성 예시'; $('vFrame').src = df.dataset.demoFile; $('viewer').classList.toggle('cmp', df.hasAttribute('data-big')); $('viewer').classList.remove('hidden'); return; }
   const dm = t.closest('[data-demo]'); if (dm){ const d = DEMOS[+dm.dataset.demo]; $('vTitle').textContent = d[1] + ' · "' + d[2] + '"'; $('vFrame').src = d[3]; $('viewer').classList.remove('hidden'); return; }
   const dr = t.closest('[data-drawer]'); if (dr){ drawer === dr.dataset.drawer ? closeDrawer() : openDrawer(dr.dataset.drawer); return; }
   const ct = t.closest('[data-cat]'); if (ct){ libCat = ct.dataset.cat; openDrawer('lib'); return; }
