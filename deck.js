@@ -296,47 +296,32 @@ document.addEventListener('click', async e => {
 $('vClose').onclick = () => { $('viewer').classList.add('hidden'); $('viewer').classList.remove('cmp'); $('vFrame').src = 'about:blank'; $('vAlt').innerHTML = ''; };
 $('dClose').onclick = closeDrawer;
 
-/* ---------------- 06 세 화가 비교 갤러리 (사용자가 같은 주문 + 인트로 한 줄로 만든 결과) ---------------- */
-const CMP_AI = {claude:['Claude','연출가','#d97757'], gemini:['Gemini','꼼꼼한 수업 도우미','#4f8cff'], chatgpt:['ChatGPT','깔끔한 발표 자료','#10a37f']};
-const GALC = [ // [탭 이름, 주제, 파일 앞말, {AI: 한 줄 특징}]
-  ['🫀 체육', '생명을 구하는 심폐소생술', 'cpr', {
-    claude:'심전도 선이 그려지며 시작하는 인트로 · 한 장에 핵심 몇 줄만 아주 크게',
-    gemini:'인트로 + 박자를 들려주는 메트로놈 · 전체화면 버튼 · 설명이 빽빽해요',
-    chatgpt:'어두운 의료 느낌의 정돈된 카드 · 그림 없이 가벼운 파일'}],
-  ['🈷️ 한문', '그림에서 태어난 한자', 'hanja', {
-    claude:'日·月·山이 그림에서 글자로 바뀌는 인트로 · 큰 글자 카드',
-    gemini:'해가 떠오르는 인트로 + 나무 1·2·3그루 버튼 · 효과음까지',
-    chatgpt:'AI 그림(나무 → 木)을 넣은 깔끔한 카드 · 그림 때문에 파일이 커요'}],
-  ['🫧 과학', '기체의 압력·온도와 부피', 'gas', {
-    claude:'피스톤 속 입자가 움직이는 인트로 · 장마다 그림 하나',
-    gemini:'입자 상자를 슬라이더로 직접 조작 · 효과음 · 기능이 많아요',
-    chatgpt:'AI 그림(공기 방울) 표지 · 반듯한 카드 틀 · 파일이 커요'}]
+/* ---------------- 06 세 화가 비교: 같은 주문(과학 라이브 슬라이드 → 인트로 덧칠) 결과 액자 3개, 누르면 크게 ---------------- */
+const CMP_AI = [ // [키, 이름, 별명, 색, 한 줄]
+  ['claude', 'Claude', '연출가', '#d97757', '개념을 이야기하는 인트로 · 한 장에 핵심만 크게'],
+  ['gemini', 'Gemini', '꼼꼼한 수업 도우미', '#4f8cff', '눌러 보는 실험 버튼 · 기능이 많아요'],
+  ['chatgpt', 'ChatGPT', '깔끔한 발표 자료', '#10a37f', '정돈된 카드 · 가볍고 반듯해요']
 ];
-let cmpSub = 0;
-const cmpFile = (k, ai) => 'apps/compare/' + GALC[k][2] + '-' + ai + '.html';
-function cmpTabs(){ $('cmpTabs').innerHTML = GALC.map((c, k) => `<button class="ctab${k === cmpSub ? ' on' : ''}" data-cmp-tab="${k}">${c[0]}<small>${c[1]}</small></button>`).join(''); }
+const cmpFile = ai => 'apps/compare/gas2-' + ai + '.html';
 function cmpFit(){ document.querySelectorAll('#cmpGal .cth').forEach(b => { const f = b.querySelector('iframe'); if (f) f.style.transform = `scale(${b.clientWidth / 1600})`; }); }
 function cmpShow(on){
   if (!on){ $('cmpGal').innerHTML = ''; return; } // 다른 장으로 가면 비워서 가볍게 (돌아오면 인트로가 처음부터)
-  cmpTabs(); const c = GALC[cmpSub];
-  $('cmpGal').innerHTML = Object.keys(CMP_AI).map(ai => { const a = CMP_AI[ai]; return `<button class="cfr" data-cmp-ai="${ai}">
-    <div class="frame"><div class="cth"><iframe src="${cmpFile(cmpSub, ai)}" title="${a[0]}가 만든 ${c[1]}" tabindex="-1"></iframe><span class="zoom">🔍 크게</span></div></div>
-    <div class="clab"><b>${a[0]}</b><em style="background:${a[2]}">${a[1]}</em></div><p>${c[3][ai]}</p></button>`; }).join('');
+  $('cmpGal').innerHTML = CMP_AI.map(a => `<button class="cfr" data-cmp-ai="${a[0]}">
+    <div class="frame"><div class="cth"><iframe src="${cmpFile(a[0])}" title="${a[1]}가 만든 과학 라이브 슬라이드" tabindex="-1"></iframe></div></div>
+    <div class="clab"><b>${a[1]}</b><em style="background:${a[3]}">${a[2]}</em></div><p>${a[4]}</p></button>`).join('');
   cmpFit();
 }
 function cmpOpen(ai){
-  const c = GALC[cmpSub], hide = $('cmpGal').classList.contains('hide');
-  $('vTitle').textContent = c[0] + ' ' + c[1] + (hide ? '' : ' · ' + CMP_AI[ai][0]);
-  $('vFrame').src = cmpFile(cmpSub, ai);
-  $('vAlt').innerHTML = Object.keys(CMP_AI).map((x, n) => `<button data-cmp-alt="${x}" class="${x === ai ? 'on' : ''}">${hide ? '화가 ' + (n + 1) : CMP_AI[x][0]}</button>`).join('');
+  const a = CMP_AI.find(x => x[0] === ai);
+  $('vTitle').textContent = a[1] + ' · ' + a[2];
+  $('vFrame').src = cmpFile(ai);
+  $('vAlt').innerHTML = CMP_AI.map(x => `<button data-cmp-alt="${x[0]}" class="${x[0] === ai ? 'on' : ''}">${x[1]}</button>`).join('');
   $('viewer').classList.add('cmp'); $('viewer').classList.remove('hidden');
 }
 document.addEventListener('click', e => {
-  const tb = e.target.closest('[data-cmp-tab]'); if (tb){ cmpSub = +tb.dataset.cmpTab; cmpShow(true); return; }
   const fr = e.target.closest('[data-cmp-ai]'); if (fr){ cmpOpen(fr.dataset.cmpAi); return; }
   const al = e.target.closest('[data-cmp-alt]'); if (al){ cmpOpen(al.dataset.cmpAlt); return; }
 });
-$('cmpHide').onclick = () => { const h = $('cmpGal').classList.toggle('hide'); $('cmpHide').textContent = h ? '🙉 화가 이름 공개' : '🙈 화가 이름 가리기'; };
 addEventListener('resize', cmpFit);
 
 /* ---------------- 넘기기 ---------------- */
