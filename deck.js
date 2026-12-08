@@ -310,15 +310,23 @@ const GALC = [ // [탭 이름, 주제, 파일 앞말, {AI: 한 줄 특징}]
   ['🫧 과학', '기체의 압력·온도와 부피', 'gas', {
     claude:'피스톤 속 입자가 움직이는 인트로 · 장마다 그림 하나',
     gemini:'입자 상자를 슬라이더로 직접 조작 · 효과음 · 기능이 많아요',
-    chatgpt:'AI 그림(공기 방울) 표지 · 반듯한 카드 틀 · 파일이 커요'}]
+    chatgpt:'AI 그림(공기 방울) 표지 · 반듯한 카드 틀 · 파일이 커요'}],
+  ['🫧 과학 ②', '두 번에 나눠 주문', 'gas2', {
+    claude:'분자 → 꾹 누르면 → 데우면, 개념을 이야기하는 인트로 · 가벼운 6장',
+    gemini:'첫 덧칠은 코드를 줄여 줘서 까만 화면 → "전체 코드를 다시 줘"로 해결 · 피스톤 실험 버튼',
+    chatgpt:'빛나는 입자 오프닝 + 건너뛰기 · 그림을 빼서 가벼워짐(514KB → 19KB)'},
+    ['처음엔 라이브 슬라이드만 주문, 그다음 덧칠', '"인트로 영상을 모션 그래픽으로 만들어 줘"'],
+    {'gemini-broken': '💥 Gemini 첫 덧칠(깨짐)'}]
 ];
+const CORD0 = ['라이브 슬라이드 주문', '"○○ 학습 시간 인트로 영상을 모션 그래픽으로 만들어서 보여 줘"'];
 let cmpSub = 0;
 const cmpFile = (k, ai) => 'apps/compare/' + GALC[k][2] + '-' + ai + '.html';
 function cmpTabs(){ $('cmpTabs').innerHTML = GALC.map((c, k) => `<button class="ctab${k === cmpSub ? ' on' : ''}" data-cmp-tab="${k}">${c[0]}<small>${c[1]}</small></button>`).join(''); }
 function cmpFit(){ document.querySelectorAll('#cmpGal .cth').forEach(b => { const f = b.querySelector('iframe'); if (f) f.style.transform = `scale(${b.clientWidth / 1600})`; }); }
 function cmpShow(on){
   if (!on){ $('cmpGal').innerHTML = ''; return; } // 다른 장으로 가면 비워서 가볍게 (돌아오면 인트로가 처음부터)
-  cmpTabs(); const c = GALC[cmpSub];
+  cmpTabs(); const c = GALC[cmpSub], o = c[4] || CORD0;
+  $('cmpOrd').innerHTML = `<span>${o[0]} <i>+</i></span><b>${o[1]}</b>`;
   $('cmpGal').innerHTML = Object.keys(CMP_AI).map(ai => { const a = CMP_AI[ai]; return `<button class="cfr" data-cmp-ai="${ai}">
     <div class="frame"><div class="cth"><iframe src="${cmpFile(cmpSub, ai)}" title="${a[0]}가 만든 ${c[1]}" tabindex="-1"></iframe><span class="zoom">🔍 크게</span></div></div>
     <div class="clab"><b>${a[0]}</b><em style="background:${a[2]}">${a[1]}</em></div><p>${c[3][ai]}</p></button>`; }).join('');
@@ -326,9 +334,11 @@ function cmpShow(on){
 }
 function cmpOpen(ai){
   const c = GALC[cmpSub], hide = $('cmpGal').classList.contains('hide');
-  $('vTitle').textContent = c[0] + ' ' + c[1] + (hide ? '' : ' · ' + CMP_AI[ai][0]);
+  const ex = c[5] || {}, nm = x => CMP_AI[x] ? CMP_AI[x][0] : ex[x];
+  $('vTitle').textContent = c[0] + ' ' + c[1] + (hide ? '' : ' · ' + nm(ai));
   $('vFrame').src = cmpFile(cmpSub, ai);
-  $('vAlt').innerHTML = Object.keys(CMP_AI).map((x, n) => `<button data-cmp-alt="${x}" class="${x === ai ? 'on' : ''}">${hide ? '화가 ' + (n + 1) : CMP_AI[x][0]}</button>`).join('');
+  $('vAlt').innerHTML = Object.keys(CMP_AI).map((x, n) => `<button data-cmp-alt="${x}" class="${x === ai ? 'on' : ''}">${hide ? '화가 ' + (n + 1) : nm(x)}</button>`).join('')
+    + (hide ? '' : Object.keys(ex).map(x => `<button data-cmp-alt="${x}" class="${x === ai ? 'on' : ''}">${ex[x]}</button>`).join(''));
   $('viewer').classList.add('cmp'); $('viewer').classList.remove('hidden');
 }
 document.addEventListener('click', e => {

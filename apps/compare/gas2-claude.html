@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기체의 압력·온도와 부피</title>
+<meta name="claude:search" content="중학교 과학 수업용 슬라이드입니다. 시작할 때 기체 분자가 움직이고 피스톤이 누르거나 가열하는 모션 그래픽 인트로가 자동으로 재생됩니다. 보일 법칙과 샤를 법칙, 생활 속 예시를 한 화면에 한 장씩 보여 주고, 마지막에 퀴즈와 정답 공개 버튼이 있습니다. TV에 띄워 키보드 방향키나 리모컨으로 넘기는 라이브 프레젠테이션 형태입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#eaf3fa; --panel:#ffffff; --ink:#12304a; --muted:#4c6a82; --line:#c9dceb;
+  --cold:#2d7fd3; --hot:#e0502f; --air:#1c9a8a; --ok:#177a4a; --okbg:#dff3e7;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f2234; --panel:#173149; --ink:#eaf3fa; --muted:#a9c2d6; --line:#2c4a63;
+    --cold:#6fb1f2; --hot:#ff8a68; --air:#4fd1bf; --ok:#7fe0a9; --okbg:#1a4a35;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f2234; --panel:#173149; --ink:#eaf3fa; --muted:#a9c2d6; --line:#2c4a63;
+  --cold:#6fb1f2; --hot:#ff8a68; --air:#4fd1bf; --ok:#7fe0a9; --okbg:#1a4a35;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  word-break:keep-all;line-height:1.4}
+.deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+  padding:5vh 7vw 11vh}
+.slide.active{display:flex}
+h1{font-size:clamp(34px,7vw,110px);margin:0 0 2vh;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4.6vw,76px);margin:0 0 3vh;line-height:1.2;letter-spacing:-.01em}
+.sub{font-size:clamp(18px,2.6vw,42px);color:var(--muted);margin:0}
+.rule{font-size:clamp(20px,3.1vw,50px);font-weight:700;margin:0 0 3vh;max-width:22em}
+.row{display:flex;gap:4vw;align-items:flex-end;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;align-items:center;gap:1.6vh;font-size:clamp(16px,2.2vw,34px);font-weight:600;text-align:center}
+.fig small{font-size:.8em;color:var(--muted);font-weight:500}
+.box{border:.5vw solid var(--ink);border-radius:1.2vw;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800}
+.arrow{font-size:clamp(28px,4vw,64px);color:var(--muted);align-self:center}
+.balloon{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.4vw;padding:3vh 2.4vw}
+.card h3{font-size:clamp(22px,3vw,48px);margin:0 0 1.4vh}
+.card p{font-size:clamp(17px,2.3vw,38px);margin:0 0 1vh}
+.tag{display:inline-block;border-radius:99px;padding:.2em .8em;font-size:clamp(15px,1.9vw,30px);font-weight:700;color:#fff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin-top:2vh}
+.opt{background:var(--panel);border:.4vw solid var(--line);border-radius:1.4vw;padding:3vh 2vw;text-align:center;
+  font-size:clamp(26px,4.2vw,70px);font-weight:800}
+.quiz.revealed .opt.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.quiz.revealed .opt.wrong{opacity:.4}
+.answer{visibility:hidden;margin-top:3vh;font-size:clamp(18px,2.5vw,40px);font-weight:600;max-width:30em}
+.quiz.revealed .answer{visibility:visible}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:99px}
+button:focus-visible{outline:4px solid var(--cold);outline-offset:3px}
+.reveal{align-self:flex-start;margin-top:3vh;padding:.5em 1.6em;font-size:clamp(20px,2.8vw,44px);font-weight:800;background:var(--ink);color:var(--bg)}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:1.4vw;
+  padding:1.4vh 3vw calc(1.4vh + env(safe-area-inset-bottom,0px))}
+.prog{flex:1;height:.8vh;min-height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--cold)}
+.bar button{padding:.35em 1em;font-size:clamp(14px,1.8vw,28px);font-weight:700}
+.count{font-size:clamp(14px,1.8vw,28px);color:var(--muted);min-width:4.5em;text-align:center}
+.intro{padding:0}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1s}
+.intro .cap{position:absolute;left:0;right:0;top:4vh;text-align:center;font-size:clamp(24px,4.2vw,70px);font-weight:800;letter-spacing:-.01em;transition:opacity .4s}
+.intro .ttl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transition:opacity 1s;pointer-events:none;padding:0 7vw 8vh}
+.intro.done .ttl{opacity:1}
+.intro.done canvas{opacity:.14}
+.intro.done .cap{opacity:0}
+@media (max-width:700px){.cards,.opts{grid-template-columns:1fr}.slide{padding:4vh 6vw 12vh}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide intro active" id="intro" data-i="0" aria-label="인트로 영상">
+    <canvas id="introCv"></canvas>
+    <div class="cap" id="introCap">기체 분자는 쉬지 않고 움직여요</div>
+    <div class="ttl" id="introTitle"><h1>기체의 압력·온도와 부피</h1><p class="sub">→ 키를 눌러 시작해요</p></div>
+  </section>
+
+  <section class="slide" data-i="1">
+    <h1>기체의 압력·온도와 부피</h1>
+    <p class="sub">압력이 변하면, 온도가 변하면 기체의 부피는 어떻게 될까요?</p>
+  </section>
+
+  <section class="slide" data-i="2">
+    <h2>보일 법칙</h2>
+    <p class="rule">온도가 일정할 때, 압력이 2배가 되면 부피는 1/2이 돼요. 압력과 부피는 반비례예요.</p>
+    <div class="row">
+      <div class="fig">
+        <div class="box" style="width:22vw;height:22vw;max-height:36vh;max-width:36vh">부피 V</div>
+        압력 1<small>온도 일정</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="fig">
+        <div class="box" style="width:22vw;height:11vw;max-height:18vh;max-width:36vh;border-color:var(--air);color:var(--air)">부피 V/2</div>
+        압력 2배<small>온도 일정</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-i="3">
+    <h2>샤를 법칙</h2>
+    <p class="rule">압력이 일정할 때, 온도가 높아지면 부피가 커져요.</p>
+    <div class="row">
+      <div class="fig">
+        <div class="balloon" style="width:18vh;height:18vh;background:var(--cold)">작아요</div>
+        온도 낮음<small>압력 일정</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="fig">
+        <div class="balloon" style="width:34vh;height:34vh;background:var(--hot)">커져요</div>
+        온도 높음<small>압력 일정</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-i="4">
+    <h2>우리 생활 속에서 찾아봐요</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>높은 산에서 과자 봉지가 부풀어요</h3>
+        <p>산 위로 올라갈수록 바깥 압력이 작아져서 봉지 속 공기의 부피가 커져요.</p>
+        <span class="tag" style="background:var(--air)">보일 법칙</span>
+      </div>
+      <div class="card">
+        <h3>찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요</h3>
+        <p>공 속 공기의 온도가 높아져서 부피가 커지기 때문이에요.</p>
+        <span class="tag" style="background:var(--hot)">샤를 법칙</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide quiz" id="quiz" data-i="5">
+    <h2>퀴즈! 물속 공기 방울은 올라갈수록 어떻게 될까요?</h2>
+    <div class="opts">
+      <div class="opt right" id="optA">커져요</div>
+      <div class="opt wrong" id="optB">작아져요</div>
+    </div>
+    <p class="answer" id="answer">정답은 “커져요”! 위로 올라갈수록 주변 압력이 작아지니까 공기 방울의 부피가 커져요.</p>
+    <button class="reveal" id="revealBtn" type="button">정답 공개</button>
+  </section>
+
+</div>
+
+<div class="bar">
+  <button id="prev" type="button" aria-label="이전 슬라이드">이전</button>
+  <div class="prog"><i id="pbar"></i></div>
+  <span class="count" id="count"></span>
+  <button id="full" type="button" aria-label="전체 화면">전체 화면</button>
+  <button id="next" type="button" aria-label="다음 슬라이드">다음</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var quiz = document.getElementById('quiz');
+  var btn = document.getElementById('revealBtn');
+  var i = 0;
+
+  function show(n, skipHash){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === i); });
+    document.getElementById('pbar').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    if (slides[i].id === 'intro') introStart(); else introStop();
+    if (!skipHash) { try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {} }
+  }
+  function fromHash(){
+    var m = /^#s(\d+)$/.exec(location.hash);
+    show(m ? parseInt(m[1], 10) - 1 : 0, true);
+  }
+  function setReveal(on){
+    quiz.classList.toggle('revealed', on);
+    btn.textContent = on ? '정답 숨기기' : '정답 공개';
+  }
+  function onQuiz(){ return slides[i] === quiz; }
+  function next(){ show(i + 1); }
+  function prev(){ show(i - 1); }
+  function toggleFull(){
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+
+  btn.addEventListener('click', function(){ setReveal(!quiz.classList.contains('revealed')); });
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  document.getElementById('full').addEventListener('click', toggleFull);
+  window.addEventListener('hashchange', fromHash);
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { next(); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { prev(); e.preventDefault(); }
+    else if (k === ' ' || k === 'Enter') {
+      if (e.target && e.target.tagName === 'BUTTON') return;
+      e.preventDefault();
+      if (onQuiz()) setReveal(!quiz.classList.contains('revealed')); else next();
+    }
+    else if (k === 'f' || k === 'F') { toggleFull(); }
+    else if (k === 'Home') { show(0); }
+    else if (k === 'End') { show(slides.length - 1); }
+  });
+
+  /* ===== 인트로 모션 그래픽 ===== */
+  var introEl = document.getElementById('intro');
+  var cv = document.getElementById('introCv'), cx = cv.getContext('2d');
+  var capEl = document.getElementById('introCap');
+  var mols = [], raf = 0, t0 = 0, lastT = 0, capIdx = -1;
+  var W = 0, H = 0, bl = 0, bw = 0, bb = 0, fh = 0, rad = 6, col = {};
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CAPS = ['기체 분자는 쉬지 않고 움직여요', '꾹 누르면? 압력 ↑ 부피 ↓', '데우면? 온도 ↑ 부피 ↑'];
+
+  function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+  function sm(x){ x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  function hx(s){ return [parseInt(s.substr(1, 2), 16), parseInt(s.substr(3, 2), 16), parseInt(s.substr(5, 2), 16)]; }
+  function mix(a, b, k){ var p = hx(a), q = hx(b); return 'rgb(' + p.map(function(v, n){ return Math.round(v + (q[n] - v) * k); }).join(',') + ')'; }
+  function readCols(){
+    var cs = getComputedStyle(document.documentElement);
+    ['--ink', '--air', '--hot', '--cold', '--muted'].forEach(function(n){ col[n] = cs.getPropertyValue(n).trim() || '#12304a'; });
+  }
+  function layout(){
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    W = r.width; H = r.height;
+    cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    bw = Math.min(W * 0.5, H * 0.9); bl = (W - bw) / 2; bb = H * 0.86; fh = H * 0.56;
+    rad = Math.max(5, H * 0.013);
+  }
+  function resetMols(){
+    mols = [];
+    for (var k = 0; k < 38; k++){
+      var a = Math.random() * 6.283;
+      mols.push({x: bl + rad + Math.random() * (bw - 2 * rad), y: bb - rad - Math.random() * (fh - 2 * rad), vx: Math.cos(a), vy: Math.sin(a)});
+    }
+  }
+  function hFrac(t){
+    if (t < 3.5) return 1;
+    if (t < 5.5) return 1 - 0.5 * sm((t - 3.5) / 2);
+    if (t < 8) return 0.5;
+    if (t < 10.5) return 0.5 + 0.65 * sm((t - 8) / 2.5);
+    return 1.15;
+  }
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    var t = (now - t0) / 1000, dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+    var hf = hFrac(t), h = clamp((t - 8) / 2, 0, 1), sp = H * 0.26 * (1 + 1.4 * h);
+    var top = bb - hf * fh, k, m;
+    cx.clearRect(0, 0, W, H);
+    if (h > 0){
+      cx.globalAlpha = 0.55 * h; cx.fillStyle = col['--hot'];
+      cx.fillRect(bl - 6, bb + 8, bw + 12, H * 0.035);
+      cx.globalAlpha = 0.3 * h; cx.fillRect(bl + bw * 0.1, bb + 8 + H * 0.035, bw * 0.8, H * 0.03);
+      cx.globalAlpha = 1;
+    }
+    cx.strokeStyle = col['--ink']; cx.lineWidth = Math.max(5, H * 0.008); cx.lineJoin = 'round';
+    cx.beginPath(); cx.moveTo(bl, top); cx.lineTo(bl, bb); cx.lineTo(bl + bw, bb); cx.lineTo(bl + bw, top); cx.stroke();
+    cx.fillStyle = col['--ink'];
+    cx.fillRect(bl - 4, top - H * 0.025, bw + 8, H * 0.025);
+    cx.fillRect(bl + bw / 2 - 5, top - H * 0.1, 10, H * 0.08);
+    if (t > 3.5 && t < 8){
+      cx.globalAlpha = sm((t - 3.5) / 0.8) * (t > 7.3 ? clamp((8 - t) / 0.7, 0, 1) : 1);
+      cx.fillStyle = col['--air'];
+      for (k = -1; k <= 1; k++){
+        var ax = bl + bw / 2 + k * bw * 0.25, ay = top - H * 0.13;
+        cx.beginPath(); cx.moveTo(ax - 14, ay - 22); cx.lineTo(ax + 14, ay - 22); cx.lineTo(ax, ay + 4); cx.closePath(); cx.fill();
+      }
+      cx.globalAlpha = 1;
+    }
+    cx.fillStyle = h > 0 ? mix(col['--air'], col['--hot'], h) : col['--air'];
+    for (k = 0; k < mols.length; k++){
+      m = mols[k];
+      m.x += m.vx * sp * dt; m.y += m.vy * sp * dt;
+      if (m.x < bl + rad){ m.x = bl + rad; m.vx = Math.abs(m.vx); }
+      if (m.x > bl + bw - rad){ m.x = bl + bw - rad; m.vx = -Math.abs(m.vx); }
+      if (m.y < top + rad){ m.y = top + rad; m.vy = Math.abs(m.vy); }
+      if (m.y > bb - rad){ m.y = bb - rad; m.vy = -Math.abs(m.vy); }
+      cx.beginPath(); cx.arc(m.x, m.y, rad, 0, 6.283); cx.fill();
+    }
+    var ci = t < 3.5 ? 0 : (t < 8 ? 1 : 2);
+    if (ci !== capIdx){ capIdx = ci; capEl.textContent = CAPS[ci]; }
+    if (t >= 12.5) introEl.classList.add('done');
+  }
+  function introStart(){
+    introStop();
+    introEl.classList.remove('done');
+    if (reduce){ cv.style.display = 'none'; introEl.classList.add('done'); return; }
+    readCols(); layout(); resetMols(); capIdx = -1;
+    t0 = lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function introStop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+  window.addEventListener('resize', function(){ if (raf) layout(); });
+
+  fromHash();
+})();
+</script>
+</body>
+</html>

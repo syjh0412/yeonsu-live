@@ -449,8 +449,8 @@ a.pill{text-decoration:none}
 .cord i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tomato);color:#fff;font-weight:900;margin-left:6px}
 .cord b{background:#fff;border:3px dashed var(--tomato);border-radius:12px;padding:6px 16px;color:var(--ink);font-size:25px}
 .crow{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
-.ctabs{display:flex;gap:14px}
-.ctab{font:400 30px Jua;padding:10px 26px;border-radius:99px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.ctabs{display:flex;gap:12px}
+.ctab{font:400 28px Jua;padding:10px 20px;border-radius:99px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
 .ctab small{font:700 20px "Noto Sans KR";color:var(--soft);margin-left:8px}
 .ctab.on{background:var(--ink);color:#fff}
 .ctab.on small{color:var(--light)}

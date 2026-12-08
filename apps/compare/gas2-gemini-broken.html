@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[과학] 기체의 압력·온도와 부피 - 라이브 슬라이드</title>
+  <style>
+    /* ==========================================================================
+       1. 기본 리셋 및 디자인 토큰 (TV 대화면 가독성 최우선)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0b1120;
+      --bg-surface: #1e293b;
+      --bg-card: rgba(30, 41, 59, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* 법칙별 포인트 컬러 */
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --orange: #fb923c;
+      --orange-glow: rgba(251, 146, 60, 0.35);
+      --emerald: #34d399;
+      --emerald-glow: rgba(52, 211, 153, 0.35);
+      --yellow: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+      word-break: keep-all;
+    }
+
+    /* 배경 은은한 그리드 및 조명 효과 */
+    .bg-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(251, 146, 60, 0.10), transparent 45%),
+        linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 4vmin 4vmin;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. 상단 진행 바 및 헤더 컨트롤
+       ========================================================================== */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 1.8vh;
+      left: 3vw;
+      right: 3vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .subject-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 1.2rem;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      font-size: clamp(0.95rem, 1.3vw, 1.35rem);
+      font-weight: 700;
+      color: var(--cyan);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      pointer-events: auto;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1.1rem;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      color: var(--text-sub);
+      font-size: clamp(0.9rem, 1.15vw, 1.2rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-icon:hover {
+      background: rgba(51, 65, 85, 0.95);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       3. 슬라이드 컨테이너 및 전환 애니메이션
+       ========================================================================== */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 8.5vh 4.5vw 10.5vh 4.5vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(40px) scale(0.985);
+      transition:
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.45s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide.prev {
+      transform: translateX(-40px) scale(0.985);
+    }
+
+    /* 공통 타이포그래피 */
+    .slide-header {
+      margin-bottom: 2.5vh;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-size: clamp(1rem, 1.35vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.9vh;
+    }
+
+    .badge-cyan {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .badge-orange {
+      background: rgba(251, 146, 60, 0.16);
+      color: var(--orange);
+      border: 1px solid rgba(251, 146, 60, 0.4);
+    }
+
+    .badge-emerald {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    h1.hero-title {
+      font-size: clamp(2.6rem, 5.2vw, 5.6rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2.slide-title {
+      font-size: clamp(2rem, 3.6vw, 3.9rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       4. 슬라이드 1: 타이틀 화면
+       ========================================================================== */
+    .title-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 4vw;
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-sub {
+      margin-top: 2.2vh;
+      font-size: clamp(1.3rem, 2.1vw, 2.3rem);
+      color: var(--text-sub);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .hero-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 3.5vh;
+    }
+
+    .keyword-chip {
+      padding: 0.85rem 1.6rem;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: clamp(1.1rem, 1.55vw, 1.65rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-visual-box {
+      position: relative;
+      width: 100%;
+      height: 54vh;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(56, 189, 248, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-visual-label {
+      padding: 1rem 1.5rem;
+      background: rgba(30, 41, 59, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: clamp(1rem, 1.25vw, 1.35rem);
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #heroCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       5. 슬라이드 2 & 3: 법칙 설명 + 인터랙티브 시뮬레이터
+       ========================================================================== */
+    .law-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 3.5vw;
+      align-items: stretch;
+      flex: 1;
+      max-height: 70vh;
+    }
+
+    .concept-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 3.2vh 2.8vw;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .core-statement {
+      font-size: clamp(1.55rem, 2.55vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+
+    .highlight-cyan {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+      padding: 0.1em 0.35em;
+      border-radius: 10px;
+    }
+
+    .highlight-orange {
+      color: var(--orange);
+      background: rgba(251, 146, 60, 0.15);
+      padding: 0.1em 0.35em;
+      border-radius: 10px;
+    }
+
+    .relation-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 20px;
+      padding: 2vh 1.5vw;
+      border: 1px solid var(--border-subtle);
+      margin: 2vh 0;
+    }
+
+    .rel-item {
+      text-align: center;
+    }
+
+    .rel-label {
+      font-size: clamp(1rem, 1.3vw, 1.4rem);
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .rel-value {
+      font-size: clamp(1.6rem, 2.6vw, 2.8rem);
+      font-weight: 900;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+    }
+
+    .control-hint {
+      font-size: clamp(1rem, 1.25vw, 1.35rem);
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .toggle-btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .sim-btn {
+      padding: 1.6vh 1.2vw;
+      border-radius: 18px;
+      border: 2px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-sub);
+      font-size: clamp(1.15rem, 1.6vw, 1.75rem);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .sim-btn:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+
+    .sim-btn.active-cyan {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border-color: #7dd3fc;
+      color: #082f49;
+      box-shadow: 0 8px 25px var(--cyan-glow);
+    }
+
+    .sim-btn.active-orange {
+      background: linear-gradient(135deg, #ea580c, #fb923c);
+      border-color: #fed7aa;
+      color: #431407;
+      box-shadow: 0 8px 25px var(--orange-glow);
+    }
+
+    /* 시뮬레이터 캔버스 패널 */
+    .sim-panel {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 2vh 2vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .sim-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.2vh;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: clamp(1.05rem, 1.4vw, 1.5rem);
+      font-weight: 700;
+    }
+
+    .sim-canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      margin-top: 1.2vh;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #090d16;
+    }
+
+    .sim-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       6. 슬라이드 4: 생활 속의 예 (2단 카드)
+       ========================================================================== */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3vw;
+      flex: 1;
+      max-height: 68vh;
+    }
+
+    .example-card {
+      background: var(--bg-card);
+      border-radius: 28px;
+      padding: 3vh 2.5vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid var(--border-subtle);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+      transition: transform 0.3s ease;
+    }
+
+    .example-card.boyle-card {
+      border-top: 8px solid var(--cyan);
+    }
+
+    .example-card.charles-card {
+      border-top: 8px solid var(--orange);
+    }
+
+    .example-illustration {
+      height: 25vh;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1.8vh 0;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .example-headline {
+      font-size: clamp(1.5rem, 2.3vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    .example-desc {
+      margin-top: 1.2vh;
+      font-size: clamp(1.1rem, 1.5vw, 1.65rem);
+      color: var(--text-sub);
+      line-height: 1.5;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 1.4vh 1.4vw;
+      border-radius: 16px;
+    }
+
+    /* ==========================================================================
+       7. 슬라이드 5: 확인 퀴즈 및 정답 공개
+       ========================================================================== */
+    .quiz-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      max-width: 1300px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .quiz-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 32px;
+      padding: 3.5vh 3.5vw;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-visual {
+      margin: 0 auto 2vh auto;
+      width: min(460px, 60vw);
+      height: 18vh;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 45%, #0c4a6e 100%);
+      border-radius: 22px;
+      border: 2px solid rgba(186, 230, 253, 0.4);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 물방울 상승 애니메이션 */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(186, 230, 253, 0.35));
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      animation: riseBubble 4.5s infinite ease-in;
+    }
+
+    @keyframes riseBubble {
+      0% {
+        bottom: 8%;
+        transform: scale(0.45);
+        opacity: 0.4;
+      }
+      50% {
+        opacity: 0.95;
+      }
+      100% {
+        bottom: 78%;
+        transform: scale(1.35);
+        opacity: 0.9;
+      }
+    }
+
+    .quiz-question {
+      font-size: clamp(1.75rem, 3vw, 3.25rem);
+      font-weight: 900;
+      line-height: 1.38;
+      color: #ffffff;
+      margin-bottom: 3vh;
+    }
+
+    .quiz-choices {
+      display: flex;
+      justify-content: center;
+      gap: 2vw;
+      margin-bottom: 3vh;
+    }
+
+    .choice-pill {
+      padding: 1.2vh 2.8vw;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid var(--border-subtle);
+      font-size: clamp(1.35rem, 2vw, 2.2rem);
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .reveal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      padding: 1.8vh 3.6vw;
+      font-size: clamp(1.4rem, 2.2vw, 2.4rem);
+      font-weight: 900;
+      color: #022c22;
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 12px 32px var(--emerald-glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reveal-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 40px rgba(52, 211, 153, 0.55);
+    }
+
+    .reveal-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 정답 공개 박스 */
+    .answer-box {
+      display: none;
+      margin-top: 1vh;
+      padding: 2.5vh 2.5vw;
+      background: rgba(6, 78, 59, 0.55);
+      border: 2px solid var(--emerald);
+      border-radius: 24px;
+      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .answer-box.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88) translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .answer-title {
+      font-size: clamp(1.9rem, 3.2vw, 3.5rem);
+      font-weight: 900;
+      color: var(--emerald);
+      margin-bottom: 1vh;
+    }
+
+    .answer-explain {
+      font-size: clamp(1.2rem, 1.75vw, 1.9rem);
+      color: #ecfdf5;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .reset-quiz-btn {
+      margin-top: 1.5vh;
+      padding: 0.6rem 1.4rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #a7f3d0;
+      border-radius: 12px;
+      font-size: clamp(0.95rem, 1.2vw, 1.3rem);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       4. 슬라이드 1: 풀스크린 모션 그래픽 인트로 오프닝
+       ========================================================================== */
+    .slide.intro-slide {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .intro-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #0f172a 0%, #060a14 100%);
+    }
+
+    #introMotionCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* 방송 오프닝 느낌의 시네마틱 레터박스 & HUD 프레임 */
+    .intro-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 48%, rgba(3, 7, 18, 0.78) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .intro-hud-corner {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-color: rgba(56, 189, 248, 0.45);
+      border-style: solid;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .intro-stage.playing .intro-hud-corner { opacity: 1; }
+    .hud-tl { top: 8.5vh; left: 4vw; border-width: 3px 0 0 3px; border-radius: 8px 0 0 0; }
+    .hud-tr { top: 8.5vh; right: 4vw; border-width: 3px 3px 0 0; border-radius: 0 8px 0 0; }
+    .hud-bl { bottom: 11vh; left: 4vw; border-width: 0 0 3px 3px; border-radius: 0 0 0 8px; }
+    .hud-br { bottom: 11vh; right: 4vw; border-width: 0 3px 3px 0; border-radius: 0 0 8px 0; }
+
+    /* 키네틱 타이포그래피 오버레이 */
+    .intro-typography {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      padding: 0 6vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .kinetic-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 1.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: var(--cyan);
+      font-size: clamp(1.05rem, 1.45vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+      opacity: 0;
+      transform: translateY(28px) scale(0.9);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .kinetic-title-wrap {
+      margin: 2.2vh 0 1.8vh 0;
+      overflow: hidden;
+      padding: 0.5rem 1rem;
+    }
+
+    .kinetic-title {
+      font-size: clamp(3rem, 6.2vw, 6.8rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 15%, #bae6fd 55%, #fed7aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.65));
+      opacity: 0;
+      transform: translateY(65px) scale(0.94);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .kinetic-subtitle {
+      font-size: clamp(1.35rem, 2.3vw, 2.5rem);
+      font-weight: 700;
+      color: #e2e8f0;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .kinetic-pills {
+      display: flex;
+      gap: 1.2vw;
+      margin-top: 3vh;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .kinetic-pill {
+      padding: 0.65rem 1.4rem;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: clamp(1rem, 1.35vw, 1.45rem);
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    /* 타임라인 단계별 활성화 클래스 */
+    .intro-stage.phase-text .kinetic-kicker,
+    .intro-stage.phase-text .kinetic-title,
+    .intro-stage.phase-text .kinetic-subtitle,
+    .intro-stage.phase-text .kinetic-pills {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 인트로 하단 액션 버튼 영역 (Phase 3에서 등장) */
+    .intro-cta-group {
+      margin-top: 4.2vh;
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .intro-stage.phase-ready .intro-cta-group {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .btn-start-lesson {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.6vh 2.8vw;
+      border-radius: 999px;
+      border: 2px solid #7dd3fc;
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #082f49;
+      font-size: clamp(1.25rem, 1.85vw, 2rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.55);
+      animation: pulseCta 2.2s infinite ease-in-out;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-start-lesson:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.85);
+    }
+
+    @keyframes pulseCta {
+      0%, 100% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 44px rgba(56, 189, 248, 0.85); }
+    }
+
+    .btn-replay-intro {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.5vh 1.8vw;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      font-size: clamp(1.05rem, 1.4vw, 1.5rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-replay-intro:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* 인트로 영상 타임라인 진행 바 */
+    .intro-timeline-bar {
+      position: absolute;
+      bottom: 9.2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, 68vw);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      pointer-events: none;
+    }
+
+    .intro-timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(0.8rem, 1vw, 1.05rem);
+      font-weight: 700;
+      color: rgba(186, 230, 253, 0.85);
+      letter-spacing: 0.06em;
+    }
+
+    .intro-timeline-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .intro-timeline-progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--orange), var(--emerald));
+      border-radius: 999px;
+    }
+/* ... existing code ... -->
+  <!-- 메인 슬라이드 덱 (총 5장) -->
+  <main class="deck" id="deck">
+    
+    <!-- ==================== SLIDE 1: 모션 그래픽 인트로 ==================== -->
+    <section class="slide intro-slide active" data-slide="0">
+      <div class="intro-stage" id="introStage">
+        <canvas id="introMotionCanvas"></canvas>
+        <div class="intro-vignette"></div>
+
+        <!-- 방송 HUD 코너 가이드 -->
+        <div class="intro-hud-corner hud-tl"></div>
+        <div class="intro-hud-corner hud-tr"></div>
+        <div class="intro-hud-corner hud-bl"></div>
+        <div class="intro-hud-corner hud-br"></div>
+
+        <!-- 중앙 키네틱 타이포그래피 & 컨트롤 -->
+        <div class="intro-typography">
+          <div class="kinetic-kicker">
+            <span>⚛️</span>
+            <span>과학 탐구 라이브 오프닝</span>
+          </div>
+
+          <div class="kinetic-title-wrap">
+            <h1 class="kinetic-title">기체의 압력·온도와 부피</h1>
+          </div>
+
+          <p class="kinetic-subtitle">보일 법칙과 샤를 법칙의 비밀</p>
+
+          <div class="kinetic-pills">
+            <span class="kinetic-pill" style="border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">
+              압력 ▲ ➔ 부피 ▼ (보일 법칙)
+            </span>
+            <span class="kinetic-pill" style="border-color: rgba(251, 146, 60, 0.45); color: #fdba74;">
+              온도 ▲ ➔ 부피 ▲ (샤를 법칙)
+            </span>
+          </div>
+
+          <div class="intro-cta-group">
+            <button class="btn-start-lesson" onclick="nextSlide()">
+              <span>수업 시작하기</span>
+              <span>➔</span>
+            </button>
+            <button class="btn-replay-intro" onclick="replayIntroMotion()" title="인트로 영상 다시 재생 (R키)">
+              <span>↺ 인트로 다시 재생</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 인트로 영상 타임라인 인디케이터 -->
+        <div class="intro-timeline-bar">
+          <div class="intro-timeline-meta">
+            <span id="introPhaseLabel">INTRO OPENING · 입자 에너지 응집</span>
+            <span id="introTimeLabel">00:00 / 00:08</span>
+          </div>
+          <div class="intro-timeline-track">
+            <div class="intro-timeline-progress" id="introTimelineProgress"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: 보일 법칙 ==================== -->
+    <section class="slide" data-slide="1">
+      <div class="slide-header">
+        <span class="badge badge-cyan">핵심 법칙 1 · 압력과 부피의 관계</span>
+        <h2 class="slide-title">1. 보일 법칙 (Boyle's Law)</h2>
+      </div>
+
+      <div class="law-layout">
+        <div class="concept-panel">
+          <div>
+            <p class="core-statement">
+              <span style="color: var(--text-sub); font-size: 0.78em;">온도가 일정할 때,</span><br>
+              압력이 <span class="highlight-cyan">2배</span>가 되면<br>
+              부피는 <span class="highlight-cyan">1/2</span>로 줄어듭니다.
+            </p>
+          </div>
+
+          <div class="relation-box">
+            <div class="rel-item">
+              <div class="rel-label">외부 압력</div>
+              <div class="rel-value" style="color: var(--cyan);">2배 ▲</div>
+            </div>
+            <div style="font-size: clamp(1.8rem, 3vw, 3.2rem); font-weight: 900; color: var(--text-muted);">⇄</div>
+            <div class="rel-item">
+              <div class="rel-label">기체 부피</div>
+              <div class="rel-value" style="color: var(--yellow);">1/2배 ▼</div>
+            </div>
+            <div class="rel-item">
+              <div class="rel-label">관계</div>
+              <div class="rel-value" style="color: #fff;">반비례</div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-hint">👇 버튼을 눌러 압력 변화를 직접 확인해 보세요!</div>
+            <div class="toggle-btn-group">
+              <button class="sim-btn active-cyan" id="boyleBtn1" onclick="setBoylePressure(1)">
+                1기압 (기본 상태)
+              </button>
+              <button class="sim-btn" id="boyleBtn2" onclick="setBoylePressure(2)">
+                2기압 (압력 2배 누르기)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-panel">
+          <div class="sim-status-bar">
+            <span style="color: var(--cyan);">🧪 피스톤 실험실 (온도 일정)</span>
+            <span id="boyleStatusText" style="color: #fff;">압력: 1기압 | 부피: 100%</span>
+          </div>
+          <div class="sim-canvas-wrap">
+            <canvas id="boyleCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: 샤를 법칙 ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header">
+        <span class="badge badge-orange">핵심 법칙 2 · 온도와 부피의 관계</span>
+        <h2 class="slide-title">2. 샤를 법칙 (Charles's Law)</h2>
+      </div>
+
+      <div class="law-layout">
+        <div class="concept-panel">
+          <div>
+            <p class="core-statement">
+              <span style="color: var(--text-sub); font-size: 0.78em;">압력이 일정할 때,</span><br>
+              온도가 <span class="highlight-orange">높아지면</span><br>
+              기체의 부피는 <span class="highlight-orange">커집니다.</span>
+            </p>
+          </div>
+
+          <div class="relation-box">
+            <div class="rel-item">
+              <div class="rel-label">기체 온도</div>
+              <div class="rel-value" style="color: var(--orange);">상승 🔥</div>
+            </div>
+            <div style="font-size: clamp(1.8rem, 3vw, 3.2rem); font-weight: 900; color: var(--text-muted);">➔</div>
+            <div class="rel-item">
+              <div class="rel-label">입자 운동</div>
+              <div class="rel-value" style="color: var(--yellow);">활발 ⚡</div>
+            </div>
+            <div class="rel-item">
+              <div class="rel-label">기체 부피</div>
+              <div class="rel-value" style="color: var(--orange);">증가 ▲</div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-hint">👇 버튼을 눌러 온도를 높여 보세요!</div>
+            <div class="toggle-btn-group">
+              <button class="sim-btn active-orange" id="charlesBtnLow" onclick="setCharlesTemp('low')">
+                ❄️ 차가운 상태 (저온)
+              </button>
+              <button class="sim-btn" id="charlesBtnHigh" onclick="setCharlesTemp('high')">
+                🔥 가열하기 (고온)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-panel">
+          <div class="sim-status-bar">
+            <span style="color: var(--orange);">🌡️ 가열 실린더 실험실 (압력 일정)</span>
+            <span id="charlesStatusText" style="color: #fff;">상태: 저온 | 입자 운동: 보통</span>
+          </div>
+          <div class="sim-canvas-wrap">
+            <canvas id="charlesCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: 생활 속 예시 ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header">
+        <span class="badge badge-emerald">생활 속 과학 원리</span>
+        <h2 class="slide-title">3. 우리 주변의 기체 부피 변화</h2>
+      </div>
+
+      <div class="examples-grid">
+        <!-- 카드 A: 보일 법칙 -->
+        <article class="example-card boyle-card">
+          <div>
+            <span class="badge badge-cyan" style="margin-bottom: 0.6rem;">보일 법칙의 예 (압력 ↓ ➔ 부피 ↑)</span>
+            <h3 class="example-headline">높은 산에서 과자 봉지가 빵빵하게 부풀어요!</h3>
+          </div>
+
+          <div class="example-illustration">
+            <svg viewBox="0 0 420 170" width="100%" height="100%">
+              <!-- 산 배경 -->
+              <polygon points="20,155 110,30 200,155" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+              <polygon points="85,65 110,30 135,65 120,58 110,68 100,58" fill="#e0f2fe"/>
+              <text x="110" y="145" fill="#bae6fd" font-size="15" font-weight="bold" text-anchor="middle">높은 산 (기압 낮음)</text>
+
+              <!-- 화살표 -->
+              <path d="M 215 90 L 255 90" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="255,82 270,90 255,98" fill="#38bdf8"/>
+
+              <!-- 부푼 과자 봉지 -->
+              <rect x="285" y="32" width="110" height="112" rx="22" fill="#0284c7" stroke="#7dd3fc" stroke-width="3"/>
+              <path d="M 285 45 L 275 28 L 405 28 L 395 45 Z" fill="#38bdf8"/>
+              <path d="M 285 132 L 275 148 L 405 148 L 395 132 Z" fill="#38bdf8"/>
+              <!-- 팽창 화살표 -->
+              <path d="M 312 88 L 296 88 M 368 88 L 384 88 M 340 60 L 340 46 M 340 116 L 340 130" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+              <text x="340" y="94" fill="#ffffff" font-size="17" font-weight="900" text-anchor="middle">과자 봉지</text>
+            </svg>
+          </div>
+
+          <p class="example-desc">
+            높은 산으로 올라갈수록 주변 <strong>공기의 압력(기압)이 낮아져</strong> 봉지 속 기체의 부피가 커집니다.
+          </p>
+        </article>
+
+        <!-- 카드 B: 샤를 법칙 -->
+        <article class="example-card charles-card">
+          <div>
+            <span class="badge badge-orange" style="margin-bottom: 0.6rem;">샤를 법칙의 예 (온도 ↑ ➔ 부피 ↑)</span>
+            <h3 class="example-headline">찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요!</h3>
+          </div>
+
+          <div class="example-illustration">
+            <svg viewBox="0 0 420 170" width="100%" height="100%">
+              <!-- 찌그러진 탁구공 -->
+              <path d="M 65 45 A 45 45 0 1 0 115 120 Q 95 95 110 75 Q 90 60 65 45 Z" fill="#fb923c" stroke="#fed7aa" stroke-width="3"/>
+              <text x="82" y="152" fill="#fed7aa" font-size="15" font-weight="bold" text-anchor="middle">찌그러진 공</text>
+
+              <!-- 화살표 + 불꽃 -->
+              <path d="M 155 85 L 200 85" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="200,77 215,85 200,93" fill="#fb923c"/>
+              <text x="182" y="68" fill="#facc15" font-size="15" font-weight="bold" text-anchor="middle">뜨거운 물 🔥</text>
+
+              <!-- 비커와 팽팽해진 탁구공 -->
+              <path d="M 245 35 L 245 145 L 385 145 L 385 35" fill="none" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="248" y="65" width="134" height="78" fill="rgba(251, 146, 60, 0.25)"/>
+              <circle cx="315" cy="92" r="42" fill="#fb923c" stroke="#ffffff" stroke-width="3"/>
+              <text x="315" y="98" fill="#431407" font-size="16" font-weight="900" text-anchor="middle">팽팽!</text>
+            </svg>
+          </div>
+
+          <p class="example-desc">
+            뜨거운 물에 넣으면 탁구공 속 <strong>기체의 온도가 높아져</strong> 입자 운동이 활발해지고 부피가 커집니다.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: 확인 퀴즈 ==================== -->
+    <section class="slide" data-slide="4">
+      <div class="quiz-container">
+        <div class="quiz-card">
+          <span class="badge badge-emerald" style="margin-bottom: 1.2vh;">배운 내용 확인 퀴즈!</span>
+
+          <!-- 물속 공기 방울 애니메이션 일러스트 -->
+          <div class="quiz-visual" aria-hidden="true">
+            <div style="position: absolute; top: 8px; right: 14px; font-size: 0.95rem; font-weight: 800; color: #e0f2fe;">🌊 수면 (압력 작음)</div>
+            <div style="position: absolute; bottom: 8px; right: 14px; font-size: 0.95rem; font-weight: 800; color: #7dd3fc;">⚓ 물속 깊은 곳 (압력 큼)</div>
+            <div class="bubble" style="left: 28%; width: 34px; height: 34px; animation-delay: 0s;"></div>
+            <div class="bubble" style="left: 48%; width: 42px; height: 42px; animation-delay: 1.4s;"></div>
+            <div class="bubble" style="left: 66%; width: 30px; height: 30px; animation-delay: 2.7s;"></div>
+          </div>
+
+          <h2 class="quiz-question">
+            Q. 물속의 공기 방울은 수면 위로 올라갈수록<br>
+            <span style="color: var(--cyan);">커질까요</span>, <span style="color: var(--orange);">작아질까요</span>?
+          </h2>
+
+          <!-- 정답 공개 전 영역 -->
+          <div id="quizPromptArea">
+            <div class="quiz-choices">
+              <div class="choice-pill">① 점점 커진다</div>
+              <div class="choice-pill">② 점점 작아진다</div>
+            </div>
+            <button class="reveal-btn" id="revealAnswerBtn" onclick="revealQuizAnswer()">
+              <span>✨ 정답 공개</span>
+            </button>
+          </div>
+
+          <!-- 정답 공개 후 영역 -->
+          <div class="answer-box" id="quizAnswerBox">
+            <div class="answer-title">🎉 정답: 커져요! (① 점점 커진다)</div>
+            <p class="answer-explain">
+              물 위로 올라갈수록 물의 깊이(수압)가 얕아져 <strong>공기 방울을 누르는 압력이 작아지므로</strong>,<br>
+              <span style="color: var(--yellow); text-decoration: underline;">보일 법칙</span>에 따라 공기 방울의 부피가 점점 커집니다!
+            </p>
+            <button class="reset-quiz-btn" onclick="resetQuizAnswer()">↺ 문제 다시 보기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 슬라이드 인디케이터 및 이전/다음 버튼 -->
+  <footer class="bottom-nav">
+    <div class="nav-dots" id="navDots">
+      <button class="dot active" onclick="goToSlide(0)" aria-label="1번 슬라이드"></button>
+      <button class="dot" onclick="goToSlide(1)" aria-label="2번 슬라이드"></button>
+      <button class="dot" onclick="goToSlide(2)" aria-label="3번 슬라이드"></button>
+      <button class="dot" onclick="goToSlide(3)" aria-label="4번 슬라이드"></button>
+      <button class="dot" onclick="goToSlide(4)" aria-label="5번 슬라이드"></button>
+    </div>
+
+    <div class="nav-controls">
+      <div class="slide-counter" id="slideCounter">1 / 5</div>
+      <button class="nav-btn" id="prevBtn" onclick="prevSlide()">◀ 이전</button>
+      <button class="nav-btn primary" id="nextBtn" onclick="nextSlide()">다음 ▶</button>
+    </div>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. 슬라이드 전환 및 키보드/터치 내비게이션 로직
+       ========================================================================== */
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    const progressFill = document.getElementById('progressFill');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    function updateSlideUI() {
+      slides.forEach((slide, index) => {
+        slide.classList.remove('active', 'prev');
+        if (index === currentSlide) {
+          slide.classList.add('active');
+        } else if (index < currentSlide) {
+          slide.classList.add('prev');
+        }
+      });
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+      });
+
+      const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+      progressFill.style.width = `${progressPercent}%`;
+      slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+
+      // 1번 슬라이드로 돌아올 때 인트로 모션 그래픽 자동 시작
+      if (currentSlide === 0) {
+        replayIntroMotion();
+      }
+
+      // 슬라이드 전환 시 캔버스 크기 재조정
+      resizeAllCanvases();
+    }
+/* ... existing code ... -->
+    // 키보드 단축키 (방향키, 스페이스바, 엔터, F키, R키)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Enter' && currentSlide === 4) {
+        e.preventDefault();
+        revealQuizAnswer();
+      } else if (e.key.toLowerCase() === 'r' && currentSlide === 0) {
+        e.preventDefault();
+        replayIntroMotion();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+/* ... existing code ... -->
+    /* ==========================================================================
+       4. 인터랙티브 기체 입자 시뮬레이션 & 풀스크린 모션 그래픽 (Canvas)
+       ========================================================================== */
+    // (A) 슬라이드 1: 방송급 모션 그래픽 인트로 엔진 (8초 시퀀스 + 루프)
+    const introCanvas = document.getElementById('introMotionCanvas');
+    const introCtx = introCanvas.getContext('2d');
+    const introStage = document.getElementById('introStage');
+    const introTimelineProgress = document.getElementById('introTimelineProgress');
+    const introPhaseLabel = document.getElementById('introPhaseLabel');
+    const introTimeLabel = document.getElementById('introTimeLabel');
+
+    let introStartTime = performance.now();
+    const INTRO_DURATION = 7.5; // 7.5초 오프닝 시퀀스 후 라이브 루프 전환
+
+    // 소용돌이 및 기체 입자 65개 초기화
+    const introParticles = Array.from({ length: 65 }, (_, i) => {
+      const angle = (i / 65) * Math.PI * 2 + Math.random() * 0.5;
+      const dist = 260 + Math.random() * 480;
+      return {
+        angle,
+        startDist: dist,
+        orbitRatio: 0.15 + Math.random() * 0.78,
+        size: 3.5 + Math.random() * 5.5,
+        speed: (Math.random() > 0.5 ? 1 : -1) * (0.6 + Math.random() * 1.1),
+        phaseOffset: Math.random() * Math.PI * 2,
+        type: i % 2 === 0 ? 'boyle' : 'charles' // 청록(압력) & 주황(온도) 입자
+      };
+    });
+
+    // 충격파 리플 배열
+    let introRipples = [];
+    let lastRippleMilestone = -1;
+
+    function replayIntroMotion() {
+      introStartTime = performance.now();
+      introRipples = [];
+      lastRippleMilestone = -1;
+      introStage.classList.remove('phase-text', 'phase-ready');
+      introStage.classList.add('playing');
+    }
+
+    function renderIntroMotion(now) {
+      if (currentSlide !== 0 || introCanvas.width === 0) return;
+
+      const w = introCanvas.width;
+      const h = introCanvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.46;
+      const baseRadius = Math.min(w, h) * 0.25;
+
+      const elapsed = (now - introStartTime) / 1000;
+      const clampedT = Math.min(elapsed, INTRO_DURATION);
+
+      // 타임라인 진행 바 및 텍스트 상태 업데이트
+      const progressPct = (clampedT / INTRO_DURATION) * 100;
+      introTimelineProgress.style.width = `${progressPct}%`;
+      const secStr = String(Math.floor(clampedT)).padStart(2, '0');
+      introTimeLabel.textContent = `00:${secStr} / 00:07`;
+
+      // 단계별 클래스 및 리플 트리거
+      if (elapsed < 2.3) {
+        introPhaseLabel.textContent = 'PHASE 01 · 기체 입자 에너지 응집';
+        if (lastRippleMilestone < 0 && elapsed > 0.4) {
+          introRipples.push({ r: 10, maxR: baseRadius * 2.2, alpha: 0.75, color: '#38bdf8' });
+          lastRippleMilestone = 0;
+        }
+      } else if (elapsed < 5.2) {
+        introStage.classList.add('phase-text');
+        if (elapsed < 3.75) {
+          introPhaseLabel.textContent = 'PHASE 02 · 압력 증가 → 부피 압축 (보일 법칙)';
+          if (lastRippleMilestone < 1) {
+            introRipples.push({ r: baseRadius * 1.4, maxR: baseRadius * 0.5, alpha: 0.85, color: '#38bdf8', inward: true });
+            lastRippleMilestone = 1;
+          }
+        } else {
+          introPhaseLabel.textContent = 'PHASE 03 · 온도 상승 → 부피 팽창 (샤를 법칙)';
+          if (lastRippleMilestone < 2) {
+            introRipples.push({ r: baseRadius * 0.6, maxR: baseRadius * 2.4, alpha: 0.9, color: '#fb923c' });
+            lastRippleMilestone = 2;
+          }
+        }
+      } else {
+        introStage.classList.add('phase-text', 'phase-ready');
+        introPhaseLabel.textContent = 'READY · 수업 시작 대기 중 (R키: 오프닝 다시 재생)';
+      }
+
+      // 1. 잔상 효과가 있는 딥 스페이스 클리어
+      introCtx.fillStyle = 'rgba(6, 10, 20, 0.34)';
+      introCtx.fillRect(0, 0, w, h);
+
+      // 2. 중앙 기체 챔버 반지름 계산 (보일 압축 -> 샤를 팽창 -> 호흡 루프)
+      let chamberScale = 1.0;
+      let activeTheme = 'neutral'; // 'neutral' | 'compress' | 'expand'
+
+      if (elapsed < 2.3) {
+        // 0~2.3s: 입자가 모여들며 챔버 형성
+        const t = elapsed / 2.3;
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        chamberScale = 0.25 + 0.75 * easeOut;
+      } else if (elapsed < 3.75) {
+        // 2.3~3.75s: 보일 법칙 압축 연출 (반지름 0.64배로 수축)
+        const t = (elapsed - 2.3) / 1.45;
+        const wave = Math.sin(t * Math.PI);
+        chamberScale = 1.0 - 0.36 * wave;
+        activeTheme = 'compress';
+      } else if (elapsed < 5.3) {
+        // 3.75~5.3s: 샤를 법칙 열팽창 연출 (반지름 1.32배로 확장)
+        const t = (elapsed - 3.75) / 1.55;
+        const wave = Math.sin(t * Math.PI);
+        chamberScale = 1.0 + 0.34 * wave;
+        activeTheme = 'expand';
+      } else {
+        // 5.3s+: 부드러운 호흡 루프
+        chamberScale = 1.0 + Math.sin((elapsed - 5.3) * 1.6) * 0.06;
+      }
+
+      const currentRadius = baseRadius * chamberScale;
+
+      // 3. 배경 방사형 광선(Light Beams) & 동심원 궤도
+      introCtx.save();
+      introCtx.translate(cx, cy);
+      introCtx.rotate(elapsed * 0.12);
+      for (let i = 0; i < 12; i++) {
+        introCtx.rotate(Math.PI / 6);
+        const beamGrad = introCtx.createLinearGradient(0, 0, currentRadius * 2.3, 0);
+        beamGrad.addColorStop(0, activeTheme === 'expand' ? 'rgba(251, 146, 60, 0.09)' : 'rgba(56, 189, 248, 0.09)');
+        beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        introCtx.fillStyle = beamGrad;
+        introCtx.beginPath();
+        introCtx.moveTo(0, 0);
+        introCtx.lineTo(currentRadius * 2.3, -24);
+        introCtx.lineTo(currentRadius * 2.3, 24);
+        introCtx.closePath();
+        introCtx.fill();
+      }
+      introCtx.restore();
+
+      // 4. 반투명 3D 글로우 기체 챔버 구체
+      const sphereGrad = introCtx.createRadialGradient(
+        cx - currentRadius * 0.25,
+        cy - currentRadius * 0.25,
+        currentRadius * 0.1,
+        cx,
+        cy,
+        currentRadius
+      );
+      if (activeTheme === 'expand') {
+        sphereGrad.addColorStop(0, 'rgba(254, 215, 170, 0.22)');
+        sphereGrad.addColorStop(0.65, 'rgba(251, 146, 60, 0.12)');
+        sphereGrad.addColorStop(1, 'rgba(234, 88, 12, 0.32)');
+      } else {
+        sphereGrad.addColorStop(0, 'rgba(186, 230, 253, 0.20)');
+        sphereGrad.addColorStop(0.65, 'rgba(56, 189, 248, 0.10)');
+        sphereGrad.addColorStop(1, 'rgba(2, 132, 199, 0.32)');
+      }
+
+      introCtx.beginPath();
+      introCtx.arc(cx, cy, currentRadius, 0, Math.PI * 2);
+      introCtx.fillStyle = sphereGrad;
+      introCtx.fill();
+
+      // 외곽 링 및 점선 궤도
+      introCtx.lineWidth = 2.5;
+      introCtx.strokeStyle = activeTheme === 'expand' ? 'rgba(251, 146, 60, 0.75)' : 'rgba(56, 189, 248, 0.75)';
+      introCtx.stroke();
+
+      introCtx.save();
+      introCtx.setLineDash([8, 10]);
+      introCtx.lineWidth = 1.5;
+      introCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      introCtx.beginPath();
+      introCtx.arc(cx, cy, currentRadius * 1.18, -elapsed * 0.4, Math.PI * 2 - elapsed * 0.4);
+      introCtx.stroke();
+      introCtx.restore();
+
+      // 5. 압력 화살표(보일 압축) & 열파동(샤를 팽창) 벡터 그래픽
+      if (activeTheme === 'compress') {
+        const arrowDist = currentRadius + 28;
+        introCtx.strokeStyle = '#38bdf8';
+        introCtx.fillStyle = '#38bdf8';
+        introCtx.lineWidth = 4;
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          const x1 = cx + Math.cos(a) * (arrowDist + 36);
+          const y1 = cy + Math.sin(a) * (arrowDist + 36);
+          const x2 = cx + Math.cos(a) * arrowDist;
+          const y2 = cy + Math.sin(a) * arrowDist;
+          introCtx.beginPath();
+          introCtx.moveTo(x1, y1);
+          introCtx.lineTo(x2, y2);
+          introCtx.stroke();
+
+          // 화살촉
+          introCtx.beginPath();
+          introCtx.arc(x2, y2, 5, 0, Math.PI * 2);
+          introCtx.fill();
+        }
+      } else if (activeTheme === 'expand') {
+        const arrowStart = currentRadius - 10;
+        introCtx.strokeStyle = '#fb923c';
+        introCtx.fillStyle = '#fb923c';
+        introCtx.lineWidth = 4;
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2 + 0.2;
+          const x1 = cx + Math.cos(a) * arrowStart;
+          const y1 = cy + Math.sin(a) * arrowStart;
+          const x2 = cx + Math.cos(a) * (arrowStart + 44);
+          const y2 = cy + Math.sin(a) * (arrowStart + 44);
+          introCtx.beginPath();
+          introCtx.moveTo(x1, y1);
+          introCtx.lineTo(x2, y2);
+          introCtx.stroke();
+
+          introCtx.beginPath();
+          introCtx.arc(x2, y2, 5, 0, Math.PI * 2);
+          introCtx.fill();
+        }
+      }
+
+      // 6. 에너지 충격파 리플 애니메이션
+      for (let i = introRipples.length - 1; i >= 0; i--) {
+        const rp = introRipples[i];
+        if (rp.inward) {
+          rp.r -= 6;
+          rp.alpha -= 0.022;
+        } else {
+          rp.r += 7;
+          rp.alpha -= 0.018;
+        }
+        if (rp.alpha <= 0 || rp.r <= 5) {
+          introRipples.splice(i, 1);
+          continue;
+        }
+        introCtx.beginPath();
+        introCtx.arc(cx, cy, rp.r, 0, Math.PI * 2);
+        introCtx.strokeStyle = rp.color;
+        introCtx.globalAlpha = Math.max(0, rp.alpha);
+        introCtx.lineWidth = 3;
+        introCtx.stroke();
+        introCtx.globalAlpha = 1;
+      }
+
+      // 7. 기체 입자 65개 움직임 (소용돌이 집결 -> 챔버 내부 활발한 운동)
+      const gatherProgress = Math.min(1, elapsed / 2.1);
+      const gatherEase = 1 - Math.pow(1 - gatherProgress, 3);
+      const tempSpeedBoost = activeTheme === 'expand' ? 2.4 : (activeTheme === 'compress' ? 1.4 : 1.0);
+
+      introParticles.forEach((p) => {
+        p.angle += 0.016 * p.speed * tempSpeedBoost;
+        const targetDist = currentRadius * p.orbitRatio;
+        const dist = p.startDist * (1 - gatherEase) + targetDist * gatherEase;
+
+        const wobbleX = Math.cos(elapsed * 3.2 * tempSpeedBoost + p.phaseOffset) * 14 * gatherEase;
+        const wobbleY = Math.sin(elapsed * 2.9 * tempSpeedBoost + p.phaseOffset) * 14 * gatherEase;
+
+        const px = cx + Math.cos(p.angle) * dist + wobbleX;
+        const py = cy + Math.sin(p.angle) * dist + wobbleY;
+
+        const pColor = activeTheme === 'expand'
+          ? '#fb923c'
+          : (p.type === 'boyle' ? '#38bdf8' : '#fdba74');
+
+        introCtx.beginPath();
+        introCtx.arc(px, py, p.size, 0, Math.PI * 2);
+        introCtx.fillStyle = pColor;
+        introCtx.shadowColor = pColor;
+        introCtx.shadowBlur = 12;
+        introCtx.fill();
+        introCtx.shadowBlur = 0;
+      });
+    }
+
+    // (B) 보일 법칙 시뮬레이터 상태
+    const boyleCanvas = document.getElementById('boyleCanvas');
+    const boyleCtx = boyleCanvas.getContext('2d');
+    let boylePressure = 1; // 1기압 또는 2기압
+    let boylePistonRatio = 0.22; // 상단 여백 비율 (0.22 = 부피 100%, 0.61 = 부피 50%)
+    const boyleParticles = Array.from({ length: 24 }, () => ({
+      x: Math.random() * 260 + 40,
+      y: Math.random() * 140 + 180,
+      vx: (Math.random() - 0.5) * 4.2,
+      vy: (Math.random() - 0.5) * 4.2,
+      r: 7
+    }));
+
+    function setBoylePressure(pressure) {
+      boylePressure = pressure;
+      document.getElementById('boyleBtn1').classList.toggle('active-cyan', pressure === 1);
+      document.getElementById('boyleBtn2').classList.toggle('active-cyan', pressure === 2);
+      document.getElementById('boyleStatusText').textContent =
+        pressure === 1 ? '압력: 1기압 | 부피: 100% (1)' : '압력: 2기압 | 부피: 50% (1/2)';
+    }
+
+    // (C) 샤를 법칙 시뮬레이터 상태
+    const charlesCanvas = document.getElementById('charlesCanvas');
+    const charlesCtx = charlesCanvas.getContext('2d');
+    let charlesTemp = 'low'; // 'low' 또는 'high'
+    let charlesPistonRatio = 0.52; // 0.52 = 저온(작은 부피), 0.18 = 고온(큰 부피)
+    const charlesParticles = Array.from({ length: 24 }, () => ({
+      x: Math.random() * 260 + 40,
+      y: Math.random() * 120 + 200,
+      vx: (Math.random() - 0.5) * 3.0,
+      vy: (Math.random() - 0.5) * 3.0,
+      r: 7
+    }));
+
+    function setCharlesTemp(mode) {
+      charlesTemp = mode;
+      document.getElementById('charlesBtnLow').classList.toggle('active-orange', mode === 'low');
+      document.getElementById('charlesBtnHigh').classList.toggle('active-orange', mode === 'high');
+      document.getElementById('charlesStatusText').textContent =
+        mode === 'low' ? '상태: 저온 ❄️ | 입자 운동: 느림' : '상태: 고온 🔥 | 입자 운동: 매우 활발';
+    }
+
+    // 캔버스 해상도 동기화
+    function resizeCanvas(canvas) {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvas(introCanvas);
+      resizeCanvas(boyleCanvas);
+      resizeCanvas(charlesCanvas);
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    // 애니메이션 메인 루프
+    function animateSimulations(now) {
+      // 1. 인트로 모션 그래픽 렌더
+      renderIntroMotion(now || performance.now());
+
+      // 2. 보일 법칙 캔버스 렌더
+      if (currentSlide === 1 && boyleCanvas.width > 0) {
+        const w = boyleCanvas.width;
+        const h = boyleCanvas.height;
+        boyleCtx.clearRect(0, 0, w, h);
+
+        const padX = w * 0.16;
+        const bottomY = h - 22;
+        const targetRatio = boylePressure === 1 ? 0.22 : 0.61;
+        boylePistonRatio += (targetRatio - boylePistonRatio) * 0.1;
+
+        const pistonY = h * boylePistonRatio;
+
+        // 실린더 벽
+        boyleCtx.strokeStyle = '#64748b';
+        boyleCtx.lineWidth = 4;
+        boyleCtx.beginPath();
+        boyleCtx.moveTo(padX, 20);
+        boyleCtx.lineTo(padX, bottomY);
+        boyleCtx.lineTo(w - padX, bottomY);
+        boyleCtx.lineTo(w - padX, 20);
+        boyleCtx.stroke();
+
+        // 내부 기체 영역 채우기
+        boyleCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+        boyleCtx.fillRect(padX + 2, pistonY, w - padX * 2 - 4, bottomY - pistonY - 2);
+
+        // 피스톤 막대 및 판
+        boyleCtx.fillStyle = '#38bdf8';
+        boyleCtx.fillRect(padX + 2, pistonY - 14, w - padX * 2 - 4, 14);
+        boyleCtx.fillStyle = '#94a3b8';
+        boyleCtx.fillRect(w / 2 - 8, 10, 16, pistonY - 24);
+
+        // 추(압력) 표시
+        const weightCount = boylePressure;
+        for (let i = 0; i < weightCount; i++) {
+          const wx = w / 2 - (weightCount * 46) / 2 + i * 48;
+          boyleCtx.fillStyle = '#facc15';
+          boyleCtx.fillRect(wx, pistonY - 42, 42, 26);
+          boyleCtx.fillStyle = '#0f172a';
+          boyleCtx.font = 'bold 13px sans-serif';
+          boyleCtx.textAlign = 'center';
+          boyleCtx.fillText('추', wx + 21, pistonY - 24);
+        }
+
+        // 기체 입자 움직임 (온도 일정이므로 속력 크기 유지)
+        boyleParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < padX + p.r + 4) { p.x = padX + p.r + 4; p.vx *= -1; }
+          if (p.x > w - padX - p.r - 4) { p.x = w - padX - p.r - 4; p.vx *= -1; }
+          if (p.y < pistonY + p.r + 4) { p.y = pistonY + p.r + 4; p.vy = Math.abs(p.vy); }
+          if (p.y > bottomY - p.r - 4) { p.y = bottomY - p.r - 4; p.vy = -Math.abs(p.vy); }
+
+          boyleCtx.beginPath();
+          boyleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          boyleCtx.fillStyle = '#38bdf8';
+          boyleCtx.fill();
+        });
+      }
+
+      // 3. 샤를 법칙 캔버스 렌더
+      if (currentSlide === 2 && charlesCanvas.width > 0) {
+        const w = charlesCanvas.width;
+        const h = charlesCanvas.height;
+        charlesCtx.clearRect(0, 0, w, h);
+
+        const padX = w * 0.16;
+        const bottomY = h - 46;
+        const targetRatio = charlesTemp === 'low' ? 0.52 : 0.18;
+        charlesPistonRatio += (targetRatio - charlesPistonRatio) * 0.08;
+
+        const pistonY = h * charlesPistonRatio;
+        const speedMultiplier = charlesTemp === 'low' ? 0.85 : 2.15;
+
+        // 실린더 벽
+        charlesCtx.strokeStyle = '#64748b';
+        charlesCtx.lineWidth = 4;
+        charlesCtx.beginPath();
+        charlesCtx.moveTo(padX, 16);
+        charlesCtx.lineTo(padX, bottomY);
+        charlesCtx.lineTo(w - padX, bottomY);
+        charlesCtx.lineTo(w - padX, 16);
+        charlesCtx.stroke();
+
+        // 내부 기체 영역
+        charlesCtx.fillStyle = charlesTemp === 'low'
+          ? 'rgba(56, 189, 248, 0.12)'
+          : 'rgba(251, 146, 60, 0.18)';
+        charlesCtx.fillRect(padX + 2, pistonY, w - padX * 2 - 4, bottomY - pistonY - 2);
+
+        // 피스톤 판 (일정한 외부 압력)
+        charlesCtx.fillStyle = '#fb923c';
+        charlesCtx.fillRect(padX + 2, pistonY - 12, w - padX * 2 - 4, 12);
+
+        // 하단 열원(불꽃) 표시
+        if (charlesTemp === 'high') {
+          charlesCtx.fillStyle = '#fb923c';
+          charlesCtx.font = 'bold 22px sans-serif';
+          charlesCtx.textAlign = 'center';
+          charlesCtx.fillText('🔥🔥🔥 가열 중 🔥🔥🔥', w / 2, h - 14);
+        } else {
+          charlesCtx.fillStyle = '#7dd3fc';
+          charlesCtx.font = 'bold 18px sans-serif';
+          charlesCtx.textAlign = 'center';
+          charlesCtx.fillText('❄️ 차가운 상태 (저온)', w / 2, h - 15);
+        }
+
+        // 기체 입자 움직임
+        charlesParticles.forEach((p) => {
+          p.x += p.vx * speedMultiplier;
+          p.y += p.vy * speedMultiplier;
+
+          if (p.x < padX + p.r + 4) { p.x = padX + p.r + 4; p.vx *= -1; }
+          if (p.x > w - padX - p.r - 4) { p.x = w - padX - p.r - 4; p.vx *= -1; }
+          if (p.y < pistonY + p.r + 4) { p.y = pistonY + p.r + 4; p.vy = Math.abs(p.vy); }
+          if (p.y > bottomY - p.r - 4) { p.y = bottomY - p.r - 4; p.vy = -Math.abs(p.vy); }
+
+          charlesCtx.beginPath();
+          charlesCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          charlesCtx.fillStyle = charlesTemp === 'low' ? '#38bdf8' : '#fb923c';
+          charlesCtx.fill();
+        });
+      }
+
+      requestAnimationFrame(animateSimulations);
+    }
+
+    // 초기화 실행
+    window.addEventListener('load', () => {
+      updateSlideUI();
+      requestAnimationFrame(animateSimulations);
+    });
+  </script>
+</body>
+</html>
