@@ -529,3 +529,4 @@ h2{font-size:66px}
 .aist.ok{background:#dff4e8;color:#1c7a45}.aist.so{background:#fff1c7;color:#8a6200}.aist.no{background:#fde2dc;color:#b23a26}
 .air p{grid-column:1/-1;margin:0;font-size:25px;line-height:1.4}
 .aiw{margin-top:auto;padding-top:14px;border-top:1.5px solid #f0e9dc;font-size:23px;font-weight:700;color:var(--ink)}
+#stage .spare span{white-space:nowrap;text-wrap:nowrap;min-width:max-content}
