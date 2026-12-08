@@ -552,3 +552,19 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 #penBar .pb-cols{display:flex;justify-content:center;gap:6px;padding:4px 0}
 #penBar .pb-cols i{width:16px;height:16px;border-radius:50%;cursor:pointer;outline:2px solid transparent;outline-offset:2px}
 #penBar .pb-cols i.on{outline-color:var(--ink)}
+
+/* ===== 반가워요 낙서판 (live.js boardInit) ===== */
+.wb{margin-top:14px;position:relative}
+#wbCv{display:block;width:1700px;height:560px;background:#fff;border:2px solid #d8ccb4;border-radius:26px;box-shadow:0 14px 34px -20px rgba(29,35,64,.35);cursor:crosshair;touch-action:none;
+  background-image:radial-gradient(#e9e1d0 1.4px,transparent 1.6px);background-size:34px 34px}
+.wbbar{display:flex;align-items:center;gap:22px;margin-top:16px}
+.wbc,.wbs,.wbe{display:flex;gap:10px;align-items:center}
+.wbc i{width:40px;height:40px;border-radius:50%;cursor:pointer;outline:3px solid transparent;outline-offset:3px}
+.wbc i.on{outline-color:var(--ink)}
+.wbs i{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:2px solid #d8ccb4;background:#fff;cursor:pointer}
+.wbs i b{display:block;border-radius:50%;background:var(--ink)}
+.wbs i.on{border-color:var(--ink)}
+.wbe button{font-size:34px;width:56px;height:52px;border-radius:12px;border:2px solid #d8ccb4;background:#fff;cursor:pointer;line-height:1}
+.wbe button.on{border-color:var(--ink);background:#fff6d6}
+.wbn{margin-left:auto;font-size:22px;color:var(--soft)}
+#wbClear{font-size:22px}

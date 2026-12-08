@@ -29,6 +29,15 @@
               ".validate": "newData.hasChildren(['title','url','at']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 24 && newData.child('url').isString() && newData.child('url').val().length <= 200 && newData.child('url').val().matches(/^https:..[^ <>\"']+$/) && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 10))"
             }
           }
+        },
+        "board": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            "$id": {
+              ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber() && (!newData.child('p').exists() || (newData.child('p').isString() && newData.child('p').val().length <= 6000)) && (!newData.child('e').exists() || (newData.child('e').isString() && newData.child('e').val().length <= 8)) && (!newData.child('c').exists() || (newData.child('c').isString() && newData.child('c').val().length <= 9))"
+            }
+          }
         }
       }
     }
