@@ -148,3 +148,6 @@
 @keyframes lvTmBl{50%{box-shadow:0 0 0 10px rgba(229,57,53,.25)}}
 .lv-tmc{display:flex;gap:8px;margin-top:6px}
 .lv-tmc button{font:700 20px var(--font);width:46px;height:38px;border-radius:10px;border:1.5px solid #d8ccb4;background:#fff;cursor:pointer;color:var(--ink)}
+
+/* 현황판 자리 카드: 등급을 글자로 */
+.lv-sc .rkt{font-size:16px;font-weight:800;color:#8a5a1f;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
