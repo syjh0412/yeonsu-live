@@ -421,6 +421,10 @@ addEventListener('keydown', e => {
 });
 function fit(){ const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
 addEventListener('resize', fit); fit(); render();
+/* 주소 끝 #15 처럼 장 번호를 붙이면 그 장부터 열기 (혼자 다시 하기 정리본에서 씀) */
+const hashSlide = () => { const m = /^#(\d{1,2})$/.exec(location.hash); return m ? +m[1] - 1 : null; };
+if (hashSlide() != null) go(hashSlide());
+addEventListener('hashchange', () => { if (hashSlide() != null) go(hashSlide()); });
 
 window.DECK = {
   get cur(){ return cur; }, count: slides.length,
