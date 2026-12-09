@@ -83,7 +83,9 @@ function fbStore(){
   const warn = e => { showErr(e); throw e; };
   const st = { mode:'live', uid:null };
   st.ready = new Promise(res => auth.onAuthStateChanged(u => { if (u){ st.uid = u.uid; res(); } }));
-  st.startAnon = () => auth.currentUser ? null : auth.signInAnonymously().catch(showErr);
+  // 처음 한 번은 저장된 로그인(강사 구글 계정)을 다시 불러올 때까지 기다려요. 그래야 참가자 화면에 갔다 와도 강사 로그인이 안 풀려요.
+  st.authed = new Promise(res => { const off = auth.onAuthStateChanged(() => { off(); res(); }); });
+  st.startAnon = async () => { await st.authed; if (!auth.currentUser) auth.signInAnonymously().catch(showErr); };
   st.skew = 0; db.ref('.info/serverTimeOffset').on('value', s => { st.skew = s.val() || 0; });
   st.on = (p, cb, err) => ref(p).on('value', s => cb(s.val()), err || (() => {}));
   st.set = (p, v) => ref(p).set(v).catch(warn);
@@ -825,7 +827,7 @@ async function hostBoot(){
   try { store = (C.FIREBASE && window.firebase) ? fbStore() : demoStore(); }
   catch(e){ store = demoStore(); }
   if (store.mode === 'live'){
-    if (isHost) await Promise.race([store.ready, new Promise(r => setTimeout(r, 1500))]);
+    if (isHost) await Promise.race([store.authed, new Promise(r => setTimeout(r, 5000))]);
     else { store.startAnon(); await store.ready; }
   }
   if (isHost){ await hostBoot(); }
