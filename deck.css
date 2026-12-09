@@ -618,3 +618,13 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 #toolsSlide .tool.wide .wl{flex:0 0 520px}
 #toolsSlide .tool.wide .wl .an,#toolsSlide .tool.wide .wl .why{margin:2px 0 0}
 #toolsSlide .tool.wide .wsteps li{margin:2px 0}
+/* 낙서판 확대 */
+.wbv{width:1700px;height:560px;overflow:auto;border-radius:26px;scrollbar-width:thin}
+.wbv #wbCv{max-width:none}
+#helloBoard.wbzoom .thead{display:none}
+#helloBoard.wbzoom .wbv{height:700px}
+.wbz{display:flex;align-items:center;gap:6px;flex:none}
+.wbz button{font:800 24px var(--font);width:44px;height:46px;border-radius:12px;border:2px solid #d8ccb4;background:#fff;cursor:pointer;color:var(--ink)}
+.wbz button.on{border-color:var(--ink);background:#fff6c9}
+.wbz b{font:700 18px var(--font);min-width:54px;text-align:center}
+#wbCv.pan{cursor:grab}
