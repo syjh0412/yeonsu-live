@@ -210,7 +210,7 @@ const ERR = [
 /* ---------------- 복사·알림 ---------------- */
 const STAMP = "과제를 하나 끝낼 때마다 '참 잘했어요' 도장이 찍히고 폭죽과 소리가 나게 해 줘. 도장 개수에 따라 등급(견습 → 화가 → 작가)이 올라가게 하고, 창을 닫아도 기억하게 해 줘.";
 const DOWN = '이 웹앱을 HTML 파일로 내려받게 해 줘. 파일 이름은 index.html로 해 줘.';
-const TEXTS = {motion: '기체의 성질 인트로 영상을 모션 그래픽으로 만들어 줘. 바뀐 부분만 말고 HTML 파일 하나로 전체 코드를 다시 줘.', ghsign: 'https://github.com/signup', fname: 'index.html', down: DOWN, first: FIRST, home: HOME, fix: FIX, esc: ESC, esc2: ESC2, exit: EXIT, exit2: EXIT2, qshow: QSHOW, qfill: QFILL, stamp: STAMP};
+const TEXTS = {motion: '지금 슬라이드 맨 앞에 기체의 성질 인트로를 모션 그래픽으로 넣어 줘. 바뀐 부분만 말고 HTML 파일 하나로 전체 코드를 다시 줘.', ghsign: 'https://github.com/signup', fname: 'index.html', down: DOWN, first: FIRST, home: HOME, fix: FIX, esc: ESC, esc2: ESC2, exit: EXIT, exit2: EXIT2, qshow: QSHOW, qfill: QFILL, stamp: STAMP};
 KIT.forEach((k, i) => TEXTS['k' + i] = `[${k[0]}] ${k[1]}\n${k[2]}\n\n${KITORDER}`);
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
