@@ -84,7 +84,7 @@ function fbStore(){
   const st = { mode:'live', uid:null };
   st.ready = new Promise(res => auth.onAuthStateChanged(u => { if (u){ st.uid = u.uid; res(); } }));
   st.startAnon = () => auth.currentUser ? null : auth.signInAnonymously().catch(showErr);
-  st.on = (p, cb) => ref(p).on('value', s => cb(s.val()));
+  st.on = (p, cb, err) => ref(p).on('value', s => cb(s.val()), err || (() => {}));
   st.set = (p, v) => ref(p).set(v).catch(warn);
   st.update = (p, o) => ref(p).update(o).catch(warn);
   st.remove = p => ref(p).remove().catch(warn);
@@ -678,12 +678,22 @@ function boardInit(){
     b.onclick = () => { if (confirm('낙서판을 모두 지울까요?')) store.remove('board'); }; $('wbBar').appendChild(b); }
 
   function stroke(o){
+    if (o.t){ note(o); return; }
     if (o.e){ x.font = (o.s || 64) + 'px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(o.e, o.x, o.y); return; }
     const pts = String(o.p || '').split(' ').map(t => t.split(',').map(Number)).filter(a => a.length === 2 && !isNaN(a[0]));
     if (!pts.length) return;
     x.strokeStyle = o.c || '#1d2340'; x.fillStyle = o.c || '#1d2340'; x.lineWidth = o.w || 6; x.lineCap = x.lineJoin = 'round';
     if (pts.length === 1){ x.beginPath(); x.arc(pts[0][0], pts[0][1], (o.w || 6) / 2, 0, 7); x.fill(); return; }
     x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
+  }
+  function note(o){
+    const t = String(o.t).slice(0, 40), c = o.c || '#1d2340';
+    x.font = '600 34px Pretendard, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const w = Math.min(W - 20, x.measureText(t).width + 44), h = 62, l = Math.max(10, Math.min(W - w - 10, o.x - w / 2)), tp = Math.max(10, Math.min(H - h - 10, o.y - h / 2));
+    x.save(); x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = 10; x.shadowOffsetY = 3;
+    x.fillStyle = '#fff6c9'; x.beginPath(); x.roundRect ? x.roundRect(l, tp, w, h, 12) : x.rect(l, tp, w, h); x.fill(); x.restore();
+    x.strokeStyle = c; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(l, tp, w, h, 12) : x.rect(l, tp, w, h); x.stroke();
+    x.fillStyle = c; x.fillText(t, l + w / 2, tp + h / 2 + 1);
   }
   function redraw(){
     x.clearRect(0, 0, W, H);
@@ -697,6 +707,8 @@ function boardInit(){
   const push = o => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); mine.push(id); store.set(`board/${uid()}/${id}`, o); };
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); const [px, py] = pos(e);
+    const tx = $('wbTx').value.trim();
+    if (tx){ push({t: tx.slice(0, 40), c: col, x: px, y: py, at: Date.now()}); $('wbTx').value = ''; $('wbTx').classList.remove('on'); return; }
     if (emo){ push({e: emo, x: px, y: py, s: 64, at: Date.now()}); return; }
     drawing = {c: col, w: size, p: px + ',' + py, at: Date.now()}; cv.setPointerCapture(e.pointerId); redraw();
   });
@@ -710,7 +722,9 @@ function boardInit(){
   const end = () => { if (!drawing) return; const d = drawing; drawing = null; push(d); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   $('wbUndo').onclick = () => { const id = mine.pop(); if (id) store.remove(`board/${uid()}/${id}`); };
-  store.on('board', v => { board = v || {}; const m = board[uid()]; mine = m ? Object.keys(m).sort((a, b) => (m[a].at || 0) - (m[b].at || 0)) : []; redraw(); });
+  $('wbTx').addEventListener('input', () => { const on = !!$('wbTx').value.trim(); $('wbTx').classList.toggle('on', on); if (on){ emo = null; pick($('wbEmo'), null); } });
+  $('wbTx').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if ($('wbTx').value.trim()) D.toast('이제 판에서 붙일 곳을 눌러 주세요 👆'); } });
+  store.on('board', v => { board = v || {}; const m = board[uid()]; mine = m ? Object.keys(m).sort((a, b) => (m[a].at || 0) - (m[b].at || 0)) : []; redraw(); }, e => { showErr(e); $('wbN').textContent = '⚠️ 낙서판 연결이 막혔어요. 새로 고침해 주세요.'; });
 }
 
 async function hostBoot(){
