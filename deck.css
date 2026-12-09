@@ -641,3 +641,6 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .mailflow b{font:var(--hw) 27px/1.2 var(--head);color:var(--ink)}
 .mailflow span{font-size:21px;color:#5b6276;word-break:keep-all}
 .mailflow i{font-style:normal;align-self:center;font-size:30px;color:#b98a4e;font-weight:900}
+
+/* 쪽 번호 (맨 아래 오른쪽) */
+.pgno{position:absolute;right:46px;top:960px;font-size:18px;font-weight:700;color:var(--soft);opacity:.7;z-index:5;pointer-events:none;font-variant-numeric:tabular-nums}
