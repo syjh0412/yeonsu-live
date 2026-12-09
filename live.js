@@ -30,7 +30,7 @@ const STEPS = [
   {g:'05 전시', t:'첫 전시회에 걸기', d:'발표자 뽑기를 우리 전시회 벽에'},
   {g:'06 라이브 슬라이드', t:'라이브 슬라이드 주문하기', d:'과목·단원 한 줄 주문'},
   {g:'06 라이브 슬라이드', t:'내 수업 내용 넣기', d:'교과서·학습지 내용으로'},
-  {g:'06 라이브 슬라이드', t:'수업답게 덧칠', d:'정답 공개·타이머·그림'},
+  {g:'06 라이브 슬라이드', t:'수업답게 덧칠', d:'효과음·폭죽·그림'},
   {g:'07 답 우체통', t:'학생 입장 · 답 우체통', d:'답이 내 시트에 쌓이게'},
   {g:'08 서로 풀기', t:'걸고 서로 퀴즈 풀기', d:'새 저장소 · 서로의 시트에 답'},
   {g:'08 서로 풀기', t:'슬라이드 전시회에 걸기', d:'내 슬라이드 주소를 전시회 벽에'},
@@ -38,7 +38,7 @@ const STEPS = [
   {g:'09 마무리', t:'연수 만족도 남기기', d:'출구 카드 우체통'}
 ];
 /* 도장 수(= 마친 단계 수)에 따른 등급: 갤러리 비유 */
-const RANKS = [[0,'🎟️','관람객'],[1,'🖌️','견습 화가'],[4,'🎨','화가'],[7,'🖼️','작가'],[11,'🏛️','전시 작가'],[18,'👑','갤러리 관장']];
+const RANKS = [[0,'🎟️','관람객'],[2,'✏️','주문하는 작가'],[4,'🎨','덧칠하는 작가'],[10,'🖼️','전시 작가'],[15,'📮','우체통 작가'],[17,'👑','갤러리 관장']]; // 선생님=작가, AI=화가. [도장 수, 그림, 이름]: 한 줄 주문 · 덧칠 ① · 내 주소 열기 · 답 우체통 · 슬라이드 전시회
 const rankOf = stamps => RANKS.filter(r => stamps >= r[0]).pop();
 const stampsOf = s => s ? (s.step ?? -1) + 1 : 0;
 const ANS = {done:'다 만들었어요', doing:'하는 중이에요', lost:'모르겠어요'};
@@ -612,7 +612,7 @@ function renderHost(){
     if (!s){ d.className = 'lv-sc empty'; d.innerHTML = `<div class="n">${n}</div><div class="st">빈 자리</div>`; g.appendChild(d); continue; }
     const a = open ? t.a[n] : null;
     d.className = 'lv-sc' + (a ? ' ' + a : '') + (s.help ? ' help' : '') + (s.online === false ? ' off' : '');
-    d.innerHTML = `${s.help ? '<div class="lv-hand">🙋</div>' : ''}<div><span class="n">${n}</span><span class="nm">${esc(s.name || '')}</span><span class="rk" title="${esc(rankOf(stampsOf(s))[2])}">${rankOf(stampsOf(s))[1]}</span></div>
+    d.innerHTML = `${s.help ? '<div class="lv-hand">🙋</div>' : ''}<div><span class="n">${n}</span><span class="nm">${esc(s.name || '')}</span></div><div class="rkt">${rankOf(stampsOf(s))[1]} ${esc(rankOf(stampsOf(s))[2])} · 도장 ${stampsOf(s)}</div>
       <div class="st">${esc(stepName(s.step ?? -1))}${a ? ' · ' + ANS[a] : ''}${s.online === false ? ' · 나감' : ''}</div><div class="pb"><i style="width:${pct(s)}%"></i></div>`;
     d.onclick = e => seatMenu(e, n, s);
     g.appendChild(d);

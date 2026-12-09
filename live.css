@@ -156,3 +156,5 @@
 .lv-steptag{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:30;background:#e9f8ef;border:1.5px solid #9fd8b4;color:#1d5a35;font:600 18px var(--font);padding:5px 16px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .lv-steptag b{font-weight:800}
 #lvDone.lv-off{display:none}
+/* 현황판 자리 카드: 등급을 글자로 */
+.lv-sc .rkt{font-size:16px;font-weight:800;color:#8a5a1f;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
