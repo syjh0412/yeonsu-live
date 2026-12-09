@@ -723,6 +723,26 @@ function boardInit(){
   });
   const end = () => { if (!drawing) return; const d = drawing; drawing = null; push(d); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  // 확대·축소 (내 화면에서만): 캔버스를 키우고 상자 안에서 스크롤·끌어서 둘러보기
+  const ZS = [1, 1.5, 2, 3]; let zi = 0, pan = false;
+  function zoom(d){
+    const v = $('wbV'), cx = (v.scrollLeft + v.clientWidth / 2) / cv.offsetWidth, cy = (v.scrollTop + v.clientHeight / 2) / cv.offsetHeight;
+    zi = Math.max(0, Math.min(ZS.length - 1, zi + d)); const z = ZS[zi];
+    $('helloBoard').classList.toggle('wbzoom', z > 1);
+    cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
+    v.scrollLeft = cx * cv.offsetWidth - v.clientWidth / 2; v.scrollTop = cy * cv.offsetHeight - v.clientHeight / 2;
+    $('wbZn').textContent = Math.round(z * 100) + '%';
+    $('wbPan').classList.toggle('lv-hidden', z === 1); if (z === 1){ pan = false; $('wbPan').classList.remove('on'); cv.classList.remove('pan'); }
+  }
+  $('wbZi').onclick = () => zoom(1); $('wbZo').onclick = () => zoom(-1);
+  $('wbPan').onclick = () => { pan = !pan; $('wbPan').classList.toggle('on', pan); cv.classList.toggle('pan', pan); };
+  cv.addEventListener('pointerdown', e => {
+    if (!pan) return; e.stopImmediatePropagation(); e.preventDefault();
+    const v = $('wbV'), sx = e.clientX, sy = e.clientY, l = v.scrollLeft, t = v.scrollTop, k = v.getBoundingClientRect().width / v.offsetWidth || 1;
+    const mv = ev => { v.scrollLeft = l - (ev.clientX - sx) / k; v.scrollTop = t - (ev.clientY - sy) / k; };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  }, true);
   $('wbUndo').onclick = () => { const id = mine.pop(); if (id) store.remove(`board/${uid()}/${id}`); };
   $('wbTx').addEventListener('input', () => { const on = !!$('wbTx').value.trim(); $('wbTx').classList.toggle('on', on); if (on){ emo = null; pick($('wbEmo'), null); } });
   $('wbTx').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if ($('wbTx').value.trim()) D.toast('이제 판에서 붙일 곳을 눌러 주세요 👆'); } });

@@ -7,8 +7,8 @@
 <meta name="copyright" content="© 2026 신연. 무단 복제·배포 금지">
 <link rel="stylesheet" href="vendor/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="vendor/do-hyeon/do-hyeon.css">
-<link rel="stylesheet" href="deck.css?v=1209g">
-<link rel="stylesheet" href="live.css?v=1209g">
+<link rel="stylesheet" href="deck.css?v=1209h">
+<link rel="stylesheet" href="live.css?v=1209h">
 </head>
 <body>
 <!--
@@ -49,12 +49,13 @@
     <div class="thead"><div><div class="kick">00 입장 · 반가워요 낙서판</div><h2>반갑게 인사해요 👋</h2></div>
       <p class="lead soft" style="margin:0">그리거나, 글을 쓰고 판을 눌러 붙여요. 모두의 화면에 함께 보여요.</p></div>
     <div class="wb">
-      <canvas id="wbCv" width="1700" height="560"></canvas>
+      <div class="wbv" id="wbV"><canvas id="wbCv" width="1700" height="560"></canvas></div>
       <div class="wbbar" id="wbBar">
         <span class="wbc" id="wbCols"></span>
         <span class="wbs" id="wbSizes"></span>
         <span class="wbe" id="wbEmo"></span>
         <input class="wbt" id="wbTx" maxlength="40" placeholder="✏️ 글 쓰고 판 누르기">
+        <span class="wbz"><button id="wbZo" title="작게">－</button><b id="wbZn">100%</b><button id="wbZi" title="크게">＋</button><button id="wbPan" title="끌어서 둘러보기" class="lv-hidden">✋</button></span>
         <button class="pill w" id="wbUndo">↶ 내 것 지우기</button>
         <span class="wbn" id="wbN"></span>
       </div>
@@ -631,12 +632,12 @@
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=1209g"></script>
-<script src="deck.js?v=1209g"></script>
+<script src="config.js?v=1209h"></script>
+<script src="deck.js?v=1209h"></script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-database-compat.js"></script>
-<script src="live.js?v=1209g"></script>
-<script src="pen.js?v=1209g"></script>
+<script src="live.js?v=1209h"></script>
+<script src="pen.js?v=1209h"></script>
 </body>
 </html>
