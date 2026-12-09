@@ -364,8 +364,11 @@ function participant(){
     $('lvPill').classList.toggle('lv-hidden', !show);
     if (show) $('lvPillTx').textContent = `강사 선생님은 ${D.chName(control.slide)} · ${control.slide + 1}장에 있어요`;
   }
+  let answeredId = null; // 답을 고르면 그 질문 창은 닫아요 (강사가 새 질문을 보내면 다시 떠요)
   document.querySelectorAll('#lvCheck [data-a]').forEach(b => b.onclick = () => {
-    const ck = control.check; if (ck && myNum != null) store.set(`answers/${ck.id}/${myNum}`, b.dataset.a);
+    const ck = control.check; if (!ck || myNum == null) return;
+    store.set(`answers/${ck.id}/${myNum}`, b.dataset.a);
+    answeredId = ck.id; $('lvCheck').classList.add('lv-hidden'); D.toast('답을 보냈어요. 고마워요!');
   });
 
   function renderBar(){
@@ -405,7 +408,7 @@ function participant(){
     const look = control.look && control.look.on;
     $('lvLook').classList.toggle('lv-hidden', !look);
     if (look) $('lvLookMsg').textContent = control.look.text || '앞을 봐 주세요';
-    const ck = control.check, show = !look && ck && ck.open && myNum != null && seats[myNum];
+    const ck = control.check, show = !look && ck && ck.open && myNum != null && seats[myNum] && answeredId !== ck.id;
     $('lvCheck').classList.toggle('lv-hidden', !show);
     if (show){
       $('lvCheckQ').textContent = ck.q;
@@ -568,10 +571,12 @@ function hostStart(){
 }
 
 function tally(ck, list){
+  // 지금 접속한 자리 + 이미 답한 자리만 셉니다 (예전에 들어왔다 나간 자리는 빼요)
   const a = answers[ck.id] || {}, c = {done:0, doing:0, lost:0};
   Object.values(a).forEach(x => { if (c[x] != null) c[x]++; });
-  const none = Math.max(0, list.length - c.done - c.doing - c.lost);
-  return {html:`<div class="a-done">다 만들었어요<b>${c.done}</b></div><div class="a-doing">하는 중이에요<b>${c.doing}</b></div><div class="a-lost">모르겠어요<b>${c.lost}</b></div><div class="t-none">아직 답 안 함<b>${none}</b></div>`, c, none, a};
+  const who = list.filter(([n, s]) => s.online !== false || a[n]);
+  const none = Math.max(0, who.length - c.done - c.doing - c.lost);
+  return {html:`<div class="a-done">다 만들었어요<b>${c.done}</b></div><div class="a-doing">하는 중이에요<b>${c.doing}</b></div><div class="a-lost">모르겠어요<b>${c.lost}</b></div><div class="t-none">아직 답 안 함<b>${none}</b></div>`, c, none, a, n: who.length};
 }
 
 function renderHost(){
@@ -583,7 +588,7 @@ function renderHost(){
   tgl($('lvLookBtn'), look, '화면 가리는 중', '누르면 다시 열기', '👀 화면 가리기', 'warn');
   tgl($('lvCheckBtn'), open, '체크 받는 중', '누르면 결과 보기', '✋ 이해도 체크');
   $('lvHNow').textContent = `입장 ${online}/${SEATS}` + (helps ? ` · 🙋 ${helps}명` : '');
-  $('lvHNow2').textContent = open ? `체크 ${list.length - t.none}/${list.length} · 모르겠어요 ${t.c.lost}` : (control.stage != null ? '지금: ' + stepName(control.stage) : '');
+  $('lvHNow2').textContent = open ? `체크 ${t.n - t.none}/${t.n} · 모르겠어요 ${t.c.lost}` : (control.stage != null ? '지금: ' + stepName(control.stage) : '');
   $('lvDashBtn').textContent = '📊 현황' + (helps ? ` 🙋${helps}` : '');
 
   $('lvCkLive').classList.toggle('lv-hidden', !open);
