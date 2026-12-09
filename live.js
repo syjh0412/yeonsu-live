@@ -267,7 +267,7 @@ function galTour(on){
 }
 
 /* ================= 참가자 ================= */
-let myNum = null, follow = true;
+let myNum = null, follow = !/^#\d{1,2}$/.test(location.hash); // 장 번호로 들어오면 혼자 보기
 const SAVE = 'live-me-' + C.ROOM;
 
 function participant(){
@@ -371,7 +371,7 @@ function participant(){
     pill();
   };
   $('lvFollow').onclick = () => setFollow(!follow);
-  tgl($('lvFollow'), true, '강사 따라가는 중', '누르면 혼자 보기', '🔗 강사 따라가기');
+  tgl($('lvFollow'), follow, '강사 따라가는 중', '누르면 혼자 보기', '🔗 강사 따라가기');
   $('lvPillGo').onclick = () => setFollow(true);
   // 내가 직접 넘기면 따라가기를 잠깐 끔
   D.onMove(i => { if (follow && control.slide != null && i !== control.slide) setFollow(false); else pill(); });
