@@ -356,6 +356,7 @@ addEventListener('resize', cmpFit);
 const slides = [...document.querySelectorAll('.slide')];
 let cur = 0, here = null; const listeners = [];
 function render(){
+  const pg = document.getElementById('pgNo'); if (pg) pg.textContent = (cur + 1) + ' / ' + slides.length;
   slides.forEach((s, j) => s.classList.toggle('on', j === cur));
   const cmpOn = slides[cur].id === 'aiCompare'; if (cmpOn !== !!$('cmpGal').firstChild) cmpShow(cmpOn);
   const cmpOn2 = slides[cur].id === 'aiCompare2'; if (cmpOn2 !== !!$('cmpGal2').firstChild) cmpShow2(cmpOn2);
