@@ -236,7 +236,10 @@ $('qshowTxt').textContent = QSHOW;
 if ($('escTxt')) $('escTxt').textContent = ESC;
 $('stampTxt').textContent = STAMP;
 $('kitOrder').textContent = KITORDER;
-$('kitCards').innerHTML = KIT.map((k, i) => `<button class="kc" data-copy="k${i}"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span class="cp">자료+주문 복사</span></button>`).join('');
+$('kitCards').innerHTML = KIT.map((k, i) => `<div class="kc" data-kit="${i}" role="button" tabindex="0"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span class="cp" data-copy="k${i}">자료+주문 복사</span></div>`).join('');
+function openKit(i){ const k = KIT[i]; $('kbS').textContent = k[0]; $('kbT').textContent = k[1]; $('kbB').textContent = k[2]; $('kbCp').dataset.copy = 'k' + i; $('kitBig').classList.remove('hidden'); }
+$('kbX').onclick = () => $('kitBig').classList.add('hidden');
+$('kitBig').addEventListener('click', e => { if (e.target.id === 'kitBig') $('kitBig').classList.add('hidden'); });
 $('qfillTxt').textContent = QFILL;
 $('showCards').innerHTML = SHOW.map((d, i) => card('q' + i, d[0], d[1])).join('');
 $('aiCmp').innerHTML = CMP.map(([n, c, me, rows, when]) => `<div class="aic${me ? ' me' : ''}">
@@ -284,6 +287,7 @@ async function stepCode(i){ const r = await fetch('steps/step' + (i + 1) + '.htm
 document.addEventListener('click', async e => {
   const t = e.target;
   const cp = t.closest('[data-copy]'); if (cp){ copyText(TEXTS[cp.dataset.copy] || ''); return; }
+  const kc = t.closest('[data-kit]'); if (kc){ openKit(+kc.dataset.kit); return; }
   if (t.closest('[data-go-next]')){ go(cur + 1); return; }
   const gi = t.closest('[data-go-id]'); if (gi){ const k = slides.findIndex(x => x.id === gi.dataset.goId); if (k >= 0){ toolsBack = cur; go(k); } return; }
   if (t.closest('[data-go-tools]')){ const k = slides.findIndex(x => x.id === 'toolsSlide'); if (k >= 0){ toolsBack = cur; go(k); } return; }
@@ -409,7 +413,7 @@ $('qrBig').onclick = e => { if (e.target === $('qrBig')) $('qrBig').classList.ad
 
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea,select')) return;
-  if (e.key === 'Escape'){ $('vClose').click(); closeDrawer(); $('qrBig').classList.add('hidden'); return; }
+  if (e.key === 'Escape'){ $('vClose').click(); closeDrawer(); $('qrBig').classList.add('hidden'); $('kitBig').classList.add('hidden'); return; }
   if (!$('viewer').classList.contains('hidden')) return; // 크게 보는 중엔 장 넘기지 않기
   if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); go(cur + 1); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(cur - 1); }

@@ -628,3 +628,9 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .wbz button.on{border-color:var(--ink);background:#fff6c9}
 .wbz b{font:700 18px var(--font);min-width:54px;text-align:center}
 #wbCv.pan{cursor:grab}
+
+/* 교과 자료 카드 크게 보기 */
+.kbig{background:#fff;border-radius:28px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);padding:48px 60px;width:1150px;max-width:92%}
+.kbig .kick{color:var(--tomato)}
+.kbig h2{font-size:56px;margin:6px 0 22px}
+.kbig p{white-space:pre-line;font-size:30px;line-height:1.65;margin:0 0 30px;word-break:keep-all}
