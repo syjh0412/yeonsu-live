@@ -84,6 +84,7 @@ function fbStore(){
   const st = { mode:'live', uid:null };
   st.ready = new Promise(res => auth.onAuthStateChanged(u => { if (u){ st.uid = u.uid; res(); } }));
   st.startAnon = () => auth.currentUser ? null : auth.signInAnonymously().catch(showErr);
+  st.skew = 0; db.ref('.info/serverTimeOffset').on('value', s => { st.skew = s.val() || 0; });
   st.on = (p, cb, err) => ref(p).on('value', s => cb(s.val()), err || (() => {}));
   st.set = (p, v) => ref(p).set(v).catch(warn);
   st.update = (p, o) => ref(p).update(o).catch(warn);
@@ -450,6 +451,7 @@ function hostUI(){
       <button class="lv-b" id="lvTogether"></button>
       <button class="lv-b" id="lvLookBtn">👀 가리기</button>
       <button class="lv-b" id="lvCheckBtn">✋ 체크</button>
+      <button class="lv-b" id="lvTmBtn">⏱ 타이머</button>
       <button class="lv-b y" id="lvDashBtn">📊 현황</button>
       <div class="lv-who"><small id="lvHNow">입장 0/${SEATS}</small><b id="lvHNow2"></b></div>
     </span>`;
@@ -486,7 +488,7 @@ function hostUI(){
 }
 
 function hostStart(){
-  boardInit();
+  boardInit(); timerInit();
   $('lvLogin').classList.add('lv-hidden'); $('lvLoginTip').classList.add('lv-hidden'); $('lvHCtl').classList.remove('lv-hidden');
   const url = location.origin + location.pathname;
   $('lvUrl').textContent = url.replace(/^https?:\/\//, '');
@@ -727,6 +729,60 @@ function boardInit(){
   store.on('board', v => { board = v || {}; const m = board[uid()]; mine = m ? Object.keys(m).sort((a, b) => (m[a].at || 0) - (m[b].at || 0)) : []; redraw(); }, e => { showErr(e); $('wbN').textContent = '⚠️ 낙서판 연결이 막혔어요. 새로 고침해 주세요.'; });
 }
 
+/* ================= 타이머 (강사가 꺼내면 모두의 화면 오른쪽 위에) =================
+   control/timer = {mode:'down'|'up', dur, start, acc, run} · 시간 = acc + (run ? 지금 - start : 0) */
+function timerInit(){
+  if (timerInit.done) return; timerInit.done = true;
+  const T = () => Date.now() + (store.skew || 0);
+  let tm = null, rang = false;
+  const box = mount(`<div class="lv-tm lv-hidden${isHost ? ' host' : ''}" id="lvTm">
+    <small id="lvTmLab"></small><b id="lvTmNum">00:00</b>
+    ${isHost ? `<span class="lv-tmc"><button id="lvTmPlay" title="멈춤/이어서">⏸</button><button id="lvTmRe" title="처음부터">↺</button><button id="lvTmX" title="닫기">✕</button></span>` : ''}
+  </div>`);
+  const fmt = ms => { const t = Math.floor(Math.abs(ms) / 1000), m = Math.floor(t / 60), sx = t % 60; return String(m).padStart(2, '0') + ':' + String(sx).padStart(2, '0'); };
+  const el = () => tm ? (tm.acc || 0) + (tm.run ? T() - tm.start : 0) : 0;
+  function tick(){
+    if (!tm){ box.classList.add('lv-hidden'); return; }
+    box.classList.remove('lv-hidden');
+    const e = el(), down = tm.mode === 'down', left = down ? tm.dur - e : e;
+    $('lvTmNum').textContent = (down && left < 0 ? '+' : '') + fmt(down ? (left < 0 ? -left : left + 999) : left);
+    $('lvTmLab').textContent = down ? (left < 0 ? '⏰ 시간이 됐어요' : (tm.run ? '남은 시간' : '⏸ 멈춤')) : (tm.run ? '⏱ 흐르는 시간' : '⏸ 멈춤');
+    box.classList.toggle('warn', down && left >= 0 && left < 60000);
+    box.classList.toggle('over', down && left < 0);
+    if (isHost){ $('lvTmPlay').textContent = tm.run ? '⏸' : '▶'; }
+    if (isHost && down && tm.run && left < 0 && !rang){ rang = true; [0, .35, .7].forEach(a => tone(880, .25, .25, 'square', a)); }
+  }
+  setInterval(tick, 250);
+  // 끌어서 옮기기 (내 화면에서만)
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const sc = box.getBoundingClientRect().width / box.offsetWidth || 1, sx = e.clientX, sy = e.clientY, l = box.offsetLeft, t = box.offsetTop;
+    box.setPointerCapture(e.pointerId);
+    const mv = ev => { box.style.left = (l + (ev.clientX - sx) / sc) + 'px'; box.style.top = (t + (ev.clientY - sy) / sc) + 'px'; box.style.right = 'auto'; };
+    const up = () => { box.removeEventListener('pointermove', mv); box.removeEventListener('pointerup', up); };
+    box.addEventListener('pointermove', mv); box.addEventListener('pointerup', up);
+  });
+  store.on('control/timer', v => { tm = v && v.mode ? v : null; if (!tm || !(tm.mode === 'down' && el() > tm.dur)) rang = false; tick(); });
+  if (!isHost) return;
+  const put = o => store.set('control/timer', o);
+  mount(`<div class="lv-modal lv-hidden" id="lvTmP"><div class="lv-card" style="width:820px">
+    <div class="lv-row" style="justify-content:space-between"><h2 style="margin:0">⏱ 타이머</h2><button class="lv-b" id="lvTmPX">닫기</button></div>
+    <p class="lv-note">고르면 바로 시작해요. 모든 참가자 화면 오른쪽 위에도 함께 보여요.</p>
+    <div class="lv-presets" id="lvTmPre">${[1, 3, 5, 7, 10, 15].map(m => `<button data-m="${m}">${m}분</button>`).join('')}</div>
+    <div class="lv-row"><input id="lvTmMin" type="number" min="1" max="120" value="8" style="width:140px"><span class="lv-note" style="margin:0">분</span><button class="lv-b y" id="lvTmGo">이 시간으로 시작</button></div>
+    <div class="lv-row" style="margin-top:18px"><button class="lv-b" id="lvTmUp" style="width:100%">⏱ 그냥 시작 (흐르는 시간 재기)</button></div>
+  </div></div>`);
+  const down = m => { put({mode:'down', dur: Math.round(m * 60000), start: T(), acc: 0, run: true}); $('lvTmP').classList.add('lv-hidden'); };
+  $('lvTmBtn').onclick = () => $('lvTmP').classList.remove('lv-hidden');
+  $('lvTmPX').onclick = () => $('lvTmP').classList.add('lv-hidden');
+  $('lvTmPre').onclick = e => { const b = e.target.closest('[data-m]'); if (b) down(+b.dataset.m); };
+  $('lvTmGo').onclick = () => { const m = +$('lvTmMin').value; if (m > 0) down(Math.min(m, 180)); };
+  $('lvTmUp').onclick = () => { put({mode:'up', dur: 0, start: T(), acc: 0, run: true}); $('lvTmP').classList.add('lv-hidden'); };
+  $('lvTmPlay').onclick = () => { if (!tm) return; put(tm.run ? {...tm, acc: el(), run: false} : {...tm, start: T(), run: true}); };
+  $('lvTmRe').onclick = () => { if (tm) put({...tm, start: T(), acc: 0, run: true}); };
+  $('lvTmX').onclick = () => store.remove('control/timer');
+}
+
 async function hostBoot(){
   hostUI();
   if (store.mode === 'demo' || await store.isTeacher()){ hostStart(); return; }
@@ -748,6 +804,6 @@ async function hostBoot(){
     else { store.startAnon(); await store.ready; }
   }
   if (isHost){ await hostBoot(); }
-  else { participant(); galleryInit(); boardInit(); }
+  else { participant(); galleryInit(); boardInit(); timerInit(); }
 })();
 })();
