@@ -315,8 +315,19 @@ const CMP_AI = [ // [키, 이름, 별명, 색, 한 줄]
   ['gemini', 'Gemini', '꼼꼼한 수업 도우미', '#4f8cff', '눌러 보는 실험 버튼 · 기능이 많아요'],
   ['chatgpt', 'ChatGPT', '깔끔한 발표 자료', '#10a37f', '정돈된 카드 · 가볍고 반듯해요']
 ];
-const cmpFile = ai => 'apps/compare/gas2-' + ai + '.html';
-function cmpFit(){ document.querySelectorAll('#cmpGal .cth').forEach(b => { const f = b.querySelector('iframe'); if (f) f.style.transform = `scale(${b.clientWidth / 1600})`; }); }
+const cmpFile = (ai, sub = 'gas2') => 'apps/compare/' + sub + '-' + ai + '.html';
+const CMP_SUB = [ // 다른 과목 장: [파일 앞말, 과목, 주제, {AI: 한 줄}]
+  ['cpr', '체육', '심폐소생술', {claude:'심전도 선 인트로 · 핵심만 아주 크게', gemini:'박자 메트로놈 · 설명이 빽빽해요', chatgpt:'어두운 의료 느낌 카드 · 가벼워요'}],
+  ['hanja', '한문', '그림에서 태어난 한자', {claude:'그림이 글자로 바뀌는 인트로', gemini:'해 뜨는 인트로 · 효과음까지', chatgpt:'AI 그림(나무 → 木) 카드'}]
+];
+function cmpFit(){ document.querySelectorAll('#cmpGal .cth, #cmpGal2 .cth').forEach(b => { const f = b.querySelector('iframe'); if (f) f.style.transform = `scale(${b.clientWidth / 1600})`; }); }
+function cmpShow2(on){
+  if (!on){ $('cmpGal2').innerHTML = ''; return; }
+  $('cmpGal2').innerHTML = CMP_SUB.map(c => `<div class="crow"><div class="csub"><b>${c[1]}</b><span>${c[2]}</span></div>` + CMP_AI.map(a => `<button class="cfr" data-cmp-ai="${a[0]}" data-cmp-sub="${c[0]}">
+    <div class="frame"><div class="cth"><iframe src="${cmpFile(a[0], c[0])}" title="${a[1]}가 만든 ${c[2]}" tabindex="-1"></iframe></div></div>
+    <div class="clab"><b>${a[1]}</b><p>${c[3][a[0]]}</p></div></button>`).join('') + '</div>').join('');
+  cmpFit();
+}
 function cmpShow(on){
   if (!on){ $('cmpGal').innerHTML = ''; return; } // 다른 장으로 가면 비워서 가볍게 (돌아오면 인트로가 처음부터)
   $('cmpGal').innerHTML = CMP_AI.map(a => `<button class="cfr" data-cmp-ai="${a[0]}">
@@ -324,16 +335,16 @@ function cmpShow(on){
     <div class="clab"><b>${a[1]}</b><em style="background:${a[3]}">${a[2]}</em></div><p>${a[4]}</p></button>`).join('');
   cmpFit();
 }
-function cmpOpen(ai){
-  const a = CMP_AI.find(x => x[0] === ai);
-  $('vTitle').textContent = a[1] + ' · ' + a[2];
-  $('vFrame').src = cmpFile(ai);
-  $('vAlt').innerHTML = CMP_AI.map(x => `<button data-cmp-alt="${x[0]}" class="${x[0] === ai ? 'on' : ''}">${x[1]}</button>`).join('');
+function cmpOpen(ai, sub){
+  const a = CMP_AI.find(x => x[0] === ai), c = CMP_SUB.find(x => x[0] === sub);
+  $('vTitle').textContent = c ? c[1] + ' ' + c[2] + ' · ' + a[1] : a[1] + ' · ' + a[2];
+  $('vFrame').src = cmpFile(ai, c ? sub : undefined);
+  $('vAlt').innerHTML = CMP_AI.map(x => `<button data-cmp-alt="${x[0]}"${c ? ` data-cmp-sub="${sub}"` : ''} class="${x[0] === ai ? 'on' : ''}">${x[1]}</button>`).join('');
   $('viewer').classList.add('cmp'); $('viewer').classList.remove('hidden');
 }
 document.addEventListener('click', e => {
-  const fr = e.target.closest('[data-cmp-ai]'); if (fr){ cmpOpen(fr.dataset.cmpAi); return; }
-  const al = e.target.closest('[data-cmp-alt]'); if (al){ cmpOpen(al.dataset.cmpAlt); return; }
+  const fr = e.target.closest('[data-cmp-ai]'); if (fr){ cmpOpen(fr.dataset.cmpAi, fr.dataset.cmpSub); return; }
+  const al = e.target.closest('[data-cmp-alt]'); if (al){ cmpOpen(al.dataset.cmpAlt, al.dataset.cmpSub); return; }
 });
 addEventListener('resize', cmpFit);
 
@@ -343,6 +354,7 @@ let cur = 0, here = null; const listeners = [];
 function render(){
   slides.forEach((s, j) => s.classList.toggle('on', j === cur));
   const cmpOn = slides[cur].id === 'aiCompare'; if (cmpOn !== !!$('cmpGal').firstChild) cmpShow(cmpOn);
+  const cmpOn2 = slides[cur].id === 'aiCompare2'; if (cmpOn2 !== !!$('cmpGal2').firstChild) cmpShow2(cmpOn2);
   const ch = +slides[cur].dataset.ch; $('stage').dataset.tone = TONE[ch] || 'sun';
   const hereCh = here == null ? -1 : +slides[here].dataset.ch;
   $('chips').innerHTML = CH.map((c, j) => `<button class="chip${j === ch ? ' on' : ''}${j === hereCh && here !== cur ? ' here' : ''}" data-chip="${j}"><b>${c[0]}</b>${c[1]}</button>`).join('');
