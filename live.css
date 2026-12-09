@@ -158,3 +158,4 @@
 #lvDone.lv-off{display:none}
 /* 현황판 자리 카드: 등급을 글자로 */
 .lv-sc .rkt{font-size:16px;font-weight:800;color:#8a5a1f;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-num{cursor:pointer}
