@@ -148,3 +148,10 @@
 @keyframes lvTmBl{50%{box-shadow:0 0 0 10px rgba(229,57,53,.25)}}
 .lv-tmc{display:flex;gap:8px;margin-top:6px}
 .lv-tmc button{font:700 20px var(--font);width:46px;height:38px;border-radius:10px;border:1.5px solid #d8ccb4;background:#fff;cursor:pointer;color:var(--ink)}
+
+/* '다 했어요' 알려 주기 */
+#lvDone.nudge{position:relative;animation:lvNudge 1.4s ease-in-out infinite}
+#lvDone.nudge::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;background:#1d2340;color:#fff;font:700 17px var(--font);padding:7px 14px;border-radius:12px;pointer-events:none}
+@keyframes lvNudge{0%,100%{box-shadow:0 0 0 0 rgba(255,200,40,.7)}50%{box-shadow:0 0 0 12px rgba(255,200,40,0)}}
+.lv-steptag{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:30;background:#e9f8ef;border:1.5px solid #9fd8b4;color:#1d5a35;font:600 18px var(--font);padding:5px 16px;border-radius:99px;pointer-events:none;white-space:nowrap}
+.lv-steptag b{font-weight:800}
