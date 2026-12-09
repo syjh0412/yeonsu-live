@@ -588,3 +588,20 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .cord .co>b{flex:none;font-family:var(--head);font-weight:400;font-size:26px;color:var(--tomato,#e5533d)}
 .cord .co q{quotes:'"' '"';font-weight:600}
 .cord .co .pill{flex:none;margin-left:auto}
+/* 다른 과목 비교 (2줄) */
+.cgal2{display:flex;flex-direction:column;gap:26px;margin-top:26px}
+.cgal2 .crow{display:grid;grid-template-columns:170px repeat(3,1fr);gap:40px;align-items:start}
+.cgal2 .csub{display:flex;flex-direction:column;gap:6px;padding-top:40px}
+.cgal2 .csub b{font:var(--hw) 44px var(--head)}
+.cgal2 .csub span{font-size:22px;color:var(--soft);line-height:1.35}
+.cgal2 .cfr{gap:8px}
+.cgal2 .cfr .frame{border-width:10px}
+.cgal2 .clab{flex-direction:column;align-items:flex-start;gap:2px}
+.cgal2 .clab b{font-size:28px}
+.cgal2 .cfr p{font-size:19px;white-space:nowrap;text-wrap:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cgal2{gap:22px;margin-top:22px}
+.cgal2 .crow{grid-template-columns:200px repeat(3,410px);gap:44px;justify-content:center}
+.cgal2 .csub{padding-top:70px}
+.cgal2 .clab{flex-direction:row;align-items:baseline;gap:12px}
+.cgal2 .clab b{font-size:26px}
+.cgal2 .cfr p{font-size:18px}
