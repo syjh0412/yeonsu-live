@@ -634,3 +634,10 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .kbig .kick{color:var(--tomato)}
 .kbig h2{font-size:56px;margin:6px 0 22px}
 .kbig p{white-space:pre-line;font-size:30px;line-height:1.65;margin:0 0 30px;word-break:keep-all}
+
+/* 답 우체통 비유 흐름 */
+.mailflow{display:flex;align-items:stretch;gap:12px;margin-top:30px}
+.mailflow>div{flex:1;background:#fffdf6;border:1.5px solid #d8ccb4;border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.mailflow b{font:var(--hw) 27px/1.2 var(--head);color:var(--ink)}
+.mailflow span{font-size:21px;color:#5b6276;word-break:keep-all}
+.mailflow i{font-style:normal;align-self:center;font-size:30px;color:#b98a4e;font-weight:900}
