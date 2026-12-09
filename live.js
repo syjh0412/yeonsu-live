@@ -292,6 +292,7 @@ function participant(){
     <p class="lv-note">한 단계를 마치면 <b>다 했어요</b>. 강사 화면에 바로 보여요. 단계 이름을 누르면 그 장으로 가요.</p>
     <div class="lv-board" id="lvBoard"></div>
     <ul class="lv-steps" id="lvStepList"></ul>
+    <div class="lv-row" style="justify-content:flex-end;margin-top:14px"><button class="lv-b" id="lvLeave">🚪 이 번호에서 나가기</button></div>
   </div></div>`);
   mount(`<div class="lv-modal lv-hidden" id="lvCheck"><div class="lv-card" style="text-align:center;width:820px">
     <p class="lv-note">강사 선생님의 질문</p><h2 id="lvCheckQ"></h2>
@@ -348,6 +349,19 @@ function participant(){
 
   const openSteps = () => { renderSteps(); $('lvSteps').classList.remove('lv-hidden'); };
   $('lvWhoBox').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
+  $('lvNum').onclick = () => { if (myNum != null) openSteps(); else openJoin(); };
+  // 번호에서 나가기: 한 번 더 눌러야 나가요. 나가면 자리를 비우고 다시 번호 고르기
+  let leaveT = null;
+  $('lvLeave').onclick = async () => {
+    const b = $('lvLeave');
+    if (!leaveT){ b.textContent = '한 번 더 누르면 나가요 (도장도 함께 지워져요)'; b.classList.add('r'); leaveT = setTimeout(() => { leaveT = null; b.textContent = '🚪 이 번호에서 나가기'; b.classList.remove('r'); }, 4000); return; }
+    clearTimeout(leaveT); leaveT = null; b.textContent = '🚪 이 번호에서 나가기'; b.classList.remove('r');
+    const n = myNum; if (n == null) return;
+    myNum = null; try { localStorage.removeItem(SAVE); } catch(e){}
+    $('lvSteps').classList.add('lv-hidden');
+    try { await store.remove('seats/' + n); } catch(e){}
+    renderBar(); renderOverlays(); openJoin(); $('lvJoinMsg').textContent = n + '번에서 나왔어요. 새 번호를 골라 주세요.';
+  };
   $('lvStepsX').onclick = () => $('lvSteps').classList.add('lv-hidden');
   $('lvDone').onclick = () => { const s = seats[myNum]; if (!s) return; const i = (s.step ?? -1) + 1; if (i < STEPS.length){ store.update('seats/' + myNum, {step:i, help:false, at: now()}); celebrate(i); sheetLog('진행', {num: myNum, name: s.name || '', step: STEPS[i].t}); } };
   $('lvHelp').onclick = () => { const s = seats[myNum]; if (s) store.update('seats/' + myNum, s.help ? {help:false} : {help:true, helpAt: now()}); };
