@@ -821,7 +821,7 @@ async function hostBoot(){
   };
 }
 
-/* '다 했어요' 누를 때 알려 주기: 지금 장이 내 다음 단계(data-live)면 참가자 버튼이 반짝, 강사 화면엔 위쪽에 안내 띠 */
+/* '다 했어요'는 단계가 걸린 장(data-live)에서만 보이고 반짝여요. 강사 화면엔 위쪽에 안내 띠 */
 function doneHintInit(){
   const tag = isHost ? mount('<div class="lv-steptag lv-hidden" id="lvStepTag"></div>') : null;
   let last = null;
@@ -834,8 +834,9 @@ function doneHintInit(){
       return;
     }
     const s = myNum != null ? seats[myNum] : null, next = s ? (s.step ?? -1) + 1 : -1;
-    const on = !!s && L != null && L === next;
+    const on = !!s && L != null && L >= next && next < STEPS.length;   // 단계가 걸린 장에서만 '다 했어요'를 보여요 (지나온 단계를 빠뜨렸으면 다음 장에서도 누를 수 있게)
     const b = $('lvDone'); if (!b) return;
+    b.classList.toggle('lv-off', !on);
     b.classList.toggle('nudge', on);
     b.dataset.tip = on ? `'${STEPS[next].t}' 마치면 눌러요` : '';
   };

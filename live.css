@@ -155,3 +155,4 @@
 @keyframes lvNudge{0%,100%{box-shadow:0 0 0 0 rgba(255,200,40,.7)}50%{box-shadow:0 0 0 12px rgba(255,200,40,0)}}
 .lv-steptag{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:30;background:#e9f8ef;border:1.5px solid #9fd8b4;color:#1d5a35;font:600 18px var(--font);padding:5px 16px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .lv-steptag b{font-weight:800}
+#lvDone.lv-off{display:none}
