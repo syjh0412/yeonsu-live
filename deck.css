@@ -605,3 +605,16 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .cgal2 .clab{flex-direction:row;align-items:baseline;gap:12px}
 .cgal2 .clab b{font-size:26px}
 .cgal2 .cfr p{font-size:18px}
+/* 부록: 유료 브라우저 조수 한 줄 카드 */
+#toolsSlide .tool.wide{margin-top:18px;flex-direction:row;align-items:center;gap:28px;padding:16px 24px}
+#toolsSlide .tool.wide .wl{flex:0 0 560px}
+#toolsSlide .tool.wide .wl b{font-size:28px}
+#toolsSlide .tool.wide .paid{font:800 16px var(--font);color:#b45309;background:#fff3d6;border-radius:99px;padding:3px 12px;margin-left:8px;vertical-align:middle}
+#toolsSlide .tool.wide .wsteps{flex:1;margin:0;font-size:18px}
+#toolsSlide .tool.wide .wr{flex:0 0 330px;display:flex;flex-direction:column;gap:10px}
+#toolsSlide .tool.wide .wr .tp{margin:0}
+#toolsSlide .tools3{margin-top:14px}
+#toolsSlide .tool.wide{margin-top:14px;padding:12px 22px}
+#toolsSlide .tool.wide .wl{flex:0 0 520px}
+#toolsSlide .tool.wide .wl .an,#toolsSlide .tool.wide .wl .why{margin:2px 0 0}
+#toolsSlide .tool.wide .wsteps li{margin:2px 0}
