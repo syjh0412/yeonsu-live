@@ -821,6 +821,28 @@ async function hostBoot(){
   };
 }
 
+/* '다 했어요'는 단계가 걸린 장(data-live)에서만 보이고 반짝여요. 강사 화면엔 위쪽에 안내 띠 */
+function doneHintInit(){
+  const tag = isHost ? mount('<div class="lv-steptag lv-hidden" id="lvStepTag"></div>') : null;
+  let last = null;
+  const tick = () => {
+    const L = D.liveOf ? D.liveOf(D.cur) : null, key = D.cur + ':' + L + ':' + (myNum != null && seats[myNum] ? seats[myNum].step : '');
+    if (key === last) return; last = key;
+    if (isHost){
+      tag.classList.toggle('lv-hidden', L == null || !STEPS[L]);
+      if (L != null && STEPS[L]) tag.innerHTML = `✅ 이 장을 마치면 <b>'다 했어요'</b> 안내 · ${esc(STEPS[L].t)}`;
+      return;
+    }
+    const s = myNum != null ? seats[myNum] : null, next = s ? (s.step ?? -1) + 1 : -1;
+    const on = !!s && L != null && L >= next && next < STEPS.length;   // 단계가 걸린 장에서만 '다 했어요'를 보여요 (지나온 단계를 빠뜨렸으면 다음 장에서도 누를 수 있게)
+    const b = $('lvDone'); if (!b) return;
+    b.classList.toggle('lv-off', !on);
+    b.classList.toggle('nudge', on);
+    b.dataset.tip = on ? `'${STEPS[next].t}' 마치면 눌러요` : '';
+  };
+  setInterval(tick, 500); tick();
+}
+
 /* ---------------- 시작 ---------------- */
 (async function boot(){
   if (!D) return;
@@ -830,7 +852,7 @@ async function hostBoot(){
     if (isHost) await Promise.race([store.authed, new Promise(r => setTimeout(r, 5000))]);
     else { store.startAnon(); await store.ready; }
   }
-  if (isHost){ await hostBoot(); }
-  else { participant(); galleryInit(); boardInit(); timerInit(); }
+  if (isHost){ await hostBoot(); doneHintInit(); }
+  else { participant(); galleryInit(); boardInit(); timerInit(); doneHintInit(); }
 })();
 })();
