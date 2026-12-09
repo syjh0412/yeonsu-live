@@ -581,3 +581,10 @@ body[data-pen="zoom"] #penCv{cursor:zoom-in}
 .wbt.on{border-color:var(--ink);background:#fff6c9}
 .wbbar .pill,.wbn{white-space:nowrap;text-wrap:nowrap}
 .wbt{min-width:240px}
+/* 세 화가 비교: 두 번 주문 */
+.cord{display:flex;align-items:stretch;gap:16px;margin-top:18px}
+.cord>i{align-self:center;font-style:normal;font-size:34px;color:var(--soft)}
+.cord .co{flex:1;display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid #d8ccb4;border-radius:16px;padding:14px 20px;font-size:23px;line-height:1.4}
+.cord .co>b{flex:none;font-family:var(--head);font-weight:400;font-size:26px;color:var(--tomato,#e5533d)}
+.cord .co q{quotes:'"' '"';font-weight:600}
+.cord .co .pill{flex:none;margin-left:auto}
