@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웹앱 만들기 연수</title>
+</head>
+<body style="font-family:sans-serif;background:#fbf6ec;color:#334;display:grid;place-items:center;height:100vh;margin:0">
+<p id="msg">연수 화면을 불러오는 중…</p>
+<script>
+/* 다른 학교용 주소. 맨 앞 연수 화면(../index.html)을 그대로 불러와서
+   설정만 school/config.js(빈 방)로 바꿔 끼웁니다. 덕장중 기록은 그대로 남아요. */
+(async () => {
+  try {
+    const r = await fetch('../index.html', {cache: 'no-cache'});
+    if (!r.ok) throw new Error(r.status);
+    let h = await r.text();
+    const v = Date.now().toString(36);
+    h = h.replace(/<head>/i, '<head><base href="../">')
+         .replace(/(<script src="config\.js[^"]*"><\/script>)/, '$1<script src="school/config.js?v=' + v + '"><\/script>');
+    if (!/school\/config\.js/.test(h)) throw new Error('config');
+    document.open(); document.write(h); document.close();
+  } catch (e) {
+    document.getElementById('msg').textContent = '불러오지 못했어요. 새로 고침(F5) 해 주세요.';
+  }
+})();
+</script>
+</body>
+</html>

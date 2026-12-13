@@ -7,6 +7,10 @@ TV·전자칠판에 띄우는 **한 장씩 넘기는 연수 화면**(00 입장 ~
 
 - 참가자 주소: `https://syjh0412.github.io/yeonsu-live/`
 - 강사 화면: 주소 끝에 `?host` → `https://syjh0412.github.io/yeonsu-live/?host`
+- **다른 학교용 주소**: `https://syjh0412.github.io/yeonsu-live/school/` (강사: `…/school/?host`)
+  덕장중 기록(낙서판·전시회·출석판)은 맨 앞 주소에 그대로 두고, 여기는 **빈 방**(`school/config.js`의 `ROOM`)을 씁니다.
+  슬라이드 내용은 맨 앞 `index.html`을 그대로 불러와 쓰므로 고치면 두 주소에 같이 반영돼요.
+  학교 이름은 `school/config.js`의 `SCHOOL`, 학교마다 새로 비우려면 `ROOM`만 바꾸거나 강사 화면 **새로 시작**을 누르면 됩니다.
 - 넘기기: → / ← 키, 아래 화살표 버튼, 위쪽 장 칩, 아래 점
 
 ## 파일
