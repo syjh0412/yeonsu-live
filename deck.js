@@ -244,6 +244,11 @@ const ERR = [
 const STAMP = "과제를 하나 끝낼 때마다 '참 잘했어요' 도장이 찍히고 폭죽과 소리가 나게 해 줘. 도장 개수에 따라 등급(견습 → 화가 → 작가)이 올라가게 하고, 창을 닫아도 기억하게 해 줘.";
 const DOWN = '이 웹앱을 HTML 파일로 내려받게 해 줘. 파일 이름은 index.html로 해 줘.';
 const TEXTS = {motion: '지금 슬라이드 맨 앞에 기체의 성질 인트로를 모션 그래픽으로 넣어 줘. 바뀐 부분만 말고 HTML 파일 하나로 전체 코드를 다시 줘.', ghsign: 'https://github.com/signup', fname: 'index.html', down: DOWN, first: FIRST, home: HOME, fix: FIX, esc: ESC, esc2: ESC2, exit: EXIT, exit2: EXIT2, qshow: QSHOW, qfill: QFILL, stamp: STAMP};
+Object.assign(TEXTS, { // 09 선물: 조승재 선생님 스킬로 만드는 한 줄 주문
+  skHub: 'lesson-hub 스킬로 우리 반 과학 수업 입구 페이지를 만들어 줘. 학년은 (2학년), 단원과 차시는 아래와 같아.\n(여기에 단원·차시 목록이나 진도표 붙여 넣기)',
+  skBoard: 'lecture-board 스킬로 첨부한 학습지에 맞춘 칠판 강의 화면을 만들어 줘. 주제는 (단원 이름), 중학교 (학년)이야.',
+  skDesign: '첨부한 DESIGN.md 디자인으로 지금 웹앱을 다시 입혀 줘. 내용과 기능은 그대로 두고, HTML 파일 하나로 전체 코드를 다시 줘.'
+});
 KIT.forEach((k, i) => TEXTS['k' + i] = `[${k[0]}] ${k[1]}\n${k[2]}\n\n${KITORDER}`);
 let toastT;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
@@ -256,6 +261,7 @@ const card = (key, title, text, sub) => { TEXTS[key] = text; return `<button cla
 /* ---------------- 장 채우기 ---------------- */
 $('brand').textContent = (C.BRAND || (C.SCHOOL ? C.SCHOOL.replace(/학교$/, '') + ' ' : '')) + '웹앱 갤러리';
 $('coverKick').textContent = (C.SCHOOL ? C.SCHOOL + ' ' : '') + '선생님들을 위한 ' + (C.MINUTES || 120) + '분';
+document.querySelectorAll('.slide[data-cfg]').forEach(e => { if (!C[e.dataset.cfg]) e.remove(); }); // 설정이 켜진 주소에서만 보이는 장
 if (C.PLACE) document.querySelectorAll('[data-meta]').forEach(e => e.dataset.meta = e.dataset.meta.replace('우리 학교 전시회', '우리 ' + C.PLACE + ' 전시회'));
 document.title = (C.SCHOOL ? C.SCHOOL + ' ' : '') + (C.TITLE || '웹앱 만들기 연수');
 $('plan').innerHTML = PLAN.map(p => `<div class="${p[3] || ''}"><span class="t">${p[0]}</span><span class="w">${esc(p[1])}<small>${esc(p[2])}</small></span></div>`).join('');
