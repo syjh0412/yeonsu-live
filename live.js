@@ -9,6 +9,7 @@ const C = window.LIVE_CONFIG || {};
 const D = window.DECK;
 const SEATS = C.SEATS || 30;
 const isHost = new URLSearchParams(location.search).has('host') || location.hash === '#host';
+const OPEN = !!C.OPEN && !isHost; // 자유 보기(config OPEN): 번호 입장 없이 누구나 모든 장을 넘겨 봐요. 강사 화면(?host)은 그대로
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now = () => Date.now();
@@ -171,7 +172,8 @@ function galleryInit(){
   if (!halls.length) return;
   halls.forEach(el => {
     const hall = el.dataset.hall, q = c => el.querySelector(c);
-    if (isHost){ q('.gfm').classList.add('hidden'); q('.ghost').classList.remove('hidden'); }
+    if (isHost || OPEN){ q('.gfm').classList.add('hidden'); q('.ghost').classList.remove('hidden'); }
+    if (OPEN) q('.ghost .lead').innerHTML = '연수 때 선생님들이 건 작품이에요. 누르면 <b>새 탭</b>으로 열려요.';
     const msg = (t, c) => { q('.gMsg').textContent = t; q('.gMsg').className = 'gmsg gMsg' + (c ? ' ' + c : ''); };
     if (!isHost) q('.gSend').onclick = async () => {
       const s = myNum != null ? seats[myNum] : null;
@@ -857,6 +859,12 @@ function doneHintInit(){
   setInterval(tick, 500); tick();
 }
 
+/* 자유 보기: 번호 입장·따라가기·다 했어요 없이, 아래 띠엔 넘기는 방법만 */
+function openView(){
+  badge();
+  D.botl.innerHTML = `<div class="lv-who"><small>번호 입력 없이 자유롭게 보세요</small><b>← → 키나 아래 단추로 넘겨요</b></div>`;
+}
+
 /* ---------------- 시작 ---------------- */
 (async function boot(){
   if (!D) return;
@@ -867,6 +875,7 @@ function doneHintInit(){
     else { store.startAnon(); await store.ready; }
   }
   if (isHost){ await hostBoot(); doneHintInit(); }
+  else if (OPEN){ openView(); galleryInit(); boardInit(); }
   else { participant(); galleryInit(); boardInit(); timerInit(); doneHintInit(); }
 })();
 })();

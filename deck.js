@@ -263,6 +263,8 @@ $('brand').textContent = (C.BRAND || (C.SCHOOL ? C.SCHOOL.replace(/학교$/, '')
 $('coverKick').textContent = (C.SCHOOL ? C.SCHOOL + ' ' : '') + '선생님들을 위한 ' + (C.MINUTES || 120) + '분';
 document.querySelectorAll('.slide[data-cfg]').forEach(e => { if (!C[e.dataset.cfg]) e.remove(); }); // 설정이 켜진 주소에서만 보이는 장
 if (C.PLACE) document.querySelectorAll('[data-meta]').forEach(e => e.dataset.meta = e.dataset.meta.replace('우리 학교 전시회', '우리 ' + C.PLACE + ' 전시회'));
+if (C.OPEN){ const t = document.querySelector('#stage .ticket span'); if (t) t.textContent = '🔓 번호 없이 자유롭게 보기'; } // 자유 보기 주소
+if (C.REVIEW) document.querySelectorAll('a[href="review.html"]').forEach(a => { a.href = C.REVIEW; a.textContent = '📘 한눈에 복습'; a.dataset.qr = '한눈에 복습'; }); // 주소별 복습 페이지
 document.title = (C.SCHOOL ? C.SCHOOL + ' ' : '') + (C.TITLE || '웹앱 만들기 연수');
 $('plan').innerHTML = PLAN.map(p => `<div class="${p[3] || ''}"><span class="t">${p[0]}</span><span class="w">${esc(p[1])}<small>${esc(p[2])}</small></span></div>`).join('');
 $('demoWall').innerHTML = DEMOS.map((d, i) => d[3]
